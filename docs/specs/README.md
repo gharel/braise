@@ -13,5 +13,7 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 007 | Verrou, discrétion, réglages, données | 1 | codée (0.1.0) |
 | 008 | Plus tard : deux téléphones, saisons | | idée |
 | 009 | Personnaliser, rôles selon le couple, roue cohérente | 4 | codée (0.3.0) |
+| 010 | Schémas des positions à refaire (56 sur 80) | 5 | à valider |
+| 011 | Voix de lecture plus naturelle | 5 | à valider |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.
