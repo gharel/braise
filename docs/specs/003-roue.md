@@ -1,6 +1,8 @@
 # 003 : Roue et tirages
 
-Statut : validée (5 déc. 2026)
+Statut : codée (0.1.0)
+
+Écart : par défaut la roue tire tout sauf « pas pour nous » (il n’y a pas d’état « oui » distinct) ; le réglage « Seulement les « à essayer » » restreint le tirage.
 
 **Objectif** : laisser le hasard décider, sans jamais tirer ce que l’un des deux refuse.
 

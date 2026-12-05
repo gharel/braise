@@ -1,6 +1,6 @@
 # 005 : Défis, points, badges, carnet
 
-Statut : validée (5 déc. 2026)
+Statut : codée en partie (0.1.0) : points, niveaux, 16 badges, défi de la semaine, carnet ; bingo et saisons au lot 2
 
 **Objectif** : donner envie d’explorer sans transformer l’intimité en performance.
 

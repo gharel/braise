@@ -6,15 +6,14 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État du projet
 
-Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge braise (teinte 22), specs 001 à 008 (`docs/PLAN.md` § 3 et § 12). Dépôt public `gharel/braise` (MIT), publié sur https://gharel.github.io/braise/ par GitHub Actions depuis `main`. Lot 1 (specs 001, 002, 003, 005, 007) en cours.
+Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge braise (teinte 22), specs 001 à 008 (`docs/PLAN.md` § 3 et § 12). Dépôt public `gharel/braise` (MIT), publié sur https://gharel.github.io/braise/ par GitHub Actions depuis `main`. Version 0.1.0 du 5 décembre 2026 : lot 1 codé (specs 001, 002, 003, 007, 005 en partie). Contenus (80 positions, 12 pièces, 40 lieux, 40 bonus) écrits pour l’appli et **à relire** par l’utilisateur. Lots 2 (jeux) et 3 (histoires) à coder. Pas encore vérifié : un vrai iPhone.
 
 ## Organisation prévue
 
 ```
-index.html                Page unique (thème avant affichage, darkreader-lock)
+index.html                Page unique (CSP, darkreader-lock, public/theme.js : thème et mode discret avant affichage)
 src/main.tsx              Démarrage : styles, thème, service worker, application
 src/app/                  Coque, navigation par ancre, verrou, premier lancement, réglages
-src/components/ui/        Composants shadcn/ui (ajustés aux règles perso)
 src/ecrans/               Accueil, Explorer, Fiche, Roue, Jeux (un dossier par jeu), Histoires, Carnet
 src/domaine/              Logique pure et testée : tirage pondéré, filtres, points et badges, accords des envies, chiffrement
 src/contenu/              Positions, poses des pictogrammes, pièces, lieux, bonus, défis, cartes, envies, histoires
@@ -23,6 +22,12 @@ tests/                    Vitest ; e2e Playwright et axe-core
 maquette/                 Maquette de référence (données fictives), autonome
 docs/                     PLAN.md, BENCHMARK.md, adr/, specs/, identite/
 ```
+
+## Commandes
+
+- `npm run dev`, `npm run check` (types, lint, Vitest), `npm run build`, `npm run test:e2e` (sur la construction, port 4181)
+- `node scripts/icones.mjs` : PNG des icônes ; `node scripts/captures.mjs <url> <dossier> <theme>` puis `node scripts/planche.mjs` : planches de captures
+- Styles : socle `src/styles/socle-shadcn.css` (copie exacte de `perso/socle`) puis `src/styles/app.css` ; pas de Tailwind
 
 ## Règles
 

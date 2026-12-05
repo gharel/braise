@@ -1,6 +1,8 @@
 # 007 : Verrou, discrétion, réglages, données
 
-Statut : validée (5 déc. 2026)
+Statut : codée (0.1.0)
+
+Écarts : poser un code chiffre toujours les données (pas d’option séparée) ; la longueur du code est gardée en clair pour valider sans touche OK ; la sortie rapide affiche une liste de courses (deux appuis sur le nom ou Échap deux fois), sans détection de secousse.
 
 **Écrans** : Verrou (pavé ; « Oubli » = effacement après confirmation), Réglages (partenaires, chaleur maximale, sujets écartés, éléments masqués, code, chiffrement, sortie rapide, nom et icône neutres, thème, export, import, tout effacer).
 

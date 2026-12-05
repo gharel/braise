@@ -1,6 +1,8 @@
 # 002 : Bibliothèque (positions, pièces, lieux) et coches
 
-Statut : validée (5 déc. 2026)
+Statut : codée (0.1.0)
+
+Écart : l’ajout perso couvre les pièces et les lieux ; les positions perso viendront plus tard. Chaleur des positions recalibrée (1 à 3) pour que « Sensuel » en montre l’essentiel.
 
 **Objectif** : trouver une idée qui plaît aux deux et garder la trace de ce qu’on a vécu.
 

@@ -4,13 +4,13 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 
 | N° | Spec | Lot | Statut |
 |---|---|---|---|
-| 001 | Coque, premier lancement, navigation | 1 | validée |
-| 002 | Bibliothèque : positions, pièces, lieux, coches | 1 | validée |
-| 003 | Roue et tirages | 1 | validée |
+| 001 | Coque, premier lancement, navigation | 1 | codée (0.1.0) |
+| 002 | Bibliothèque : positions, pièces, lieux, coches | 1 | codée (0.1.0) |
+| 003 | Roue et tirages | 1 | codée (0.1.0) |
 | 004 | Mini-jeux | 2 | validée |
-| 005 | Défis, points, badges, carnet | 1 et 2 | validée |
+| 005 | Défis, points, badges, carnet | 1 et 2 | codée en partie (0.1.0) |
 | 006 | Histoires | 3 | validée |
-| 007 | Verrou, discrétion, réglages, données | 1 | validée |
+| 007 | Verrou, discrétion, réglages, données | 1 | codée (0.1.0) |
 | 008 | Plus tard : deux téléphones, saisons | | idée |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.

@@ -1,6 +1,8 @@
 # 001 : Coque, premier lancement, navigation
 
-Statut : validée (5 déc. 2026)
+Statut : codée (0.1.0)
+
+Écart : quatre onglets au lot 1 (Accueil, Explorer, Roue, Carnet) ; Jeux et Histoires arrivent avec les lots 2 et 3.
 
 **Objectif** : entrer dans l’appli en moins d’une minute, à deux, et retrouver tout en deux gestes.
 

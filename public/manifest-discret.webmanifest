@@ -1,0 +1,16 @@
+{
+  "name": "Carnet",
+  "short_name": "Carnet",
+  "description": "Carnet",
+  "lang": "fr",
+  "start_url": "/braise/",
+  "scope": "/braise/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "icones/discret-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/discret-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "discret.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
