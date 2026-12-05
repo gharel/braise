@@ -125,7 +125,10 @@ test('code : données chiffrées, verrou, sortie rapide', async ({ page }) => {
   await expect(page.getByText(/faites sur/)).toBeVisible();
   await expect(page.getByText(/^1 faites sur/)).toBeVisible();
 
-  // Sortie rapide : liste de courses, retour par le code.
+  // Écran leurre (désactivé d'office) : on l'active, puis liste de courses, retour par le code.
+  await page.goto('./#reglages');
+  await page.getByRole('switch', { name: /Écran leurre/ }).check();
+  await page.goto('./#accueil');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Courses' })).toBeVisible();
@@ -162,6 +165,7 @@ test('jeux et histoires : parties gardées, accords, lecture reprise', async ({ 
 
   // Dés, action ou vérité, bingo, sablier, surprise, quiz.
   await page.goto('./#jeux/des');
+  await page.getByRole('button', { name: '1 minute' }).click();
   await page.getByRole('button', { name: 'Lancer les dés' }).click();
   await expect(page.getByRole('timer')).toBeVisible();
   await ecran('dés');
@@ -170,6 +174,7 @@ test('jeux et histoires : parties gardées, accords, lecture reprise', async ({ 
   await expect(page.getByRole('button', { name: /Joker/ })).toBeVisible();
   await ecran('action ou vérité');
   await page.goto('./#jeux/bingo');
+  await page.getByRole('button', { name: /16 défis/ }).click();
   await page.getByRole('button', { name: 'Défi 1', exact: true }).click();
   await page.getByRole('button', { name: 'Relevé' }).click();
   await expect(page.getByRole('status')).toContainText('1 sur 16');
@@ -214,4 +219,53 @@ test('jeux et histoires : parties gardées, accords, lecture reprise', async ({ 
   await page.getByRole('button', { name: 'Suivante' }).click();
   await expect(page.locator('.replique--2').first()).toContainText('Sam');
   await ecran('deux voix');
+});
+
+test('personnaliser, rôles selon les pronoms, roue cohérente', async ({ page }) => {
+  await premierLancement(page);
+  const ecran = async (nom: string) => { await sansDebordement(page, nom); await axe(page, nom); };
+
+  // Ajouter un bonus, le retrouver ; modifier puis rétablir un élément de l'appli ; supprimer une pièce.
+  await page.goto('./#explorer/bonus');
+  await page.getByRole('link', { name: 'Ajouter un bonus' }).click();
+  await page.getByLabel('Texte').fill('Un bonus à nous');
+  await ecran('éditeur de bonus');
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(page.getByText('Un bonus à nous')).toBeVisible();
+  await ecran('bonus');
+  await page.goto('./#fiche/piece/cuisine');
+  await page.getByRole('link', { name: 'Modifier' }).click();
+  await page.getByLabel('Nom').fill('Notre cuisine');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Notre cuisine').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Modifier' }).click();
+  await page.getByRole('button', { name: /Revenir à la version/ }).click();
+  await page.getByRole('button', { name: 'Supprimer' }).click();
+  await page.getByRole('button', { name: 'Supprimer' }).last().click();
+  await expect(page.getByRole('link', { name: /Cuisine/ })).toHaveCount(0);
+  await page.goto('./#reglages');
+  await page.getByRole('button', { name: 'Tout rétablir' }).click();
+  await page.goto('./#explorer/positions');
+  await page.getByRole('link', { name: 'Ajouter une position' }).click();
+  await page.getByLabel('Nom').fill('La nôtre');
+  await ecran('éditeur de position');
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'La nôtre' })).toBeVisible();
+
+  // Léa (elle) est A, Sam (il) est B : dans une position où B reçoit, les rôles s'inversent.
+  await page.goto('./#fiche/position/missionnaire');
+  const texte = await page.locator('main').innerText();
+  expect(texte).toContain('Léa');
+  await page.getByRole('button', { name: 'Inverser les rôles' }).click();
+  expect(await page.locator('main').innerText()).not.toEqual(texte);
+  await ecran('fiche inversée');
+
+  // Roue : vingt tirages, jamais une position qui demande un support absent de l'endroit.
+  await page.goto('./#roue');
+  for (let i = 0; i < 20; i++) {
+    await page.getByRole('button', { name: 'Lancer la roue' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Tirage :' })).toBeVisible();
+    const t = await page.getByRole('status').filter({ hasText: 'Tirage :' }).innerText();
+    expect(t.includes('Douche') && /table|bureau|canapé/i.test(t), t).toBe(false);
+  }
 });

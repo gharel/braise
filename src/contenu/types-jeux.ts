@@ -1,5 +1,5 @@
 // Types des contenus des mini-jeux (spec 004) et des défis (spec 005).
-import type { Chaleur, Theme } from './types';
+import type { Anatomie, Chaleur, Theme } from './types';
 
 /** Envies croisées : une proposition à laquelle chacun répond oui, peut-être ou non. */
 export type ThemeEnvie = 'ambiance' | 'tendresse' | 'jeux' | 'lieux' | 'sens' | 'audace' | 'rythme' | 'mots';
@@ -19,6 +19,8 @@ export interface Envie {
   theme: ThemeEnvie;
   chaleur: Chaleur;
   themes?: Theme[];
+  /** Le couple doit compter ces anatomies (un pénis, une vulve) si le texte en nomme. */
+  couple?: Anatomie[];
 }
 
 /** Action ou vérité. */
@@ -29,6 +31,9 @@ export interface Carte {
   texte: string;
   chaleur: Chaleur;
   themes?: Theme[];
+  /** Anatomie exigée de qui joue (tu) et de l'autre, si le texte nomme un sexe. */
+  joueur?: Anatomie;
+  cible?: Anatomie;
 }
 
 /** Dés coquins : faces par chaleur (une face vaut pour sa chaleur et les suivantes). */
@@ -36,6 +41,8 @@ export interface FaceDe {
   texte: string;
   chaleur: Chaleur;
   themes?: Theme[];
+  /** Anatomie exigée de qui reçoit (zones). */
+  cible?: Anatomie;
 }
 export interface Des {
   gestes: FaceDe[]; // « Embrasser », « Effleurer du bout des doigts »
@@ -50,6 +57,7 @@ export interface Defi {
   chaleur: Chaleur;
   duree: 'instant' | 'soiree' | 'journee';
   themes?: Theme[];
+  couple?: Anatomie[];
 }
 
 /** Sablier : consignes de massage guidé, enchaînées toutes les 2 minutes. */
@@ -58,6 +66,8 @@ export interface ConsigneSablier {
   texte: string; // impératif à la 2e personne du singulier, s'adresse à qui masse
   chaleur: Chaleur;
   themes?: Theme[];
+  /** Anatomie exigée de qui est massé. */
+  cible?: Anatomie;
 }
 
 /** Vous me connaissez ? : questions de goûts, avec choix. */

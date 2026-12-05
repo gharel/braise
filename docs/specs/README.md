@@ -12,5 +12,6 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 006 | Histoires | 3 | codée (0.2.0) |
 | 007 | Verrou, discrétion, réglages, données | 1 | codée (0.1.0) |
 | 008 | Plus tard : deux téléphones, saisons | | idée |
+| 009 | Personnaliser, rôles selon le couple, roue cohérente | 4 | codée (0.3.0) |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.

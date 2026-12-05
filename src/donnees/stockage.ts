@@ -1,6 +1,8 @@
 // Stockage local (ADR 0002) : un document dans IndexedDB, en clair ou chiffré par le code.
 import Dexie, { type Table } from 'dexie';
 import { chiffrer, dechiffrer, deriverCle, nouveauSel, type Paquet } from '@/domaine/crypto';
+import { RENOMMEES } from '@/contenu/positions';
+import { POSITION_VIDE } from '@/contenu/vide';
 import { etatVide, type Etat } from '@/domaine/etat';
 
 interface Ligne {
@@ -31,7 +33,21 @@ export async function lire(): Promise<Lecture> {
 export function completer(e?: Partial<Etat>): Etat {
   const vide = etatVide();
   if (!e) return vide;
-  return { ...vide, ...e, perso: { ...vide.perso, ...e.perso }, reglages: { ...vide.reglages, ...e.reglages }, jeux: { ...vide.jeux, ...e.jeux }, histoires: { ...vide.histoires, ...e.histoires } };
+  const perso = { ...vide.perso, ...e.perso };
+  // 0.1 et 0.2 : positions perso réduites à { id, nom, comment }.
+  perso.positions = perso.positions.map((p) => ({ ...POSITION_VIDE, ...p, astuce: p.astuce ?? '', enchainer: p.enchainer ?? [] }));
+  const reglages = { ...vide.reglages, ...e.reglages };
+  if (!reglages.sortieRapideChoisie) reglages.sortieRapide = false;
+  // 0.3.0 : positions fusionnées ou retirées, leurs moments et statuts suivent le nouvel id.
+  const nv = (id: string) => RENOMMEES[id] ?? id;
+  const moments = (e.moments ?? []).map((m) => ({
+    ...m,
+    ref: m.type === 'position' ? nv(m.ref) : m.ref,
+    avec: m.avec?.map((x) => (x.type === 'position' ? { ...x, ref: nv(x.ref) } : x)),
+  }));
+  const statuts = Object.fromEntries(Object.entries(e.statuts ?? {}).map(([k, v]) => (k.startsWith('position:') ? [`position:${nv(k.slice(9))}`, v] : [k, v])));
+  const defi = e.defi?.type === 'position' ? { ...e.defi, ref: nv(e.defi.ref) } : (e.defi ?? null);
+  return { ...vide, ...e, moments, statuts, defi, perso, reglages, jeux: { ...vide.jeux, ...e.jeux }, histoires: { ...vide.histoires, ...e.histoires } };
 }
 
 export async function ouvrir(paquet: Paquet, code: string): Promise<{ etat: Etat; cle: CryptoKey; sel: string }> {
@@ -88,6 +104,10 @@ export function fusionner(ici: Etat, venu: Etat): Etat {
       positions: parId(ici.perso.positions, venu.perso.positions),
       pieces: parId(ici.perso.pieces, venu.perso.pieces),
       lieux: parId(ici.perso.lieux, venu.perso.lieux),
+      bonus: parId(ici.perso.bonus, venu.perso.bonus),
+      modifs: { ...venu.perso.modifs, ...ici.perso.modifs },
+      supprimes: [...new Set([...ici.perso.supprimes, ...venu.perso.supprimes])],
+      inverses: ici.perso.inverses,
     },
     jeux: {
       ...ici.jeux,

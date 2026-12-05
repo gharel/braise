@@ -1,5 +1,5 @@
 // Tirage pondéré de la roue (spec 003) : jamais un « pas pour nous », un thème écarté ou une chaleur au-delà du plafond.
-import type { Chaleur, Theme } from '@/contenu/types';
+import type { Chaleur, Support, Theme } from '@/contenu/types';
 import { cle, momentsDe, type Etat, type TypeElement } from './etat';
 
 export interface Candidat {
@@ -7,6 +7,15 @@ export interface Candidat {
   id: string;
   chaleur?: Chaleur;
   themes?: Theme[];
+  /** Supports qu'offre un endroit. */
+  offre?: Support[];
+  /** Supports dont une position a besoin (un seul suffit). */
+  besoin?: Support[];
+}
+
+/** Un endroit qui offre « offre » convient-il à ce qui demande « besoin » ? Sans l'une des deux listes, oui. */
+export function compatible(offre?: Support[], besoin?: Support[]): boolean {
+  return !offre || !besoin || besoin.length === 0 || besoin.some((b) => offre.includes(b));
 }
 
 const JOUR = 86_400_000;

@@ -1,6 +1,7 @@
 import { BookOpen, Dices, Feather, FerrisWheel, House, Lock, NotebookPen, SlidersHorizontal } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { BoutonTheme } from './BoutonTheme';
+import { LienPerso } from './LienPerso';
 import { aUnCode, leurre, useEtat, verrouiller } from './store';
 
 const ONGLETS = [
@@ -49,14 +50,14 @@ function BarreHaut() {
   };
   return (
     <header className="barre-haut">
-      <button type="button" className="ligne-flex marque-tel" onClick={surAppui} style={{ border: 0, background: 'none', padding: 0, minHeight: 44 }} aria-label={etat.reglages.sortieRapide ? 'Braise. Deux appuis : sortie rapide' : 'Braise'}>
+      <button type="button" className="ligne-flex marque-tel" onClick={surAppui} style={{ border: 0, background: 'none', padding: 0, minHeight: 44 }} aria-label={etat.reglages.sortieRapide ? 'Braise. Deux appuis : écran leurre' : 'Braise'}>
         <img className="ui-appbar__icon" src={ICONE_APPLI} alt="" />
         <span className="barre-haut__titre">Braise</span>
       </button>
       <div className="barre-haut__actions">
-        {etat.reglages.sortieRapide && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={leurre}>Sortie rapide</button>}
         {aUnCode() && <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Verrouiller" onClick={() => void verrouiller()}><Lock size={18} aria-hidden /></button>}
         <BoutonTheme />
+        <LienPerso />
         <a className="ui-btn ui-btn--ghost ui-btn--icon" href="#reglages" aria-label="Réglages"><SlidersHorizontal size={18} aria-hidden /></a>
       </div>
     </header>

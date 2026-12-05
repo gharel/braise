@@ -1,15 +1,16 @@
 // Logique pure des mini-jeux (spec 004) et du bingo (spec 005).
-import type { Chaleur, Theme } from '@/contenu/types';
+import type { Anatomie, Chaleur, Theme } from '@/contenu/types';
 import type { Carte, Envie, FaceDe, Question } from '@/contenu/types-jeux';
 import { graine } from './defi';
 import type { Etat, PartieEnvies, PartieQuiz, Qui, Reponse } from './etat';
+import { anatomieOk } from './roles';
 import { permisParProfil } from './tirage';
 
-type AvecChaleur = { chaleur: Chaleur; themes?: Theme[] };
+type AvecChaleur = { chaleur: Chaleur; themes?: Theme[]; joueur?: Anatomie; cible?: Anatomie; couple?: Anatomie[] };
 
-/** Ce que le profil permet, et au plus la chaleur choisie pour la partie. */
-export function permis<T extends AvecChaleur>(etat: Etat, liste: T[], chaleur?: Chaleur): T[] {
-  return liste.filter((x) => permisParProfil(etat, x.chaleur, x.themes) && (!chaleur || x.chaleur <= chaleur));
+/** Ce que le profil permet (chaleur, thèmes, anatomie du couple), et au plus la chaleur choisie pour la partie. */
+export function permis<T extends AvecChaleur>(etat: Etat, liste: T[], chaleur?: Chaleur, joueur?: Qui): T[] {
+  return liste.filter((x) => permisParProfil(etat, x.chaleur, x.themes) && (!chaleur || x.chaleur <= chaleur) && anatomieOk(etat, x, joueur));
 }
 
 export function melanger<T>(liste: T[], hasard = Math.random): T[] {
@@ -67,8 +68,19 @@ export function repondreEnvie(p: PartieEnvies, id: string, r: Reponse): PartieEn
 
 /* ---------- Dés coquins ---------- */
 
-export function facesPermises(etat: Etat, faces: FaceDe[], perso: string[], chaleur: Chaleur): string[] {
-  return [...permis(etat, faces, chaleur).map((f) => f.texte), ...perso];
+/** Un niveau de chaleur pour un lancer : le plus souvent le niveau choisi, parfois un niveau en dessous ; geste et zone sont tirés au même niveau pour rester cohérents. */
+export function niveauLancer(chaleur: Chaleur, hasard = Math.random): Chaleur {
+  return (chaleur > 1 && hasard() < 0.3 ? chaleur - 1 : chaleur) as Chaleur;
+}
+
+/** Faces d'un seul niveau ; qui fait le geste (les zones visent l'autre). */
+export function facesDuNiveau(etat: Etat, faces: FaceDe[], niveau: Chaleur, fait?: Qui): string[] {
+  return permis(etat, faces.filter((f) => f.chaleur === niveau), niveau, fait).map((f) => f.texte);
+}
+
+/** Faces permises ; qui fait le geste (les zones visent l'autre). */
+export function facesPermises(etat: Etat, faces: FaceDe[], perso: string[], chaleur: Chaleur, fait?: Qui): string[] {
+  return [...permis(etat, faces, chaleur, fait).map((f) => f.texte), ...perso];
 }
 
 /** Montée d'un cran tous les 6 lancers, jusqu'au plafond du profil. */
@@ -80,8 +92,8 @@ export function chaleurDes(depart: Chaleur, lancers: number, montee: boolean, ma
 /* ---------- Action ou vérité ---------- */
 
 /** Une carte du type demandé, pas encore vue ; la chaleur choisie sort plus souvent que les précédentes. */
-export function tirerCarte(etat: Etat, cartes: Carte[], type: Carte['type'], chaleur: Chaleur, vus: string[], hasard = Math.random): { carte: Carte | null; vus: string[] } {
-  const toutes = permis(etat, cartes, chaleur).filter((c) => c.type === type);
+export function tirerCarte(etat: Etat, cartes: Carte[], type: Carte['type'], chaleur: Chaleur, vus: string[], hasard = Math.random, joueur?: Qui): { carte: Carte | null; vus: string[] } {
+  const toutes = permis(etat, cartes, chaleur, joueur).filter((c) => c.type === type);
   if (toutes.length === 0) return { carte: null, vus };
   let neuves = toutes.filter((c) => !vus.includes(c.id));
   let v = vus;
@@ -99,21 +111,20 @@ export function tirerCarte(etat: Etat, cartes: Carte[], type: Carte['type'], cha
 
 export const mois = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
-export function grilleBingo<T extends AvecChaleur & { id: string }>(etat: Etat, defis: T[], m: string): string[] {
-  return melanger(permis(etat, defis), graine(`bingo:${m}`)).slice(0, 16).map((d) => d.id);
+/** Grille de 9 (3 × 3) ou 16 (4 × 4) défis, la même tout le mois. */
+export function grilleBingo<T extends AvecChaleur & { id: string }>(etat: Etat, defis: T[], m: string, taille: 9 | 16 = 16): string[] {
+  return melanger(permis(etat, defis), graine(`bingo:${m}`)).slice(0, taille).map((d) => d.id);
 }
 
-const LIGNES: number[][] = [
-  ...[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => r * 4 + c)),
-  ...[0, 1, 2, 3].map((c) => [0, 1, 2, 3].map((r) => r * 4 + c)),
-  [0, 5, 10, 15],
-  [3, 6, 9, 12],
-];
+function lignes(n: number): number[][] {
+  const k = [...Array(n).keys()];
+  return [...k.map((r) => k.map((c) => r * n + c)), ...k.map((c) => k.map((r) => r * n + c)), k.map((i) => i * n + i), k.map((i) => i * n + (n - 1 - i))];
+}
 
-/** Lignes, colonnes et diagonales complètes. */
-export function lignesBingo(cochees: number[]): number[][] {
+/** Lignes, colonnes et diagonales complètes (côté 3 ou 4). */
+export function lignesBingo(cochees: number[], cote: 3 | 4 = 4): number[][] {
   const s = new Set(cochees);
-  return LIGNES.filter((l) => l.every((i) => s.has(i)));
+  return lignes(cote).filter((l) => l.every((i) => s.has(i)));
 }
 
 /* ---------- Vous me connaissez ? ---------- */

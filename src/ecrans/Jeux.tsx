@@ -9,7 +9,7 @@ export const JEUX: Jeu[] = [
   { id: 'envies', nom: 'Envies croisées', sous: 'Oui, peut-être, non : seuls les accords s’affichent', Icone: Heart, enCours: (e) => (e.jeux.envies ? 'Partie en cours' : e.jeux.accords.length ? `${e.jeux.accords.length} envies communes` : null) },
   { id: 'des', nom: 'Dés coquins', sous: 'Un geste, une zone, une durée', Icone: Dices },
   { id: 'action-verite', nom: 'Action ou vérité', sous: '320 cartes, 4 niveaux de chaleur', Icone: MessagesSquare },
-  { id: 'bingo', nom: 'Bingo du mois', sous: '16 défis à cocher, une ligne = un badge', Icone: Grid3x3, enCours: (e) => { const b = e.jeux.bingo[mois()]; return b?.cochees.length ? `${b.cochees.length} sur 16 ce mois-ci` : null; } },
+  { id: 'bingo', nom: 'Bingo du mois', sous: '9 ou 16 défis à cocher, une ligne = un badge', Icone: Grid3x3, enCours: (e) => { const b = e.jeux.bingo[mois()]; return b?.cochees.length ? `${b.cochees.length} sur ${b.cases.length} ce mois-ci` : null; } },
   { id: 'sablier', nom: 'Sablier', sous: 'Massage guidé, la consigne change toutes les 2 min', Icone: Hourglass, enCours: (e) => (e.jeux.sablier.partie ? 'Séance en cours' : null) },
   { id: 'surprise', nom: 'Surprise', sous: 'L’un prépare un défi caché, l’autre le découvre', Icone: Gift, enCours: (e) => (e.jeux.surprise && !e.jeux.surprise.ouverte ? 'Une surprise attend' : null) },
   { id: 'quiz', nom: 'Vous me connaissez ?', sous: 'Devinez les goûts de l’autre', Icone: CircleHelp, enCours: (e) => (e.jeux.quiz ? 'Partie en cours' : null) },

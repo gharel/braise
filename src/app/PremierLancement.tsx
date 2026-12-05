@@ -17,7 +17,7 @@ export function PremierLancement() {
   const [etape, setEtape] = useState(0);
   const [a, setA] = useState({ prenom: '', pronom: 'elle' as Pronom });
   const [b, setB] = useState({ prenom: '', pronom: 'il' as Pronom });
-  const [chaleur, setChaleur] = useState<Chaleur>(2);
+  const [chaleur, setChaleur] = useState<Chaleur>(3);
   const [ecartes, setEcartes] = useState<Theme[]>([]);
   const [code, setCode] = useState('');
   const [erreur, setErreur] = useState('');

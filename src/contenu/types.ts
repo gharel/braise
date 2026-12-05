@@ -16,7 +16,8 @@ export type Theme =
   | 'eau'
   | 'miroir'
   | 'acrobatique'
-  | 'bouche'; // caresses avec la bouche
+  | 'bouche' // caresses avec la bouche
+  | 'anal';
 
 export const THEMES: { id: Theme; nom: string }[] = [
   { id: 'exterieur', nom: 'Hors de chez soi' },
@@ -30,6 +31,7 @@ export const THEMES: { id: Theme; nom: string }[] = [
   { id: 'miroir', nom: 'Miroir' },
   { id: 'acrobatique', nom: 'Positions acrobatiques' },
   { id: 'bouche', nom: 'Caresses avec la bouche' },
+  { id: 'anal', nom: 'Anal' },
 ];
 
 export type Famille =
@@ -79,7 +81,41 @@ export type PoseId =
   | 'pont'
   | 'cote-face'
   | 'massage'
-  | 'caresse';
+  | 'caresse'
+  | 'missionnaire-inverse'
+  | 'livre-ouvert'
+  | 'redresse'
+  | 'reverence'
+  | 'enclume'
+  | 'brouette'
+  | 'chandelle'
+  | 'portage'
+  | 'soixante-neuf'
+  | 'a-genoux-devant'
+  | 'cunnilingus'
+  | 'face-sitting'
+  | 'plie-en-deux'
+  | 'araignee';
+
+/**
+ * Supports qu'offre un endroit et dont une position ou un bonus peut avoir besoin (roue cohérente).
+ * lit : lit ou matelas ; canape ; sol : sol où s'allonger (tapis, plaid) ; table : table, plan de travail, bureau, lavabo ;
+ * chaise : chaise, fauteuil, tabouret, marche ; mur : mur ou porte où s'adosser ; eau : douche ou bain ; baignoire : bain où s'allonger.
+ */
+export type Support = 'lit' | 'canape' | 'sol' | 'table' | 'chaise' | 'mur' | 'eau' | 'baignoire';
+export const SUPPORTS: { id: Support; nom: string }[] = [
+  { id: 'lit', nom: 'Lit' },
+  { id: 'canape', nom: 'Canapé' },
+  { id: 'sol', nom: 'Sol où s’allonger' },
+  { id: 'table', nom: 'Table ou plan' },
+  { id: 'chaise', nom: 'Chaise ou fauteuil' },
+  { id: 'mur', nom: 'Mur' },
+  { id: 'eau', nom: 'Douche ou bain' },
+  { id: 'baignoire', nom: 'Baignoire' },
+];
+
+/** Anatomie, pour les textes qui nomment un sexe : un contenu qui en exige une n'apparaît qu'aux couples concernés. */
+export type Anatomie = 'penis' | 'vulve';
 
 export interface Position {
   id: string; // kebab-case, stable
@@ -102,6 +138,10 @@ export interface Position {
   /** Ids de positions vers lesquelles enchaîner. */
   enchainer: string[];
   themes?: Theme[];
+  /** Il faut au moins un de ces supports (absent : possible partout, debout par exemple). */
+  besoin?: Support[];
+  /** Rôle que prend d'habitude la femme dans un couple femme-homme (celui qui est pénétré) ; absent si symétrique. */
+  femme?: 'A' | 'B';
 }
 
 export interface Piece {
@@ -112,6 +152,8 @@ export interface Piece {
   idees: string[];
   precaution?: string;
   themes?: Theme[];
+  /** Supports présents (absent : tous, pour une pièce perso). */
+  offre?: Support[];
 }
 
 export type FamilleLieu = 'chez-soi' | 'vacances' | 'nature' | 'voyage' | 'sortie';
@@ -133,6 +175,8 @@ export interface Lieu {
   horsPrive: boolean;
   chaleur: Chaleur;
   themes?: Theme[];
+  /** Supports présents (absent : tous). */
+  offre?: Support[];
 }
 
 export interface Bonus {
@@ -141,6 +185,8 @@ export interface Bonus {
   type: 'accessoire' | 'ambiance' | 'contrainte';
   chaleur: Chaleur;
   themes?: Theme[];
+  /** L'endroit tiré doit offrir un de ces supports (ex. bain : baignoire). */
+  endroit?: Support[];
 }
 
 export const NOMS_CHALEUR: Record<Chaleur, string> = { 1: 'Tendre', 2: 'Sensuel', 3: 'Chaud', 4: 'Brûlant' };

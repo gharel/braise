@@ -60,6 +60,7 @@ describe('dés, cartes, bingo', () => {
     expect(lignesBingo([0, 1, 2])).toHaveLength(0);
     expect(lignesBingo([0, 1, 2, 3])).toHaveLength(1);
     expect(lignesBingo([3, 6, 9, 12, 0, 4, 8])).toHaveLength(2);
+    expect(lignesBingo([2, 4, 6], 3)).toHaveLength(1);
     const etat = { ...e, jeux: { ...e.jeux, bingo: { '2026-12': { cases: g, cochees: [0, 5, 10, 15] } } } };
     expect(bilan(etat, cat).badges.map((b) => b.id)).toContain('bingo');
   });

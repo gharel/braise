@@ -1,5 +1,5 @@
 // État personnel du couple : un seul document, chiffré quand un code est posé (ADR 0002).
-import type { Chaleur, Lieu, Piece, Theme } from '@/contenu/types';
+import type { Anatomie, Bonus, Chaleur, Lieu, Piece, Position, Theme } from '@/contenu/types';
 
 export type TypeElement = 'position' | 'piece' | 'lieu';
 export type Pronom = 'elle' | 'il' | 'iel';
@@ -7,6 +7,8 @@ export type Pronom = 'elle' | 'il' | 'iel';
 export interface Partenaire {
   prenom: string;
   pronom: Pronom;
+  /** Anatomie, pour les rôles des positions et les textes qui nomment un sexe ; absente : déduite du pronom (elle, il). */
+  sexe?: Anatomie | 'autre';
 }
 
 export interface Profil {
@@ -46,15 +48,25 @@ export interface Reglages {
   /** Délai avant verrouillage en arrière-plan, en secondes (0 = tout de suite). */
   verrouDelai: number;
   sortieRapide: boolean;
+  /** Le couple a choisi lui-même la sortie rapide (avant 0.3.0, elle était active d'office). */
+  sortieRapideChoisie?: boolean;
   discret: boolean;
   /** La roue ne tire que dans les « à essayer ». */
   roueEssayerSeul: boolean;
 }
 
-export interface PositionPerso {
-  id: string;
-  nom: string;
-  comment: string;
+/** Ce que le couple a ajouté, modifié ou retiré du catalogue. */
+export interface Perso {
+  positions: Position[];
+  pieces: Piece[];
+  lieux: Lieu[];
+  bonus: Bonus[];
+  /** Champs modifiés d'un élément de l'appli, par clé « type:id » (type : position, piece, lieu, bonus). */
+  modifs: Record<string, Record<string, unknown>>;
+  /** Éléments de l'appli supprimés, par clé « type:id ». */
+  supprimes: string[];
+  /** Positions dont le couple a inversé les rôles à la main. */
+  inverses: string[];
 }
 
 /** Parties en cours et acquis des jeux (spec 004) et des histoires (spec 006). */
@@ -85,10 +97,10 @@ export interface Jeux {
   envies: PartieEnvies | null;
   accords: string[];
   aDiscuter: string[];
-  des: { chaleur: Chaleur; montee: boolean; lancers: number; tirage?: [string, string, number]; perso: { gestes: string[]; zones: string[] } };
+  des: { chaleur: Chaleur; montee: boolean; /** Durée maximale d'un dé, en secondes (demandée au début). */ max?: number; lancers: number; tirage?: [string, string, number]; perso: { gestes: string[]; zones: string[] } };
   aov: { chaleur: Chaleur; tour: Qui; vus: string[]; carte?: string };
   /** Bingo par mois (AAAA-MM) : 16 défis tirés et cases cochées (0 à 15). */
-  bingo: Record<string, { cases: string[]; cochees: number[] }>;
+  bingo: Record<string, { cases: string[]; cochees: number[] }>; // 9 ou 16 cases
   sablier: { fini: number; partie?: { ids: string[]; index: number; restant: number; minutes: number } };
   surprise: Surprise | null;
   surprisesOuvertes: number;
@@ -115,7 +127,7 @@ export interface Etat {
   profil: Profil | null;
   statuts: Record<string, Statut>;
   moments: Moment[];
-  perso: { positions: PositionPerso[]; pieces: Piece[]; lieux: Lieu[] };
+  perso: Perso;
   defi: Defi | null;
   reglages: Reglages;
   jeux: Jeux;
@@ -130,9 +142,9 @@ export function etatVide(): Etat {
     profil: null,
     statuts: {},
     moments: [],
-    perso: { positions: [], pieces: [], lieux: [] },
+    perso: persoVide(),
     defi: null,
-    reglages: { verrouDelai: 30, sortieRapide: true, discret: false, roueEssayerSeul: false },
+    reglages: { verrouDelai: 30, sortieRapide: false, discret: false, roueEssayerSeul: false },
     jeux: jeuxVides(),
     histoires: { lues: [], lectures: {}, taille: 17, vitesse: 0.9 },
   };
@@ -169,4 +181,8 @@ export function jeuxVides(): Jeux {
     aov: { chaleur: 1, tour: 'A', vus: [] },
     bingo: {}, sablier: { fini: 0 }, surprise: null, surprisesOuvertes: 0, quiz: null, quizMeilleur: 0,
   };
+}
+
+export function persoVide(): Perso {
+  return { positions: [], pieces: [], lieux: [], bonus: [], modifs: {}, supprimes: [], inverses: [] };
 }

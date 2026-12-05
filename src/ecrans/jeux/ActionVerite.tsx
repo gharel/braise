@@ -12,7 +12,7 @@ export function ActionVerite() {
   const carte = CARTES.find((c) => c.id === a.carte);
 
   const tirer = (type: Carte['type']) => majJeux((j) => {
-    const r = tirerCarte(etat, CARTES, type, chaleur, j.aov.vus);
+    const r = tirerCarte(etat, CARTES, type, chaleur, j.aov.vus, Math.random, j.aov.tour);
     return { aov: { ...j.aov, vus: r.vus, carte: r.carte?.id } };
   });
   const suivant = () => majJeux((j) => ({ aov: { ...j.aov, carte: undefined, tour: autre(j.aov.tour) } }));

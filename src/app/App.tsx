@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Accueil } from '@/ecrans/Accueil';
 import { Carnet } from '@/ecrans/Carnet';
 import { Explorer } from '@/ecrans/Explorer';
+import { Editer } from '@/ecrans/Editer';
 import { Fiche } from '@/ecrans/Fiche';
 import { Histoires } from '@/ecrans/Histoires';
 import { Jeux } from '@/ecrans/Jeux';
@@ -36,6 +37,7 @@ function Ecrans() {
   const { chemin } = useRoute();
   const [racine, sous] = chemin;
   if (racine === 'fiche') return <Fiche />;
+  if (racine === 'editer') return <Editer key={chemin.join('/')} />;
   if (racine === 'reglages') return <Reglages />;
   if (racine === 'histoire') return <Lecture />;
   if (racine === 'jeux' && sous && JEU[sous]) { const J = JEU[sous]; return <J />; }

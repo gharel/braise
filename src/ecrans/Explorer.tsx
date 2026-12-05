@@ -1,19 +1,21 @@
-import { Check, Flame, Plus, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Flame, Pencil, Plus, Search } from 'lucide-react';
+import { inverse } from '@/domaine/roles';
+import { useMemo, useState } from 'react';
 import { ajouterMoment } from '@/app/actions';
 import { Icone } from '@/app/Icone';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, remplacerParams, useRoute } from '@/app/route';
-import { modifier, useEtat } from '@/app/store';
+import { useEtat } from '@/app/store';
 import { catalogue } from '@/contenu';
-import { FAMILLES, FAMILLES_LIEUX, type Chaleur, type Lieu, type Piece, type Position } from '@/contenu/types';
-import { etatDe, nouvelId, type Etat, type TypeElement } from '@/domaine/etat';
+import { FAMILLES, FAMILLES_LIEUX, NOMS_CHALEUR, type Chaleur, type Lieu, type Piece, type Position } from '@/contenu/types';
+import { etatDe, type Etat, type TypeElement } from '@/domaine/etat';
 import { permisParProfil } from '@/domaine/tirage';
 
-const ONGLETS: { id: 'positions' | 'pieces' | 'lieux'; nom: string }[] = [
+const ONGLETS: { id: 'positions' | 'pieces' | 'lieux' | 'bonus'; nom: string }[] = [
   { id: 'positions', nom: 'Positions' },
   { id: 'pieces', nom: 'Pièces' },
   { id: 'lieux', nom: 'Lieux' },
+  { id: 'bonus', nom: 'Bonus' },
 ];
 
 export function Explorer() {
@@ -27,7 +29,7 @@ export function Explorer() {
           <button key={o.id} type="button" role="tab" className="ui-tabs__trigger" aria-selected={o.id === onglet} onClick={() => aller(`explorer/${o.id}`)}>{o.nom}</button>
         ))}
       </div>
-      {onglet === 'positions' ? <Positions params={params} /> : onglet === 'pieces' ? <Pieces /> : <Lieux />}
+      {onglet === 'positions' ? <Positions params={params} /> : onglet === 'pieces' ? <Pieces /> : onglet === 'lieux' ? <Lieux /> : <Bonus />}
     </>
   );
 }
@@ -140,6 +142,7 @@ function Positions({ params }: { params: URLSearchParams }) {
           {liste.map((x) => <Tuile key={x.id} etat={etat} x={x} />)}
         </div>
       )}
+      <a className="ui-btn ui-btn--outline" href="#editer/position/nouveau"><Plus size={16} aria-hidden />Ajouter une position</a>
     </>
   );
 }
@@ -153,7 +156,7 @@ function Tuile({ etat, x }: { etat: Etat; x: Position }) {
   const famille = FAMILLES.find((f) => f.id === x.famille)?.nom;
   return (
     <div className="tuile" role="link" tabIndex={0} aria-label={x.nom} onClick={() => aller(`fiche/position/${x.id}`)} onKeyDown={(ev) => { if (ev.key === 'Enter') aller(`fiche/position/${x.id}`); }}>
-      <div className="tuile__dessin"><Pictogramme pose={x.pose} /></div>
+      <div className="tuile__dessin"><Pictogramme pose={x.pose} inverse={inverse(etat, x)} /></div>
       <Coche etat={etat} type="position" id={x.id} nom={x.nom} />
       <span className="tuile__nom">{x.nom}</span>
       <span className="tuile__meta"><Flammes n={x.chaleur} />{e === 'essayer' ? 'À essayer' : famille}</span>
@@ -165,7 +168,6 @@ function Tuile({ etat, x }: { etat: Etat; x: Position }) {
 
 function Pieces() {
   const etat = useEtat();
-  const [ajout, setAjout] = useState(false);
   const pieces = catalogue(etat).pieces.filter((x) => permisParProfil(etat, undefined, x.themes) && etatDe(etat, 'piece', x.id) !== 'non');
   const faites = pieces.filter((x) => etatDe(etat, 'piece', x.id) === 'fait').length;
   return (
@@ -179,8 +181,7 @@ function Pieces() {
       <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
         {pieces.map((x) => <LigneElement key={x.id} etat={etat} type="piece" item={x} />)}
       </ul>
-      <button type="button" className="ui-btn ui-btn--outline" onClick={() => setAjout(true)}><Plus size={16} aria-hidden />Ajouter une pièce</button>
-      <DialogueAjout type="piece" ouvert={ajout} onFerme={() => setAjout(false)} />
+      <a className="ui-btn ui-btn--outline" href="#editer/piece/nouveau"><Plus size={16} aria-hidden />Ajouter une pièce</a>
     </>
   );
 }
@@ -204,7 +205,6 @@ function LigneElement({ etat, type, item }: { etat: Etat; type: 'piece' | 'lieu'
 
 function Lieux() {
   const etat = useEtat();
-  const [ajout, setAjout] = useState(false);
   const lieux = catalogue(etat).lieux.filter((x) => permisParProfil(etat, x.chaleur, x.themes) && etatDe(etat, 'lieu', x.id) !== 'non');
   return (
     <>
@@ -221,44 +221,31 @@ function Lieux() {
         );
       })}
       {lieux.length === 0 && <p className="vide">Aucun lieu avec vos réglages actuels.</p>}
-      <button type="button" className="ui-btn ui-btn--outline" onClick={() => setAjout(true)}><Plus size={16} aria-hidden />Ajouter un lieu</button>
-      <DialogueAjout type="lieu" ouvert={ajout} onFerme={() => setAjout(false)} />
+      <a className="ui-btn ui-btn--outline" href="#editer/lieu/nouveau"><Plus size={16} aria-hidden />Ajouter un lieu</a>
     </>
   );
 }
 
-/* ---------- Ajout d'un élément perso ---------- */
+/* ---------- Bonus de la roue ---------- */
 
-function DialogueAjout({ type, ouvert, onFerme }: { type: 'piece' | 'lieu'; ouvert: boolean; onFerme: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [nom, setNom] = useState('');
-  const [idee, setIdee] = useState('');
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (ouvert && !d.open) d.showModal();
-    if (!ouvert && d.open) d.close();
-  }, [ouvert]);
-  const enregistrer = () => {
-    if (!nom.trim()) return;
-    const id = `perso-${nouvelId().slice(0, 8)}`;
-    modifier((e) => type === 'piece'
-      ? { ...e, perso: { ...e.perso, pieces: [...e.perso.pieces, { id, nom: nom.trim(), icone: 'house', idees: idee.trim() ? [idee.trim()] : [] }] } }
-      : { ...e, perso: { ...e.perso, lieux: [...e.perso.lieux, { id, nom: nom.trim(), famille: 'chez-soi', icone: 'star', idees: idee.trim() ? [idee.trim()] : [], horsPrive: false, chaleur: 1 }] } });
-    setNom(''); setIdee('');
-    onFerme();
-  };
+function Bonus() {
+  const etat = useEtat();
+  const bonus = catalogue(etat).bonus;
   return (
-    <dialog ref={ref} className="feuille" aria-labelledby={`titre-ajout-${type}`} onClose={onFerme} onClick={(e) => { if (e.target === ref.current) onFerme(); }}>
-      <div className="feuille__corps">
-        <h2 id={`titre-ajout-${type}`}>{type === 'piece' ? 'Ajouter une pièce' : 'Ajouter un lieu'}</h2>
-        <label className="champ"><span>Nom</span><input className="ui-input" maxLength={40} value={nom} onChange={(e) => setNom(e.target.value)} /></label>
-        <label className="champ"><span>Une idée (facultative)</span><input className="ui-input" maxLength={120} value={idee} onChange={(e) => setIdee(e.target.value)} /></label>
-        <div className="rangee">
-          <button type="button" className="ui-btn ui-btn--ghost" onClick={onFerme}>Annuler</button>
-          <button type="button" className="ui-btn" disabled={!nom.trim()} onClick={enregistrer}>Ajouter</button>
-        </div>
-      </div>
-    </dialog>
+    <>
+      <p className="petit attenue">Le troisième rouleau de la roue. Touchez un bonus pour le modifier ou le supprimer. Ceux au-delà de votre chaleur maximale ne sortent pas.</p>
+      <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
+        {bonus.map((b) => (
+          <li key={b.id}>
+            <a className="lien-ligne ligne" href={`#editer/bonus/${b.id}`}>
+              <span className="ligne__texte"><span className="ligne__titre" style={{ fontWeight: 400 }}>{b.texte}</span>
+                <span className="ligne__sous">{NOMS_CHALEUR[b.chaleur]}{permisParProfil(etat, b.chaleur, b.themes) ? '' : ' · ne sort pas avec vos réglages'}</span></span>
+              <Pencil size={16} className="attenue" aria-hidden />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a className="ui-btn ui-btn--outline" href="#editer/bonus/nouveau"><Plus size={16} aria-hidden />Ajouter un bonus</a>
+    </>
   );
 }

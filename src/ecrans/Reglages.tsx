@@ -42,6 +42,17 @@ export function Reglages() {
           <label className="champ"><span className="ligne-flex"><span className="initiale initiale--1">A</span>Prénom</span><input className="ui-input" maxLength={20} value={p.a.prenom} onChange={(e) => majProfil({ a: { ...p.a, prenom: e.target.value } })} /></label>
           <label className="champ"><span className="ligne-flex"><span className="initiale initiale--2">B</span>Prénom</span><input className="ui-input" maxLength={20} value={p.b.prenom} onChange={(e) => majProfil({ b: { ...p.b, prenom: e.target.value } })} /></label>
         </div>
+        {(['a', 'b'] as const).map((k) => (
+          <label key={k} className="champ"><span>Anatomie de {p[k].prenom}</span>
+            <select className="ui-select" value={p[k].sexe ?? ''} onChange={(e) => majProfil({ [k]: { ...p[k], sexe: e.target.value || undefined } })}>
+              <option value="">Selon le pronom ({p[k].pronom === 'elle' ? 'vulve' : p[k].pronom === 'il' ? 'pénis' : 'non précisée'})</option>
+              <option value="vulve">Vulve</option>
+              <option value="penis">Pénis</option>
+              <option value="autre">Ne pas préciser</option>
+            </select>
+          </label>
+        ))}
+        <p className="tres-petit attenue">Sert à placer chacun dans le bon rôle des positions (inversable sur chaque fiche) et à ne proposer que des cartes, dés et défis faisables pour vous deux.</p>
       </Section>
 
       <Section titre="Chaleur maximale">
@@ -62,6 +73,13 @@ export function Reglages() {
         )}
       </Section>
 
+      {etat.perso.supprimes.length > 0 && (
+        <Section titre="Éléments supprimés">
+          <p className="petit attenue">{etat.perso.supprimes.length} élément{etat.perso.supprimes.length > 1 ? 's' : ''} de l’appli supprimé{etat.perso.supprimes.length > 1 ? 's' : ''} par vous.</p>
+          <button type="button" className="ui-btn ui-btn--outline" onClick={() => modifier((e) => ({ ...e, perso: { ...e.perso, supprimes: [] } }))}>Tout rétablir</button>
+        </Section>
+      )}
+
       <Section titre="Roue">
         <Interrupteur libelle="Seulement les « à essayer »" aide="Sinon, tout sauf « pas pour nous »." valeur={reg.roueEssayerSeul} onChange={(v) => majReglages({ roueEssayerSeul: v })} />
       </Section>
@@ -75,7 +93,7 @@ export function Reglages() {
             </select>
           </label>
         )}
-        <Interrupteur libelle="Sortie rapide" aide="Deux appuis sur le nom Braise (ou Échap deux fois) : une liste de courses s’affiche. Deux appuis sur son titre pour revenir." valeur={reg.sortieRapide} onChange={(v) => majReglages({ sortieRapide: v })} />
+        <Interrupteur libelle="Écran leurre" aide="Pour cacher Braise d’un coup si quelqu’un arrive : deux appuis sur le nom Braise (ou Échap deux fois) affichent une fausse liste de courses. Deux appuis sur son titre pour revenir." valeur={reg.sortieRapide} onChange={(v) => majReglages({ sortieRapide: v, sortieRapideChoisie: true })} />
         <Interrupteur libelle="Nom et icône neutres" aide="« Carnet » et une icône grise. Prend effet à la prochaine installation sur l’écran d’accueil : supprimez puis réinstallez l’appli." valeur={reg.discret} onChange={(v) => { majReglages({ discret: v }); if (v) localStorage.setItem('braise:discret', '1'); else localStorage.removeItem('braise:discret'); }} />
       </Section>
 

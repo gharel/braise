@@ -4,7 +4,8 @@ import { useEtat } from '@/app/store';
 import { SABLIER } from '@/contenu/sablier';
 import type { Chaleur } from '@/contenu/types';
 import { melanger, permis } from '@/domaine/jeux';
-import { ChoixChaleur, EcranJeu, majJeux } from './commun';
+import type { Qui } from '@/domaine/etat';
+import { ChoixChaleur, EcranJeu, majJeux, usePrenoms } from './commun';
 
 const ETAPE = 120; // une consigne toutes les 2 minutes
 const temps = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -31,6 +32,8 @@ export function Sablier() {
   const [enCours, setEnCours] = useState(false);
   const [restant, setRestant] = useState(partie?.restant ?? 0);
   const [fini, setFini] = useState(false);
+  const [masse, setMasse] = useState<Qui>('A');
+  const prenoms = usePrenoms();
   const verrouEcran = useRef<{ release: () => Promise<void> } | null>(null);
 
   useEffect(() => {
@@ -60,7 +63,7 @@ export function Sablier() {
   if (fini) return <EcranJeu titre="Sablier"><div className="carte-envie"><p className="carte-envie__texte">Le sablier est vide.</p><p className="petit attenue">Changez de rôle quand vous voulez : une autre séance attend.</p><a className="ui-btn" href="#jeux">Revenir aux jeux</a></div></EcranJeu>;
 
   if (!partie) {
-    const pool = permis(etat, SABLIER, chaleur);
+    const pool = permis(etat, SABLIER, chaleur, masse === 'A' ? 'B' : 'A');
     const demarrer = () => {
       const total = minutes * 60;
       setRestant(total);
@@ -70,6 +73,9 @@ export function Sablier() {
     return (
       <EcranJeu titre="Sablier">
         <p className="petit attenue">Un massage guidé : l’un masse, l’autre se laisse faire. La consigne change toutes les 2 minutes, l’écran reste sombre.</p>
+        <div className="ui-tabs" role="radiogroup" aria-label="Qui se fait masser ?">
+          {(['A', 'B'] as Qui[]).map((q) => <button key={q} type="button" className="ui-tabs__trigger" role="radio" aria-checked={masse === q} onClick={() => setMasse(q)}>{prenoms[q]} se fait masser</button>)}
+        </div>
         <ChoixChaleur valeur={chaleur} onChange={setChaleur} />
         <div className="ui-tabs" role="radiogroup" aria-label="Durée">
           {[10, 20, 30].map((m) => <button key={m} type="button" className="ui-tabs__trigger" role="radio" aria-checked={minutes === m} onClick={() => setMinutes(m)}>{m} min</button>)}

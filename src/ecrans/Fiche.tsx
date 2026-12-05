@@ -1,4 +1,4 @@
-import { Check, EyeOff, Shuffle, Star, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Check, EyeOff, Pencil, Shuffle, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { basculerStatut, supprimerMoment } from '@/app/actions';
 import { EcranPlein } from '@/app/Coque';
@@ -7,9 +7,10 @@ import { Icone } from '@/app/Icone';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, useRoute } from '@/app/route';
 import { modifier, useEtat } from '@/app/store';
-import { nomDe, POSITIONS, trouver } from '@/contenu';
+import { catalogue, nomDe, trouver } from '@/contenu';
 import { FAMILLES, type Niveau3, type Position } from '@/contenu/types';
 import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
+import { echanger, inverse } from '@/domaine/roles';
 import { permisParProfil } from '@/domaine/tirage';
 import { Flammes } from './Explorer';
 
@@ -38,9 +39,10 @@ export function Fiche() {
 
   const e = etatDe(etat, type, id);
   const moments = momentsDe(etat, type, id).slice().reverse();
-  const perso = id.startsWith('perso-');
   const p = etat.profil!;
-  const remplacerAB = (t: string) => t.replace(/\bA\b/g, p.a.prenom).replace(/\bB\b/g, p.b.prenom);
+  const inv = el.type === 'position' && inverse(etat, el.item);
+  const basculerRoles = () => modifier((x) => ({ ...x, perso: { ...x.perso, inverses: x.perso.inverses.includes(id) ? x.perso.inverses.filter((y) => y !== id) : [...x.perso.inverses, id] } }));
+  const remplacerAB = (t: string) => (inv ? echanger(t) : t).replace(/\bA\b/g, p.a.prenom).replace(/\bB\b/g, p.b.prenom);
 
   const auHasard = () => {
     if (el.type !== 'position') return;
@@ -49,14 +51,18 @@ export function Fiche() {
   };
 
   return (
-    <EcranPlein titre={el.item.nom} actions={el.type === 'position' && <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Une autre position au hasard" onClick={auHasard}><Shuffle size={18} aria-hidden /></button>}>
+    <EcranPlein titre={el.item.nom} actions={<>
+      <a className="ui-btn ui-btn--ghost ui-btn--icon" href={`#editer/${type}/${id}`} aria-label="Modifier"><Pencil size={18} aria-hidden /></a>
+      {el.type === 'position' && <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Une autre position au hasard" onClick={auHasard}><Shuffle size={18} aria-hidden /></button>}
+    </>}>
       <h1 className="sr-only">{el.item.nom}</h1>
       {el.type === 'position' ? (
         <>
-          <div className="dessin-grand"><Pictogramme pose={el.item.pose} nom={el.item.nom} /></div>
+          <div className="dessin-grand"><Pictogramme pose={el.item.pose} nom={el.item.nom} inverse={inv} /></div>
           <div className="ligne-flex petit attenue" style={{ flexWrap: 'wrap' }}>
             <span className="ligne-flex"><span className="initiale initiale--1">{p.a.prenom.charAt(0).toUpperCase()}</span>{p.a.prenom}</span>
             <span className="ligne-flex"><span className="initiale initiale--2">{p.b.prenom.charAt(0).toUpperCase()}</span>{p.b.prenom}</span>
+            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={basculerRoles} aria-label="Inverser les rôles"><ArrowLeftRight size={14} aria-hidden />Inverser</button>
             <span style={{ marginLeft: 'auto' }} className="ligne-flex"><Flammes n={el.item.chaleur} />{FAMILLES.find((f) => f.id === el.item.famille)?.nom}</span>
           </div>
           <div className="criteres">
@@ -110,23 +116,17 @@ export function Fiche() {
           </ul>
         </section>
       )}
-      {perso && (
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => {
-          modifier((x) => ({ ...x, perso: { ...x.perso, pieces: x.perso.pieces.filter((y) => y.id !== id), lieux: x.perso.lieux.filter((y) => y.id !== id) } }));
-          history.back();
-        }}>Supprimer cet élément ajouté</button>
-      )}
       <DialogueFait ouvert={fait} elements={[{ type, ref: id }]} onFerme={() => setFait(false)} />
     </EcranPlein>
   );
 }
 
 function POSITIONS_AUTRES(etat: Etat, id: string) {
-  return POSITIONS.filter((x) => x.id !== id && etatDe(etat, 'position', x.id) !== 'non' && permisParProfil(etat, x.chaleur, x.themes));
+  return catalogue(etat).positions.filter((x) => x.id !== id && etatDe(etat, 'position', x.id) !== 'non' && permisParProfil(etat, x.chaleur, x.themes));
 }
 
 function Famille({ etat, position }: { etat: Etat; position: Position }) {
-  const soeurs = POSITIONS.filter((x) => x.famille === position.famille && permisParProfil(etat, x.chaleur, x.themes) && etatDe(etat, 'position', x.id) !== 'non');
+  const soeurs = catalogue(etat).positions.filter((x) => x.famille === position.famille && permisParProfil(etat, x.chaleur, x.themes) && etatDe(etat, 'position', x.id) !== 'non');
   const i = soeurs.findIndex((x) => x.id === position.id);
   if (soeurs.length < 2) return null;
   const prec = soeurs[(i - 1 + soeurs.length) % soeurs.length];

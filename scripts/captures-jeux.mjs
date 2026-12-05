@@ -21,7 +21,7 @@ for (let i = 0; i < 3; i++) await p.getByRole('button', { name: 'Oui, j’en ai 
 await shot('10-envies');
 await p.goto(url + '#jeux/des'); await p.getByRole('button', { name: 'Lancer les dés' }).click(); await shot('11-des');
 await p.goto(url + '#jeux/action-verite'); await p.getByRole('button', { name: 'Action' }).click(); await shot('12-action-verite');
-await p.goto(url + '#jeux/bingo'); for (const i of [1, 6, 11]) await p.getByRole('button', { name: `Défi ${i}`, exact: true }).click().then(() => p.getByRole('button', { name: 'Relevé', exact: true }).click());
+await p.goto(url + '#jeux/bingo'); await p.getByRole('button', { name: /16 défis/ }).click(); for (const i of [1, 6, 11]) await p.getByRole('button', { name: `Défi ${i}`, exact: true }).click().then(() => p.getByRole('button', { name: 'Relevé', exact: true }).click());
 await p.getByRole('button', { name: 'Défi 4', exact: true }).click(); await shot('13-bingo');
 await p.goto(url + '#jeux/sablier'); await p.getByRole('button', { name: 'Retourner le sablier' }).click(); await shot('14-sablier');
 await p.getByRole('button', { name: 'Arrêter' }).click();

@@ -3,10 +3,10 @@ import { useMemo, useRef, useState } from 'react';
 import { DialogueFait } from '@/app/DialogueFait';
 import { aller, remplacerParams, useRoute } from '@/app/route';
 import { useEtat } from '@/app/store';
-import { BONUS, catalogue, nomDe } from '@/contenu';
+import { catalogue, nomDe } from '@/contenu';
 import type { Bonus } from '@/contenu/types';
 import { cle, type Etat, type TypeElement } from '@/domaine/etat';
-import { candidatsAutorises, permisParProfil, segments, tirer, type Candidat } from '@/domaine/tirage';
+import { candidatsAutorises, compatible, permisParProfil, segments, tirer, type Candidat } from '@/domaine/tirage';
 
 type Mode = 'tout' | 'position' | 'piece' | 'lieu';
 const MODES: { id: Mode; nom: string }[] = [
@@ -19,10 +19,10 @@ const MODES: { id: Mode; nom: string }[] = [
 function candidats(etat: Etat, type: TypeElement): Candidat[] {
   const c = catalogue(etat);
   const liste: Candidat[] = type === 'position'
-    ? c.positions.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes }))
+    ? c.positions.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes, besoin: x.besoin }))
     : type === 'piece'
-      ? c.pieces.map((x) => ({ type, id: x.id, themes: x.themes }))
-      : c.lieux.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes }));
+      ? c.pieces.map((x) => ({ type, id: x.id, themes: x.themes, offre: x.offre }))
+      : c.lieux.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes, offre: x.offre }));
   const ok = candidatsAutorises(etat, liste);
   if (!etat.reglages.roueEssayerSeul) return ok;
   const essayer = ok.filter((x) => etat.statuts[cle(x.type, x.id)] === 'essayer');
@@ -49,16 +49,29 @@ export function Roue() {
   const [fait, setFait] = useState(false);
   const minuteur = useRef<number | undefined>(undefined);
 
-  const bonusPermis = useMemo(() => BONUS.filter((b) => permisParProfil(etat, b.chaleur, b.themes)), [etat]);
+  const bonusPermis = useMemo(() => catalogue(etat).bonus.filter((b) => permisParProfil(etat, b.chaleur, b.themes)), [etat]);
   const typeRoue: TypeElement = mode === 'tout' ? 'position' : mode;
 
   const lancer = () => {
     if (tourne) return;
     const n: Tirage = { ...tirage };
     if (mode === 'tout') {
-      if (!garde.endroit || !n.endroit) n.endroit = tirer(etat, candidats(etat, Math.random() < 0.7 ? 'piece' : 'lieu')) ?? tirer(etat, candidats(etat, 'piece'));
-      if (!garde.position || !n.position) n.position = tirer(etat, candidats(etat, 'position'));
-      if (!garde.bonus || !n.bonus) n.bonus = bonusPermis.length ? bonusPermis[Math.floor(Math.random() * bonusPermis.length)] : null;
+      // Roue cohérente : l'endroit doit offrir ce dont la position et le bonus ont besoin (pas de douche avec une table).
+      const gardeE = garde.endroit && n.endroit ? n.endroit : null;
+      const gardeP = garde.position && n.position ? n.position : null;
+      const gardeB = garde.bonus && n.bonus ? n.bonus : null;
+      if (!gardeE) {
+        const ok = (e: Candidat) => compatible(e.offre, gardeP?.besoin) && compatible(e.offre, gardeB?.endroit);
+        const pieces = candidats(etat, 'piece').filter(ok);
+        const lieux = candidats(etat, 'lieu').filter(ok);
+        n.endroit = (Math.random() < 0.7 ? tirer(etat, pieces) ?? tirer(etat, lieux) : tirer(etat, lieux) ?? tirer(etat, pieces));
+      }
+      const offre = n.endroit?.offre;
+      if (!gardeP) n.position = tirer(etat, candidats(etat, 'position').filter((p) => compatible(offre, p.besoin))) ?? tirer(etat, candidats(etat, 'position'));
+      if (!gardeB) {
+        const bs = bonusPermis.filter((b) => compatible(offre, b.endroit));
+        n.bonus = bs.length ? bs[Math.floor(Math.random() * bs.length)] : null;
+      }
     } else {
       const t = tirer(etat, candidats(etat, mode));
       if (mode === 'position') n.position = t; else n.endroit = t;

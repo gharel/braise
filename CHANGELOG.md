@@ -1,5 +1,15 @@
 # Journal
 
+## 0.3.0 (6 décembre 2026)
+
+- Rôles selon le couple : anatomie de chacun dans Réglages (sinon le pronom), dessin et texte des positions inversés quand il le faut, bouton « Inverser » sur chaque fiche.
+- Roue cohérente : pièces et lieux disent ce qu’ils offrent (lit, table, douche…), positions et bonus ce dont ils ont besoin.
+- Personnaliser : ajouter, modifier, supprimer positions, pièces, lieux et bonus (onglet Bonus) ; rétablir dans Réglages.
+- 80 positions réécrites, distinctes et détaillées (14 nouveaux dessins) ; contenus plus explicites au Chaud et crus au Brûlant (`docs/ton-des-contenus.md`), thème Anal.
+- Dés coquins : durée maximale demandée au début. Bingo du mois à 9 ou 16 défis.
+- « Sortie rapide » devient « Écran leurre », désactivé d’office. Lien « gh. » vers la page Perso.
+- Tout est à relire.
+
 ## 0.2.0 (5 décembre 2026)
 
 - Onglets Jeux et Histoires ; le carnet s’ouvre depuis l’accueil (niveau) et la barre latérale.
