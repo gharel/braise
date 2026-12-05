@@ -7,6 +7,7 @@ import { choisirDefi, LIBELLE_DEFI, lundi } from '@/domaine/defi';
 import { etatDe, type Etat } from '@/domaine/etat';
 import { bilan, NIVEAUX, synthese } from '@/domaine/progression';
 import { autorise, type Candidat } from '@/domaine/tirage';
+import { JEUX } from './Jeux';
 
 export function poolDefis(etat: Etat): Candidat[] {
   return [
@@ -90,6 +91,9 @@ export function Accueil() {
 
       <div className="carte" style={{ gap: 0, padding: '4px 16px' }}>
         <a className="lien-ligne ligne" href="#roue"><span className="jeu__icone" style={{ width: 36, height: 36 }}><FerrisWheel size={20} aria-hidden /></span><span className="ligne__texte"><span className="ligne__titre">Lancer la roue</span><span className="ligne__sous">Une pièce, une position, un bonus</span></span><ChevronRight size={18} className="attenue" aria-hidden /></a>
+        {JEUX.map((j) => ({ j, statut: j.enCours?.(etat) })).filter((x) => x.statut && /cours|attend/.test(x.statut)).map(({ j, statut }) => (
+          <a key={j.id} className="lien-ligne ligne" href={`#jeux/${j.id}`}><span className="jeu__icone" style={{ width: 36, height: 36 }}><j.Icone size={20} aria-hidden /></span><span className="ligne__texte"><span className="ligne__titre">{j.nom}</span><span className="ligne__sous">{statut}</span></span><ChevronRight size={18} className="attenue" aria-hidden /></a>
+        ))}
         <a className="lien-ligne ligne" href="#explorer/positions?etat=essayer"><span className="jeu__icone" style={{ width: 36, height: 36 }}><Star size={20} aria-hidden /></span><span className="ligne__texte"><span className="ligne__titre">À essayer</span><span className="ligne__sous">{essayer === 0 ? 'Marquez les idées qui vous tentent' : `${essayer} idée${essayer > 1 ? 's' : ''} en attente`}</span></span><ChevronRight size={18} className="attenue" aria-hidden /></a>
       </div>
 

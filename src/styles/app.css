@@ -170,7 +170,7 @@ a { color: inherit; }
 .app .coque { min-height: 100dvh; height: auto; overflow: visible; }
 .app .barre-haut { position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top); }
 .app .contenu { overflow: visible; max-width: 720px; width: 100%; margin: 0 auto; padding-bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)); }
-.app .onglets-bas { position: fixed; z-index: 10; grid-template-columns: repeat(4, 1fr); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+.app .onglets-bas { position: fixed; z-index: 10; grid-template-columns: repeat(5, 1fr); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
 .onglets-bas a { min-height: 44px; }
 .onglets-bas a:focus-visible, .nav-lat:focus-visible, .tuile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .nav-lat { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--radius-md); color: var(--foreground); font: 500 var(--text-sm) / 1.2 var(--font-sans); text-decoration: none; }
@@ -241,3 +241,26 @@ dialog.feuille::backdrop { background: oklch(0 0 0 / 0.5); }
 .ui-tabs__trigger { min-width: 0; flex: 1 1 0; }
 .ligne .tuile__coche { position: static; flex-shrink: 0; }
 .ligne .ligne__sous { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Lot 2 : jeux */
+.bingo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bingo__case { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--input); background: var(--card); color: var(--foreground); font: 600 var(--text-base) / 1 var(--font-sans); display: grid; place-items: center; cursor: pointer; }
+.bingo__case[data-cochee] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.bingo__case[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
+.bingo__case:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sablier-nuit { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); background: #0a0a0a; color: #c8c8c8; text-align: center; }
+.sablier-nuit__texte { max-width: 32ch; font: 500 24px / 1.4 var(--font-sans); color: #e6e6e6; }
+.sablier-nuit .ui-btn--outline { background: transparent; color: #e6e6e6; border-color: #555; }
+.sablier-nuit .ui-btn--ghost, .sablier-nuit a { color: #c8c8c8; }
+.carte-envie .ui-btn { align-self: center; }
+details.carte > summary { list-style-position: inside; }
+/* Lot 3 : histoires */
+.replique { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 3px solid var(--p1); }
+.replique--2 { border-left-color: var(--p2); }
+.replique__qui { display: flex; align-items: center; gap: 6px; font: 600 var(--text-sm) / 1.2 var(--font-sans); }
+.lecteur .ui-select { min-width: 72px; }
+a.histoire:focus-visible, .lien-ligne:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.des { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.de { aspect-ratio: auto; min-height: 104px; }
+.de__val { overflow-wrap: anywhere; hyphens: auto; font-size: var(--text-sm); }
+.lecteur { flex-wrap: wrap; gap: 6px; }

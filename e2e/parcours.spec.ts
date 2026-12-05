@@ -133,3 +133,85 @@ test('code : données chiffrées, verrou, sortie rapide', async ({ page }) => {
   await page.getByRole('heading', { name: 'Courses' }).dblclick();
   await expect(page.getByRole('heading', { name: 'Code' })).toBeVisible();
 });
+
+test('jeux et histoires : parties gardées, accords, lecture reprise', async ({ page }) => {
+  await premierLancement(page);
+  const ecran = async (nom: string) => { await sansDebordement(page, nom); await axe(page, nom); };
+
+  await page.getByRole('link', { name: 'Jeux' }).last().click();
+  await expect(page.getByRole('heading', { name: 'Jeux' })).toBeVisible();
+  await ecran('jeux');
+
+  // Envies croisées : Léa répond à tout, passage, Sam répond, révélation.
+  await page.getByRole('link', { name: /Envies croisées/ }).click();
+  await page.getByRole('button', { name: /Nouvelle partie/ }).click();
+  await page.getByRole('button', { name: 'C’est Léa, je commence' }).click();
+  await ecran('envies');
+  for (let i = 0; i < 40; i++) await page.getByRole('button', { name: i % 2 ? 'Oui, j’en ai envie' : 'Non, pas pour moi' }).click();
+  await expect(page.getByRole('button', { name: 'C’est Sam, je commence' })).toBeVisible();
+  await page.waitForTimeout(300); // fin de l'écriture en base
+  // La partie se reprend après rechargement.
+  await page.reload();
+  await page.getByRole('button', { name: 'C’est Sam, je commence' }).click();
+  for (let i = 0; i < 40; i++) await page.getByRole('button', { name: 'Oui, j’en ai envie' }).click();
+  await page.getByRole('button', { name: 'Nous regardons ensemble' }).click();
+  await expect(page.getByRole('heading', { name: '20 envies en commun' })).toBeVisible();
+  await ecran('révélation');
+  await page.getByRole('button', { name: 'Garder et terminer' }).click();
+  await expect(page.getByRole('heading', { name: /Vos envies communes/ })).toBeVisible();
+
+  // Dés, action ou vérité, bingo, sablier, surprise, quiz.
+  await page.goto('./#jeux/des');
+  await page.getByRole('button', { name: 'Lancer les dés' }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await ecran('dés');
+  await page.goto('./#jeux/action-verite');
+  await page.getByRole('button', { name: 'Vérité' }).click();
+  await expect(page.getByRole('button', { name: /Joker/ })).toBeVisible();
+  await ecran('action ou vérité');
+  await page.goto('./#jeux/bingo');
+  await page.getByRole('button', { name: 'Défi 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Relevé' }).click();
+  await expect(page.getByRole('status')).toContainText('1 sur 16');
+  await ecran('bingo');
+  await page.goto('./#jeux/sablier');
+  await ecran('sablier');
+  await page.getByRole('button', { name: 'Retourner le sablier' }).click();
+  await expect(page.locator('.sablier-nuit')).toContainText('Consigne 1 sur 10');
+  await ecran('sablier en cours');
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+  await page.goto('./#jeux/surprise');
+  await page.getByRole('button', { name: 'Tirer un défi' }).click();
+  await page.getByRole('button', { name: 'Cacher la surprise' }).click();
+  await expect(page.getByText('Une surprise de Léa attend Sam')).toBeVisible();
+  await ecran('surprise');
+  await page.goto('./#jeux/quiz');
+  await page.getByRole('button', { name: 'Nouvelle partie' }).click();
+  await page.getByRole('button', { name: 'C’est Léa, je commence' }).click();
+  await ecran('quiz');
+
+  // Histoires : filtre, lecture d'une nouvelle, reprise à la bonne page, sur mesure avec les prénoms.
+  await page.goto('./#histoires');
+  await ecran('histoires');
+  await page.getByRole('button', { name: 'Nouvelles' }).click();
+  await page.locator('a.histoire').first().click();
+  await expect(page.getByText(/Chaleur :/)).toBeVisible();
+  await ecran('avant la lecture');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Suivante' }).click();
+  await expect(page.getByText(/page 2 \//)).toBeVisible();
+  await ecran('lecture');
+  await page.reload();
+  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await expect(page.getByText(/page 2 \//)).toBeVisible();
+  await page.goto('./#histoires?filtre=sur-mesure');
+  await page.locator('a.histoire').first().click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await expect(page.locator('.lecture')).toContainText('Léa');
+  await page.goto('./#histoires?filtre=deux-voix');
+  await page.locator('a.histoire').first().click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Suivante' }).click();
+  await expect(page.locator('.replique--2').first()).toContainText('Sam');
+  await ecran('deux voix');
+});

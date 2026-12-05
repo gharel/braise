@@ -57,6 +57,59 @@ export interface PositionPerso {
   comment: string;
 }
 
+/** Parties en cours et acquis des jeux (spec 004) et des histoires (spec 006). */
+export type Qui = 'A' | 'B';
+export type Reponse = 0 | 1 | 2; // non, peut-être, oui
+export interface PartieEnvies {
+  paquet: string[];
+  reponses: { A: Record<string, Reponse>; B: Record<string, Reponse> };
+  /** Qui répond ; « passage » : écran « rendez le téléphone ». */
+  tour: Qui | 'revelation';
+  passage: boolean;
+}
+export interface PartieQuiz {
+  questions: string[];
+  /** Pour chaque question : réponse pour soi et devinette sur l'autre (index du choix). */
+  reponses: { A: Record<string, [number?, number?]>; B: Record<string, [number?, number?]> };
+  tour: Qui | 'revelation';
+  passage: boolean;
+}
+export interface Surprise {
+  de: Qui;
+  texte: string;
+  /** Date et heure d'ouverture, ISO local. */
+  ouverture: string;
+  ouverte?: string;
+}
+export interface Jeux {
+  envies: PartieEnvies | null;
+  accords: string[];
+  aDiscuter: string[];
+  des: { chaleur: Chaleur; montee: boolean; lancers: number; tirage?: [string, string, number]; perso: { gestes: string[]; zones: string[] } };
+  aov: { chaleur: Chaleur; tour: Qui; vus: string[]; carte?: string };
+  /** Bingo par mois (AAAA-MM) : 16 défis tirés et cases cochées (0 à 15). */
+  bingo: Record<string, { cases: string[]; cochees: number[] }>;
+  sablier: { fini: number; partie?: { ids: string[]; index: number; restant: number; minutes: number } };
+  surprise: Surprise | null;
+  surprisesOuvertes: number;
+  quiz: PartieQuiz | null;
+  /** Meilleur nombre de bonnes devinettes à deux sur une partie (sur 20). */
+  quizMeilleur: number;
+}
+export interface LectureHistoire {
+  /** Page (index) ou id de page (interactive). */
+  page: number | string;
+  chemin?: string[];
+  /** Pièce et envie tirées pour une histoire sur mesure. */
+  vars?: { piece: string; envie: string };
+}
+export interface Histoires {
+  lues: string[];
+  lectures: Record<string, LectureHistoire>;
+  taille: number; // taille du texte en px
+  vitesse: number;
+}
+
 export interface Etat {
   version: 1;
   profil: Profil | null;
@@ -65,6 +118,8 @@ export interface Etat {
   perso: { positions: PositionPerso[]; pieces: Piece[]; lieux: Lieu[] };
   defi: Defi | null;
   reglages: Reglages;
+  jeux: Jeux;
+  histoires: Histoires;
 }
 
 export const cle = (type: TypeElement, id: string) => `${type}:${id}`;
@@ -78,6 +133,8 @@ export function etatVide(): Etat {
     perso: { positions: [], pieces: [], lieux: [] },
     defi: null,
     reglages: { verrouDelai: 30, sortieRapide: true, discret: false, roueEssayerSeul: false },
+    jeux: jeuxVides(),
+    histoires: { lues: [], lectures: {}, taille: 17, vitesse: 0.9 },
   };
 }
 
@@ -103,4 +160,13 @@ export function aujourdhui(d = new Date()): string {
 
 export function nouvelId(): string {
   return crypto.randomUUID();
+}
+
+export function jeuxVides(): Jeux {
+  return {
+    envies: null, accords: [], aDiscuter: [],
+    des: { chaleur: 1, montee: false, lancers: 0, perso: { gestes: [], zones: [] } },
+    aov: { chaleur: 1, tour: 'A', vus: [] },
+    bingo: {}, sablier: { fini: 0 }, surprise: null, surprisesOuvertes: 0, quiz: null, quizMeilleur: 0,
+  };
 }

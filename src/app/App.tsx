@@ -3,6 +3,16 @@ import { Accueil } from '@/ecrans/Accueil';
 import { Carnet } from '@/ecrans/Carnet';
 import { Explorer } from '@/ecrans/Explorer';
 import { Fiche } from '@/ecrans/Fiche';
+import { Histoires } from '@/ecrans/Histoires';
+import { Jeux } from '@/ecrans/Jeux';
+import { ActionVerite } from '@/ecrans/jeux/ActionVerite';
+import { Bingo } from '@/ecrans/jeux/Bingo';
+import { Des } from '@/ecrans/jeux/Des';
+import { Envies } from '@/ecrans/jeux/Envies';
+import { Quiz } from '@/ecrans/jeux/Quiz';
+import { Sablier } from '@/ecrans/jeux/Sablier';
+import { Surprise } from '@/ecrans/jeux/Surprise';
+import { Lecture } from '@/ecrans/Lecture';
 import { Reglages } from '@/ecrans/Reglages';
 import { Roue } from '@/ecrans/Roue';
 import { Coque } from './Coque';
@@ -24,16 +34,19 @@ export function App() {
 
 function Ecrans() {
   const { chemin } = useRoute();
-  const [racine] = chemin;
+  const [racine, sous] = chemin;
   if (racine === 'fiche') return <Fiche />;
   if (racine === 'reglages') return <Reglages />;
-  const onglet = racine === 'explorer' || racine === 'roue' || racine === 'carnet' ? racine : 'accueil';
-  return (
-    <Coque onglet={onglet}>
-      {onglet === 'explorer' ? <Explorer /> : onglet === 'roue' ? <Roue /> : onglet === 'carnet' ? <Carnet /> : <Accueil />}
-    </Coque>
-  );
+  if (racine === 'histoire') return <Lecture />;
+  if (racine === 'jeux' && sous && JEU[sous]) { const J = JEU[sous]; return <J />; }
+  const onglet = (ONGLETS as readonly string[]).includes(racine) ? racine : 'accueil';
+  const E = ECRAN[onglet];
+  return <Coque onglet={onglet}><E /></Coque>;
 }
+
+const JEU: Record<string, () => React.JSX.Element> = { envies: Envies, des: Des, 'action-verite': ActionVerite, bingo: Bingo, sablier: Sablier, surprise: Surprise, quiz: Quiz };
+const ONGLETS = ['accueil', 'explorer', 'roue', 'jeux', 'histoires', 'carnet'] as const;
+const ECRAN: Record<string, () => React.JSX.Element> = { accueil: Accueil, explorer: Explorer, roue: Roue, jeux: Jeux, histoires: Histoires, carnet: Carnet };
 
 /** Spec 007 : contenu flouté en arrière-plan, verrou après le délai, sortie rapide par Échap deux fois. */
 function useDiscretion() {
@@ -43,6 +56,7 @@ function useDiscretion() {
       const m = lireMemoire();
       if (document.visibilityState === 'hidden') {
         document.body.classList.add('cache-ecran');
+        window.speechSynthesis?.cancel();
         if (m.cle) minuteur = window.setTimeout(() => void verrouiller(), m.etat.reglages.verrouDelai * 1000);
       } else {
         document.body.classList.remove('cache-ecran');

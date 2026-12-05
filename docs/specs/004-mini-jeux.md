@@ -1,6 +1,8 @@
 # 004 : Mini-jeux
 
-Statut : validée (5 déc. 2026)
+Statut : codée (0.2.0, 5 déc. 2026)
+
+Écarts au code : Envies croisées tire un paquet de 40 dans 120 propositions ; chacun répond à tout le paquet avant de passer le téléphone ; les accords rejoignent la liste « Vos envies communes » du jeu (et nourrissent les histoires sur mesure), pas les « à essayer » de la bibliothèque, qui ne concernent que positions, pièces et lieux. Surprise : 150 défis permis par les réglages, ou un texte libre ; le défi est caché dans l’appli (déjà protégée par le code), pas derrière un second code. Pause renvoie à la liste des jeux, la partie est gardée. Vous me connaissez ? : chacun répond pour soi puis devine l’autre, question par question ; score commun sur 20. Une écriture en cours peut se perdre si l’appli est fermée dans la seconde.
 
 **Objectif** : des jeux courts, à un téléphone pour deux, qui font parler et passer à l’acte.
 

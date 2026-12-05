@@ -1,6 +1,6 @@
 # 005 : Défis, points, badges, carnet
 
-Statut : codée en partie (0.1.0) : points, niveaux, 16 badges, défi de la semaine, carnet ; bingo et saisons au lot 2
+Statut : codée (0.2.0) : points, niveaux, 22 badges (6 nouveaux : envies communes, bingo, sablier, surprise, télépathes, conteurs), défi de la semaine, bingo du mois (150 défis), carnet ; saisons non codées
 
 **Objectif** : donner envie d’explorer sans transformer l’intimité en performance.
 

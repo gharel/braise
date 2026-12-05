@@ -31,7 +31,7 @@ export async function lire(): Promise<Lecture> {
 export function completer(e?: Partial<Etat>): Etat {
   const vide = etatVide();
   if (!e) return vide;
-  return { ...vide, ...e, perso: { ...vide.perso, ...e.perso }, reglages: { ...vide.reglages, ...e.reglages } };
+  return { ...vide, ...e, perso: { ...vide.perso, ...e.perso }, reglages: { ...vide.reglages, ...e.reglages }, jeux: { ...vide.jeux, ...e.jeux }, histoires: { ...vide.histoires, ...e.histoires } };
 }
 
 export async function ouvrir(paquet: Paquet, code: string): Promise<{ etat: Etat; cle: CryptoKey; sel: string }> {
@@ -89,5 +89,15 @@ export function fusionner(ici: Etat, venu: Etat): Etat {
       pieces: parId(ici.perso.pieces, venu.perso.pieces),
       lieux: parId(ici.perso.lieux, venu.perso.lieux),
     },
+    jeux: {
+      ...ici.jeux,
+      accords: [...new Set([...ici.jeux.accords, ...venu.jeux.accords])],
+      aDiscuter: [...new Set([...ici.jeux.aDiscuter, ...venu.jeux.aDiscuter])],
+      bingo: { ...venu.jeux.bingo, ...ici.jeux.bingo },
+      sablier: { ...ici.jeux.sablier, fini: Math.max(ici.jeux.sablier.fini, venu.jeux.sablier.fini) },
+      surprisesOuvertes: Math.max(ici.jeux.surprisesOuvertes, venu.jeux.surprisesOuvertes),
+      quizMeilleur: Math.max(ici.jeux.quizMeilleur, venu.jeux.quizMeilleur),
+    },
+    histoires: { ...ici.histoires, lues: [...new Set([...ici.histoires.lues, ...venu.histoires.lues])], lectures: { ...venu.histoires.lectures, ...ici.histoires.lectures } },
   };
 }

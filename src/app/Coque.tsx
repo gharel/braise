@@ -1,4 +1,4 @@
-import { BookOpen, FerrisWheel, House, Lock, NotebookPen, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Dices, Feather, FerrisWheel, House, Lock, NotebookPen, SlidersHorizontal } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { BoutonTheme } from './BoutonTheme';
 import { aUnCode, leurre, useEtat, verrouiller } from './store';
@@ -7,7 +7,8 @@ const ONGLETS = [
   { id: 'accueil', nom: 'Accueil', Icone: House, href: '#accueil' },
   { id: 'explorer', nom: 'Explorer', Icone: BookOpen, href: '#explorer/positions' },
   { id: 'roue', nom: 'Roue', Icone: FerrisWheel, href: '#roue' },
-  { id: 'carnet', nom: 'Carnet', Icone: NotebookPen, href: '#carnet' },
+  { id: 'jeux', nom: 'Jeux', Icone: Dices, href: '#jeux' },
+  { id: 'histoires', nom: 'Histoires', Icone: Feather, href: '#histoires' },
 ] as const;
 
 export const ICONE_APPLI = `${import.meta.env.BASE_URL}favicon.svg`;
@@ -21,6 +22,7 @@ export function Coque({ onglet, children }: { onglet: string; children: ReactNod
         {ONGLETS.map(({ id, nom, Icone, href }) => (
           <a key={id} className="nav-lat" href={href} aria-current={id === onglet ? 'page' : undefined}><Icone size={18} aria-hidden />{nom}</a>
         ))}
+        <a className="nav-lat" href="#carnet" aria-current={onglet === 'carnet' ? 'page' : undefined}><NotebookPen size={18} aria-hidden />Carnet</a>
         <a className="nav-lat" href="#reglages"><SlidersHorizontal size={18} aria-hidden />Réglages</a>
       </nav>
       <div className="coque">
@@ -28,7 +30,7 @@ export function Coque({ onglet, children }: { onglet: string; children: ReactNod
         <main className="contenu" id="contenu">{children}</main>
         <nav className="onglets-bas" aria-label="Navigation">
           {ONGLETS.map(({ id, nom, Icone, href }) => (
-            <a key={id} href={href} aria-current={id === onglet ? 'page' : undefined}><Icone size={22} aria-hidden />{nom}</a>
+            <a key={id} href={href} aria-current={id === (onglet === 'carnet' ? 'accueil' : onglet) ? 'page' : undefined}><Icone size={22} aria-hidden />{nom}</a>
           ))}
         </nav>
       </div>

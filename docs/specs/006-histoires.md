@@ -1,6 +1,8 @@
 # 006 : Histoires
 
-Statut : validée (5 déc. 2026)
+Statut : codée (0.2.0, 5 déc. 2026)
+
+Écarts au code : nouvelles de 5 à 6 min ; deux voix et interactives de 3 à 4 min (2 ou 3 fins chacune) ; les histoires se découpent en pages d’environ 1 400 signes ; une histoire sur mesure garde sa pièce et son envie jusqu’à « Recommencer » ; l’envie vient des envies communes si possible, toujours dans la chaleur du gabarit. Les lieux hors de la maison (hôtel, train, chalet, villa) portent le thème « Hors de chez soi », comme dans la bibliothèque.
 
 **Objectif** : un coin de lecture érotique en français, à lire seul, à deux ou à écouter.
 

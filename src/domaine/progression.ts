@@ -1,6 +1,7 @@
 // Points, niveaux et badges (spec 005) : tout se recalcule à partir des moments, rien n'est figé.
 import type { Lieu, Piece, Position } from '@/contenu/types';
 import type { Etat, TypeElement } from './etat';
+import { lignesBingo } from './jeux';
 
 export interface Catalogue {
   positions: Position[];
@@ -23,10 +24,12 @@ export interface Synthese {
   lieux: Set<string>;
   defis: number;
   moments: Etat['moments'];
+  jeux: Etat['jeux'];
+  lues: number;
 }
 
 export function synthese(etat: Etat): Synthese {
-  const s: Synthese = { positions: new Set(), pieces: new Set(), lieux: new Set(), defis: 0, moments: etat.moments };
+  const s: Synthese = { positions: new Set(), pieces: new Set(), lieux: new Set(), defis: 0, moments: etat.moments, jeux: etat.jeux, lues: etat.histoires.lues.length };
   const ajouter = (type: TypeElement | 'defi', ref: string) => {
     if (type === 'position') s.positions.add(ref);
     else if (type === 'piece') s.pieces.add(ref);
@@ -67,6 +70,12 @@ export const BADGES: Badge[] = [
   { id: 'defis-12', nom: 'Saison pleine', description: 'Douze défis de la semaine', icone: 'trophy', obtenu: (s) => s.defis >= 12 },
   { id: 'coups-de-coeur', nom: 'Coups de cœur', description: 'Cinq moments notés 5 sur 5', icone: 'heart', obtenu: (s) => s.moments.filter((m) => m.note === 5).length >= 5 },
   { id: 'souvenirs', nom: 'Mémoires', description: 'Dix moments avec un mot', icone: 'feather', obtenu: (s) => s.moments.filter((m) => m.mot && m.mot.trim()).length >= 10 },
+  { id: 'accords-10', nom: 'Sur la même longueur', description: 'Dix envies en commun', icone: 'heart-handshake', obtenu: (s) => s.jeux.accords.length >= 10 },
+  { id: 'bingo', nom: 'Bingo', description: 'Une ligne au bingo du mois', icone: 'grid', obtenu: (s) => Object.values(s.jeux.bingo).some((b) => lignesBingo(b.cochees).length > 0) },
+  { id: 'sablier', nom: 'Mains de velours', description: 'Un massage guidé jusqu’au bout', icone: 'hourglass', obtenu: (s) => s.jeux.sablier.fini > 0 },
+  { id: 'surprise', nom: 'Surprise', description: 'Ouvrir une surprise préparée par l’autre', icone: 'gift', obtenu: (s) => s.jeux.surprisesOuvertes > 0 },
+  { id: 'telepathes', nom: 'Télépathes', description: 'Quinze bonnes devinettes sur vingt à « Vous me connaissez ? »', icone: 'brain', obtenu: (s) => s.jeux.quizMeilleur >= 15 },
+  { id: 'conteurs', nom: 'Conteurs', description: 'Trois histoires lues', icone: 'feather', obtenu: (s) => s.lues >= 3 },
 ];
 
 export const NIVEAUX = [
