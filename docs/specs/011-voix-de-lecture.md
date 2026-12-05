@@ -1,6 +1,6 @@
 # 011 : Voix de lecture plus naturelle
 
-Statut : à valider, demandée par l’utilisateur le 6 décembre 2026 (prochaine étape)
+Statut : codée (0.4.0), règles 1 à 5 ; règle 6 (voix embarquée) non retenue pour l’instant
 
 **Constat** : la lecture à voix haute des histoires sonne très robotique. Le code (`src/ecrans/Lecture.tsx`) prend la **première** voix française du système (`getVoices().find(fr)`), souvent la plus ancienne et la plus métallique (par exemple la voix de bureau de Windows), et lit le texte d’un bloc, sans pauses ni respiration.
 

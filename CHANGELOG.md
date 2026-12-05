@@ -1,5 +1,10 @@
 # Journal
 
+## 0.4.0 (6 décembre 2026)
+
+- Un schéma propre à chacune des 80 positions (il y en avait 31) : jambes pliées, appuis, décors (lit, table, marche, baignoire, douche, miroir, accoudoir), vue de dessus pour le côte à côte. À relire.
+- Voix de lecture plus naturelle : meilleure voix française de l’appareil choisie d’office, lecture phrase par phrase avec pauses de conteur, une voix par personnage dans les histoires à deux voix, réglages (voix, vitesse, ton, essai) et aide pour installer une voix améliorée.
+
 ## 0.3.1 (6 décembre 2026)
 
 - Écran leurre : une fois activé dans Réglages, un bouton (œil barré) apparaît dans la barre du haut.

@@ -63,7 +63,10 @@ export const FAMILLES: { id: Famille; nom: string }[] = [
   { id: 'preliminaires', nom: 'Préliminaires' },
 ];
 
-/** Pictogrammes disponibles (src/contenu/poses.ts) : deux silhouettes abstraites, A et B. */
+/**
+ * Pictogrammes (src/contenu/poses.ts) : deux silhouettes abstraites, A et B, un dessin par position (spec 010).
+ * Les 31 premiers ids datent d’avant la spec 010 et restent valides pour les positions ajoutées par le couple.
+ */
 export type PoseId =
   | 'face-a-face'
   | 'cuillere'
@@ -95,7 +98,56 @@ export type PoseId =
   | 'cunnilingus'
   | 'face-sitting'
   | 'plie-en-deux'
-  | 'araignee';
+  | 'araignee'
+  | 'alignement'
+  | 'ancre'
+  | 'etau'
+  | 'diamant'
+  | 'cuillere-genou-leve'
+  | 'bascule'
+  | 'cuillere-au-reveil'
+  | 'cuillere-anale'
+  | 'amazone-accroupie'
+  | 'amazone-penchee'
+  | 'arc'
+  | 'amazone-de-cote'
+  | 'transat'
+  | 'descente'
+  | 'genou-leve'
+  | 'surplomb'
+  | 'renes'
+  | 'saut-de-grenouille'
+  | 'trone-inverse'
+  | 'coin-du-canape'
+  | 'balancoire'
+  | 'escalier'
+  | 'sous-la-douche'
+  | 'face-au-miroir'
+  | 'valse'
+  | 'le-t'
+  | 'croix'
+  | 'vague-couchee'
+  | 'genou-au-coeur'
+  | 'pied-sur-l-epaule'
+  | 'v-ouvert'
+  | 'papillon'
+  | 'table-de-cuisine'
+  | 'accoudoir'
+  | 'pied-du-lit'
+  | 'sphinx'
+  | 'nage-lente'
+  | 'porte-derobee'
+  | 'equerre'
+  | 'portage-au-mur'
+  | 'demi-lune'
+  | 'danseuse'
+  | 'baiser-lent'
+  | 'chemin-des-baisers'
+  | 'habilles'
+  | 'fellation'
+  | 'doigts'
+  | 'mains-croisees'
+  | 'regarde-moi';
 
 /**
  * Supports qu'offre un endroit et dont une position ou un bonus peut avoir besoin (roue cohérente).

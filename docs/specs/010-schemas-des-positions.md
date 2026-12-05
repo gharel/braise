@@ -1,6 +1,6 @@
 # 010 : Schémas des positions à refaire
 
-Statut : à valider, demandée par l’utilisateur le 6 décembre 2026 (prochaine étape)
+Statut : codée (0.4.0), validée le 6 décembre 2026 ; 80 dessins distincts, à relire sur la planche (`node scripts/planche-poses.mjs`)
 
 **Constat** (relecture complète du 6 décembre 2026, planche des 80 positions face à leur texte) : 80 positions pour seulement **31 dessins**. Un même schéma sert jusqu’à 7 positions (`au-bord`), si bien que des positions très différentes (assise au bord d’une table, penchée sur un accoudoir, tête dans le vide) ont le même dessin. Certains dessins sont aussi faux pour leur propre texte.
 

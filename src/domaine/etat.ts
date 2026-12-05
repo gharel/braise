@@ -120,6 +120,9 @@ export interface Histoires {
   lectures: Record<string, LectureHistoire>;
   taille: number; // taille du texte en px
   vitesse: number;
+  hauteur?: number; // 0,8 à 1,1 ; 0,95 par défaut (spec 011)
+  voix?: string; // voiceURI choisie, sinon la plus naturelle
+  voix2?: string; // seconde voix des histoires à deux voix
 }
 
 export interface Etat {

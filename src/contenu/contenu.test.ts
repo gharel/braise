@@ -20,6 +20,14 @@ describe('contenus', () => {
       expect(POSES[p.pose]).toBeDefined();
     }
   });
+  it('chaque pose n’est utilisée que par une position du catalogue (spec 010)', () => {
+    const vues = new Map<string, string>();
+    for (const p of POSITIONS) {
+      expect(vues.get(p.pose), `${p.pose} : ${vues.get(p.pose)} et ${p.id}`).toBeUndefined();
+      vues.set(p.pose, p.id);
+    }
+    expect(vues.size).toBe(Object.keys(POSES).length);
+  });
   it('chaque famille est représentée', () => {
     for (const f of FAMILLES) expect(POSITIONS.some((p) => p.famille === f.id)).toBe(true);
     for (const f of FAMILLES_LIEUX) expect(LIEUX.filter((l) => l.famille === f.id).length).toBeGreaterThan(0);

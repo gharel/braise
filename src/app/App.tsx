@@ -19,6 +19,7 @@ import { Roue } from '@/ecrans/Roue';
 import { Coque } from './Coque';
 import { Leurre } from './Leurre';
 import { PremierLancement } from './PremierLancement';
+import { arreterVoix } from './lecteurVoix';
 import { useRoute } from './route';
 import { leurre, lireMemoire, useMemoire, verrouiller } from './store';
 import { Verrou } from './Verrou';
@@ -58,7 +59,7 @@ function useDiscretion() {
       const m = lireMemoire();
       if (document.visibilityState === 'hidden') {
         document.body.classList.add('cache-ecran');
-        window.speechSynthesis?.cancel();
+        arreterVoix();
         if (m.cle) minuteur = window.setTimeout(() => void verrouiller(), m.etat.reglages.verrouDelai * 1000);
       } else {
         document.body.classList.remove('cache-ecran');

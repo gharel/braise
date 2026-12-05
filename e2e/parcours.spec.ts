@@ -205,6 +205,10 @@ test('jeux et histoires : parties gardées, accords, lecture reprise', async ({ 
   await page.getByRole('button', { name: 'Suivante' }).click();
   await expect(page.getByText(/page 2 \//)).toBeVisible();
   await ecran('lecture');
+  await page.getByRole('button', { name: 'Réglages de la voix' }).click();
+  await page.getByLabel('Ton').selectOption('0.9');
+  await expect(page.getByRole('region', { name: 'Réglages de la voix' })).toBeVisible();
+  await ecran('réglages de la voix');
   await page.reload();
   await page.getByRole('button', { name: 'Reprendre' }).click();
   await expect(page.getByText(/page 2 \//)).toBeVisible();

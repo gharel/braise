@@ -264,3 +264,7 @@ a.histoire:focus-visible, .lien-ligne:focus-visible { outline: 2px solid var(--r
 .de { aspect-ratio: auto; min-height: 104px; }
 .de__val { overflow-wrap: anywhere; hyphens: auto; font-size: var(--text-sm); }
 .lecteur { flex-wrap: wrap; gap: 6px; }
+
+/* Réglages de la voix (spec 011) */
+.reglages-voix { display: flex; flex-direction: column; gap: 12px; }
+.reglages-voix .ui-select { width: 100%; }
