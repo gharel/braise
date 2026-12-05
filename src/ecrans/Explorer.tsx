@@ -1,14 +1,15 @@
 import { Check, Flame, Pencil, Plus, Search } from 'lucide-react';
 import { inverse } from '@/domaine/roles';
 import { useMemo, useState } from 'react';
-import { ajouterMoment } from '@/app/actions';
+import { ajouterMoment, supprimerMoment } from '@/app/actions';
+import { annoncerAnnulable } from '@/app/Annulable';
 import { Icone } from '@/app/Icone';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, remplacerParams, useRoute } from '@/app/route';
 import { useEtat } from '@/app/store';
 import { catalogue } from '@/contenu';
 import { FAMILLES, FAMILLES_LIEUX, NOMS_CHALEUR, type Chaleur, type Lieu, type Piece, type Position } from '@/contenu/types';
-import { etatDe, type Etat, type TypeElement } from '@/domaine/etat';
+import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
 import { permisParProfil } from '@/domaine/tirage';
 
 const ONGLETS: { id: 'positions' | 'pieces' | 'lieux' | 'bonus'; nom: string }[] = [
@@ -45,12 +46,21 @@ export function Flammes({ n }: { n: Chaleur }) {
 function Coche({ etat, type, id, nom }: { etat: Etat; type: TypeElement; id: string; nom: string }) {
   const e = etatDe(etat, type, id);
   const fait = e === 'fait';
+  // Une coche rapide (sans note ni mot, seule dans son moment) se décoche d'un appui ; un vrai moment renvoie à la fiche.
+  const dernier = momentsDe(etat, type, id).at(-1);
+  const rapide = fait && dernier && !dernier.note && !dernier.mot && !dernier.aRefaire && !dernier.avec && dernier.type === type && dernier.ref === id;
+  const appui = () => {
+    if (rapide) { supprimerMoment(dernier.id); return; }
+    if (fait) { aller(`fiche/${type}/${id}`); return; }
+    const m = ajouterMoment([{ type, ref: id }]);
+    if (m) annoncerAnnulable(`${nom} : marquée comme faite.`, () => supprimerMoment(m));
+  };
   return (
     <button
       type="button"
       className={`tuile__coche${fait ? ' tuile__coche--fait' : ''}`}
-      aria-label={fait ? `${nom} : faite, voir la fiche` : `Marquer ${nom} comme faite aujourd’hui`}
-      onClick={(ev) => { ev.stopPropagation(); if (fait) aller(`fiche/${type}/${id}`); else ajouterMoment([{ type, ref: id }]); }}
+      aria-label={rapide ? `${nom} : faite, appuyer pour décocher` : fait ? `${nom} : faite, voir la fiche` : `Marquer ${nom} comme faite aujourd’hui`}
+      onClick={(ev) => { ev.stopPropagation(); appui(); }}
     >
       <Check aria-hidden />
     </button>

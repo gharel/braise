@@ -2,7 +2,8 @@ import { Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { nomDe } from '@/contenu';
 import { aujourdhui, type Moment } from '@/domaine/etat';
-import { ajouterMoment, type Ref } from './actions';
+import { ajouterMoment, supprimerMoment, type Ref } from './actions';
+import { annoncerAnnulable } from './Annulable';
 import { useEtat } from './store';
 
 /** « C'est fait » : date, note sur 5, mot privé, à refaire (spec 002). */
@@ -24,7 +25,8 @@ export function DialogueFait({ ouvert, elements, defi = false, onFerme }: { ouve
   }, [ouvert]);
 
   const enregistrer = () => {
-    ajouterMoment(elements, { date, note, mot: mot.trim() || undefined, aRefaire: aRefaire || undefined }, defi);
+    const id = ajouterMoment(elements, { date, note, mot: mot.trim() || undefined, aRefaire: aRefaire || undefined }, defi);
+    if (id) annoncerAnnulable('Marqué comme fait.', () => supprimerMoment(id));
     onFerme();
   };
   const titre = elements.map((e) => nomDe(etat, e.type, e.ref)).join(' · ');

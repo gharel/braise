@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check, EyeOff, Pencil, Shuffle, Star, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Check, EyeOff, Pencil, Shuffle, Star, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { basculerStatut, supprimerMoment } from '@/app/actions';
 import { EcranPlein } from '@/app/Coque';
@@ -99,6 +99,11 @@ export function Fiche() {
         <button type="button" className={`ui-btn ${e === 'essayer' ? 'ui-btn--secondary' : 'ui-btn--outline'}`} aria-pressed={e === 'essayer'} onClick={() => basculerStatut(type, id, 'essayer')}><Star size={16} aria-hidden />À essayer</button>
         <button type="button" className="ui-btn ui-btn--ghost" aria-pressed={e === 'non'} onClick={() => basculerStatut(type, id, 'non')}><EyeOff size={16} aria-hidden />{e === 'non' ? 'Masquée' : 'Pas nous'}</button>
       </div>
+      {e === 'fait' && moments.length > 0 && (
+        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" style={{ alignSelf: 'flex-start' }} onClick={() => supprimerMoment(moments[0].id)}>
+          <Undo2 size={14} aria-hidden />{moments.length > 1 ? 'Retirer le dernier « fait »' : 'Retirer « fait »'}
+        </button>
+      )}
       {e === 'non' && <p className="petit attenue">Cet élément n’apparaît plus nulle part. Rappuyez sur « Masquée » pour le rendre.</p>}
 
       {moments.length > 0 && (

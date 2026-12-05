@@ -1,5 +1,9 @@
 # Journal
 
+## 0.4.1 (6 décembre 2026)
+
+- « Fait » par erreur : bandeau « Annuler » après chaque « fait » ; la coche d’une vignette se décoche d’un nouvel appui ; bouton « Retirer « fait » » sur la fiche.
+
 ## 0.4.0 (6 décembre 2026)
 
 - Un schéma propre à chacune des 80 positions (il y en avait 31) : jambes pliées, appuis, décors (lit, table, marche, baignoire, douche, miroir, accoudoir), vue de dessus pour le côte à côte. À relire.

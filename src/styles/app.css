@@ -268,3 +268,9 @@ a.histoire:focus-visible, .lien-ligne:focus-visible { outline: 2px solid var(--r
 /* Réglages de la voix (spec 011) */
 .reglages-voix { display: flex; flex-direction: column; gap: 12px; }
 .reglages-voix .ui-select { width: 100%; }
+
+/* Bandeau « Annuler » */
+.bandeau-annulable { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--foreground); color: var(--background); font-size: var(--text-sm); box-shadow: 0 6px 24px oklch(0 0 0 / .25); }
+.bandeau-annulable .ui-btn { color: inherit; border-color: currentColor; background: transparent; }
+.plein .bandeau-annulable { bottom: calc(16px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .bandeau-annulable { bottom: 24px; } }

@@ -54,6 +54,10 @@ test('parcours complet : lancement, bibliothèque, roue, carnet', async ({ page 
   await expect(page.getByText(/faites sur/)).toBeVisible();
   await page.getByRole('button', { name: /Marquer Le missionnaire comme faite/ }).click();
   await expect(page.getByText(/^1 faites sur/)).toBeVisible();
+  await page.getByRole('button', { name: /Le missionnaire : faite, appuyer pour décocher/ }).click();
+  await expect(page.getByText(/^0 faites sur/)).toBeVisible();
+  await page.getByRole('button', { name: /Marquer Le missionnaire comme faite/ }).click();
+  await expect(page.getByText(/^1 faites sur/)).toBeVisible();
   await sansDebordement(page);
   await axe(page, 'explorer');
   await page.getByRole('link', { name: 'Le lotus' }).click();
@@ -70,6 +74,19 @@ test('parcours complet : lancement, bibliothèque, roue, carnet', async ({ page 
   await axe(page, 'pièces');
   await page.goto('./#explorer/lieux');
   await axe(page, 'lieux');
+
+  // « Fait » par erreur : bandeau Annuler, puis « Retirer « fait » » sur la fiche.
+  await page.goto('./#fiche/position/chandelle');
+  await page.getByRole('button', { name: 'Fait', exact: true }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('button', { name: 'Encore' })).toBeVisible();
+  await axe(page, 'bandeau annuler');
+  await page.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Fait', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Fait', exact: true }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.getByRole('button', { name: 'Retirer « fait »' }).click();
+  await expect(page.getByRole('button', { name: 'Fait', exact: true })).toBeVisible();
 
   // Roue : un tirage complet, puis « c'est fait ».
   await page.goto('./#roue');

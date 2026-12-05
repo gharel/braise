@@ -17,19 +17,21 @@ export function basculerStatut(type: TypeElement, id: string, statut: Statut): v
   });
 }
 
-export function ajouterMoment(elements: Ref[], details: Partial<Moment> = {}, defi = false): void {
-  if (elements.length === 0) return;
+export function ajouterMoment(elements: Ref[], details: Partial<Moment> = {}, defi = false): string | undefined {
+  if (elements.length === 0) return undefined;
   const [premier, ...autres] = elements;
+  const id = nouvelId();
   modifier((e) => {
     const m: Moment = defi
-      ? { id: nouvelId(), date: details.date ?? aujourdhui(), ...details, type: 'defi', ref: `${premier.type}:${premier.ref}`, avec: elements }
-      : { id: nouvelId(), date: details.date ?? aujourdhui(), ...details, type: premier.type, ref: premier.ref, avec: autres.length ? autres : undefined };
+      ? { id, date: details.date ?? aujourdhui(), ...details, type: 'defi', ref: `${premier.type}:${premier.ref}`, avec: elements }
+      : { id, date: details.date ?? aujourdhui(), ...details, type: premier.type, ref: premier.ref, avec: autres.length ? autres : undefined };
     // Un élément fait ne reste pas « pas pour nous ».
     const statuts = { ...e.statuts };
     elements.forEach((x) => { if (statuts[cle(x.type, x.ref)] === 'non') delete statuts[cle(x.type, x.ref)]; });
     const moments = [...e.moments, m].sort((a, b) => a.date.localeCompare(b.date));
     return { ...e, statuts, moments, defi: defi && e.defi ? { ...e.defi, fait: m.date } : e.defi };
   });
+  return id;
 }
 
 export function supprimerMoment(id: string): void {
