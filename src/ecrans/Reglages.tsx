@@ -93,7 +93,7 @@ export function Reglages() {
             </select>
           </label>
         )}
-        <Interrupteur libelle="Écran leurre" aide="Pour cacher Braise d’un coup si quelqu’un arrive : deux appuis sur le nom Braise (ou Échap deux fois) affichent une fausse liste de courses. Deux appuis sur son titre pour revenir." valeur={reg.sortieRapide} onChange={(v) => majReglages({ sortieRapide: v, sortieRapideChoisie: true })} />
+        <Interrupteur libelle="Écran leurre" aide="Pour cacher Braise d’un coup si quelqu’un arrive : le bouton en forme d’œil barré dans la barre du haut (ou deux appuis sur le nom Braise, ou Échap deux fois) affiche une fausse liste de courses. Deux appuis sur son titre pour revenir." valeur={reg.sortieRapide} onChange={(v) => majReglages({ sortieRapide: v, sortieRapideChoisie: true })} />
         <Interrupteur libelle="Nom et icône neutres" aide="« Carnet » et une icône grise. Prend effet à la prochaine installation sur l’écran d’accueil : supprimez puis réinstallez l’appli." valeur={reg.discret} onChange={(v) => { majReglages({ discret: v }); if (v) localStorage.setItem('braise:discret', '1'); else localStorage.removeItem('braise:discret'); }} />
       </Section>
 

@@ -1,5 +1,9 @@
 # Journal
 
+## 0.3.1 (6 décembre 2026)
+
+- Écran leurre : une fois activé dans Réglages, un bouton (œil barré) apparaît dans la barre du haut.
+
 ## 0.3.0 (6 décembre 2026)
 
 - Rôles selon le couple : anatomie de chacun dans Réglages (sinon le pronom), dessin et texte des positions inversés quand il le faut, bouton « Inverser » sur chaque fiche.

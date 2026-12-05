@@ -129,8 +129,7 @@ test('code : données chiffrées, verrou, sortie rapide', async ({ page }) => {
   await page.goto('./#reglages');
   await page.getByRole('switch', { name: /Écran leurre/ }).check();
   await page.goto('./#accueil');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Écran leurre' }).click();
   await expect(page.getByRole('heading', { name: 'Courses' })).toBeVisible();
   await expect(page.getByText('Braise')).toHaveCount(0);
   await page.getByRole('heading', { name: 'Courses' }).dblclick();

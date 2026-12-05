@@ -1,4 +1,4 @@
-import { BookOpen, Dices, Feather, FerrisWheel, House, Lock, NotebookPen, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Dices, EyeOff, Feather, FerrisWheel, House, Lock, NotebookPen, SlidersHorizontal } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { BoutonTheme } from './BoutonTheme';
 import { LienPerso } from './LienPerso';
@@ -55,6 +55,7 @@ function BarreHaut() {
         <span className="barre-haut__titre">Braise</span>
       </button>
       <div className="barre-haut__actions">
+        {etat.reglages.sortieRapide && <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Écran leurre" title="Écran leurre" onClick={leurre}><EyeOff size={18} aria-hidden /></button>}
         {aUnCode() && <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Verrouiller" onClick={() => void verrouiller()}><Lock size={18} aria-hidden /></button>}
         <BoutonTheme />
         <LienPerso />
