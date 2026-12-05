@@ -45,12 +45,12 @@ const meuble = (x: number, y: number, l: number, h: number): Trait => ({ k: 'meu
 const coussin = (x: number, y: number, l: number, h: number): Trait => ({ k: 'coussin', x, y, l, h });
 /** Lit vu de dessus, sur tout le cadre. */
 const lit: Trait = { k: 'lit', x: 4, y: 3, l: 152, h: 79 };
-const habit = (x1: number, y1: number, x2: number, y2: number): Trait => ({ k: 'habit', x1, y1, x2, y2 });
+const habit = (x1: number, y1: number, x2: number, y2: number, ep?: number): Trait => ({ k: 'habit', x1, y1, x2, y2, ep });
 
 export const POSES: Record<PoseId, Trait[]> = {
   // ───────────── Face à face
   /** Le missionnaire : genoux de B un peu pliés derrière A. */
-  'face-a-face': [sol, t(28, 62, 'B'), c(44, 64, 96, 64, 'B'), ...j(96, 64, 116, 42, 136, 66, 'B'), t(36, 46, 'A'), c(50, 50, 106, 54, 'A'), c(106, 54, 140, 58, 'A', 11)],
+  'face-a-face': [sol, t(28, 62, 'B'), c(44, 64, 96, 64, 'B'), ...j(94, 64, 114, 32, 134, 68, 'B'), t(36, 46, 'A'), c(50, 50, 106, 54, 'A'), c(106, 54, 140, 58, 'A', 11)],
   /** A remonte sur B : la tête de A dépasse celle de B, ses pieds s’arrêtent avant ceux de B. */
   alignement: [sol, t(42, 64, 'B'), c(58, 66, 104, 66, 'B'), c(104, 66, 146, 68, 'B', 11), t(16, 50, 'A'), c(32, 54, 84, 58, 'A'), c(84, 58, 122, 61, 'A', 11)],
   /** Jambes de B croisées derrière A. */
@@ -60,19 +60,19 @@ export const POSES: Record<PoseId, Trait[]> = {
   'missionnaire-inverse': [sol, t(28, 62, 'A'), c(44, 64, 108, 64, 'A'), c(108, 64, 134, 68, 'A', 11), t(36, 46, 'B'), c(50, 50, 110, 54, 'B'), c(110, 54, 138, 58, 'B', 11)],
   'livre-ouvert': [sol, t(22, 64, 'B'), c(36, 67, 90, 58, 'B'), c(108, 74, 132, 74, 'A', 11), c(108, 72, 108, 30, 'A'), t(108, 14, 'A'), c(90, 58, 116, 44, 'B', 11), c(116, 44, 126, 72, 'B', 11)],
   /** Vue de dessus : genoux de B ouverts en losange, plantes des pieds jointes, A au-dessus entre ses genoux. */
-  diamant: [lit, coussin(8, 30, 20, 30), t(20, 46, 'B'), c(36, 46, 80, 46, 'B'), ...j(80, 46, 102, 22, 124, 46, 'B'), ...j(80, 46, 102, 70, 124, 46, 'B'), t(36, 39, 'A'), c(50, 41, 86, 43, 'A'), c(86, 43, 114, 45, 'A', 11)],
+  diamant: [lit, coussin(8, 26, 20, 30), t(20, 50, 'B'), c(36, 50, 80, 50, 'B'), ...j(80, 50, 102, 26, 124, 50, 'B'), ...j(80, 50, 102, 74, 124, 50, 'B'), t(36, 30, 'A'), c(50, 32, 88, 36, 'A'), c(88, 36, 108, 40, 'A', 11)],
 
   // ───────────── Cuillère (vue de dessus)
   /** A derrière B, dans le même sens, le bras autour de B. */
-  cuillere: [lit, coussin(8, 20, 22, 44), t(20, 30, 'A'), c(36, 32, 80, 36, 'A'), ...j(80, 36, 102, 46, 126, 44, 'A'), t(24, 48, 'B'), c(40, 48, 84, 50, 'B'), ...j(84, 50, 106, 60, 130, 58, 'B'), b(46, 36, 66, 56, 'A')],
+  cuillere: [lit, coussin(8, 20, 22, 44), t(20, 30, 'A'), c(36, 32, 80, 34, 'A'), ...j(80, 34, 102, 44, 128, 42, 'A'), t(26, 48, 'B'), c(42, 48, 84, 50, 'B'), ...j(84, 50, 106, 60, 130, 58, 'B'), b(52, 36, 64, 45, 'A')],
   /** Genou de B remonté, tenu par A. */
-  'cuillere-genou-leve': [lit, coussin(8, 20, 22, 44), t(20, 30, 'A'), c(36, 32, 80, 36, 'A'), ...j(80, 36, 104, 40, 128, 38, 'A'), t(24, 48, 'B'), c(40, 48, 84, 50, 'B'), ...j(84, 50, 108, 54, 132, 54, 'B'), ...j(84, 52, 64, 70, 88, 77, 'B'), b(48, 36, 64, 64, 'A')],
+  'cuillere-genou-leve': [lit, coussin(8, 20, 22, 44), t(20, 30, 'A'), c(36, 32, 80, 34, 'A'), c(80, 34, 134, 36, 'A', 11), t(26, 48, 'B'), c(42, 48, 84, 50, 'B'), ...j(84, 50, 108, 54, 132, 54, 'B'), ...j(86, 52, 60, 68, 86, 74, 'B'), b(52, 36, 64, 45, 'A')],
   /** La bascule : B plie le buste à angle droit, le bassin contre celui de A. */
-  bascule: [lit, coussin(6, 6, 22, 22), t(18, 17, 'A'), c(34, 19, 78, 21, 'A'), ...j(78, 21, 104, 22, 130, 22, 'A'), c(86, 32, 80, 60, 'B'), t(78, 73, 'B'), ...j(88, 32, 110, 44, 104, 66, 'B')],
+  bascule: [lit, coussin(6, 6, 22, 22), t(18, 16, 'A'), c(32, 18, 76, 20, 'A'), c(76, 20, 134, 22, 'A', 11), c(80, 34, 80, 62, 'B'), t(80, 72, 'B'), ...j(80, 34, 104, 40, 124, 34, 'B')],
   /** Sous la couette, au réveil. */
-  'cuillere-au-reveil': [lit, coussin(8, 20, 22, 44), t(20, 30, 'A'), c(36, 32, 80, 36, 'A'), ...j(80, 36, 102, 46, 126, 44, 'A'), t(24, 48, 'B'), c(40, 48, 84, 50, 'B'), ...j(84, 50, 106, 60, 130, 58, 'B'), b(46, 36, 66, 56, 'A'), meuble(74, 18, 78, 60)],
+  'cuillere-au-reveil': [lit, coussin(8, 20, 22, 44), t(20, 30, 'A'), c(36, 32, 80, 34, 'A'), c(80, 34, 134, 36, 'A', 11), t(26, 48, 'B'), c(42, 48, 84, 50, 'B'), c(84, 50, 134, 52, 'B', 11), b(52, 36, 64, 45, 'A'), habit(96, 43, 130, 44, 28)],
   /** Genoux bien remontés pour présenter les fesses. */
-  'cuillere-anale': [lit, coussin(8, 18, 22, 44), t(20, 28, 'A'), c(36, 30, 78, 36, 'A'), ...j(78, 36, 90, 58, 114, 60, 'A'), t(26, 48, 'B'), c(42, 48, 82, 54, 'B'), ...j(82, 54, 96, 75, 120, 74, 'B')],
+  'cuillere-anale': [lit, coussin(8, 14, 22, 44), coussin(68, 18, 30, 26), t(20, 32, 'B'), c(36, 32, 80, 34, 'B'), ...j(80, 34, 60, 16, 86, 10, 'B'), t(16, 54, 'A'), c(32, 54, 76, 54, 'A'), ...j(76, 54, 98, 64, 122, 62, 'A')],
 
   // ───────────── À califourchon
   amazone: [sol, t(30, 62, 'A'), c(46, 64, 108, 64, 'A'), c(108, 64, 132, 68, 'A', 11), c(92, 56, 90, 28, 'B'), t(90, 12, 'B'), c(92, 58, 112, 66, 'B', 11)],
@@ -83,9 +83,9 @@ export const POSES: Record<PoseId, Trait[]> = {
   /** B couchée sur A, à genoux de chaque côté ; A plie les genoux. */
   'amazone-penchee': [sol, t(24, 62, 'A'), c(40, 64, 86, 64, 'A'), ...j(86, 64, 110, 46, 130, 70, 'A'), t(34, 46, 'B'), c(50, 50, 90, 56, 'B'), ...j(90, 56, 100, 72, 124, 74, 'B')],
   /** B renversée en arrière, les mains derrière, sur les jambes de A. */
-  arc: [sol, t(26, 64, 'A'), c(42, 66, 102, 66, 'A'), c(102, 66, 136, 70, 'A', 11), c(88, 56, 112, 42, 'B'), t(122, 37, 'B'), b(112, 44, 118, 64, 'B'), ...j(88, 58, 70, 66, 94, 70, 'B')],
+  arc: [sol, t(18, 64, 'A'), c(34, 66, 90, 66, 'A'), c(90, 66, 126, 70, 'A', 11), ...j(88, 58, 66, 64, 90, 72, 'B'), c(90, 56, 116, 44, 'B'), t(130, 46, 'B'), b(112, 48, 120, 66, 'B')],
   /** Les deux jambes de B du même côté, une main posée près du torse de A. */
-  'amazone-de-cote': [sol, t(26, 64, 'A'), c(42, 66, 104, 66, 'A'), c(104, 66, 136, 70, 'A', 11), c(90, 56, 90, 28, 'B'), t(90, 12, 'B'), b(88, 34, 66, 58, 'B'), ...j(90, 58, 102, 60, 100, 74, 'B'), ...j(92, 58, 110, 60, 110, 74, 'B')],
+  'amazone-de-cote': [sol, meuble(10, 56, 130, 20), t(22, 44, 'A'), c(38, 46, 100, 46, 'A'), c(100, 46, 136, 48, 'A', 11), c(97, 36, 93, 20, 'B'), t(91, 11, 'B'), b(94, 24, 72, 42, 'B'), ...j(98, 38, 106, 56, 104, 74, 'B'), ...j(102, 38, 116, 56, 116, 74, 'B')],
   /** B sur le dos, allongée sur A, la nuque sur son épaule. */
   transat: [sol, t(20, 62, 'A'), c(36, 64, 82, 64, 'A'), ...j(82, 64, 104, 50, 128, 70, 'A'), t(32, 46, 'B'), c(46, 50, 84, 54, 'B'), ...j(84, 54, 108, 40, 124, 56, 'B'), b(42, 60, 70, 48, 'A')],
   /** B accroupie, dos tourné, les mains sur les genoux de A. */
@@ -97,7 +97,7 @@ export const POSES: Record<PoseId, Trait[]> = {
   reverence: [sol, c(30, 72, 48, 70, 'B', 11), t(28, 62, 'B'), c(44, 66, 88, 44, 'B'), c(88, 46, 88, 74, 'B', 11), c(104, 74, 128, 74, 'A', 11), c(104, 72, 106, 30, 'A'), t(108, 14, 'A')],
   redresse: [sol, c(82, 74, 104, 74, 'A', 11), c(82, 72, 82, 30, 'A'), t(88, 14, 'A'), c(58, 74, 78, 74, 'B', 11), c(60, 72, 66, 32, 'B'), t(66, 16, 'B')],
   /** Un pied de B posé à plat devant, l’autre genou au sol. */
-  'genou-leve': [sol, t(26, 38, 'B'), c(40, 44, 90, 46, 'B'), c(42, 48, 40, 74, 'B', 10), c(90, 48, 92, 72, 'B', 11), c(92, 74, 106, 74, 'B', 10), ...j(86, 50, 64, 56, 62, 74, 'B'), c(118, 74, 138, 74, 'A', 11), c(118, 72, 120, 32, 'A'), t(122, 16, 'A')],
+  'genou-leve': [sol, t(28, 44, 'B'), c(42, 50, 92, 50, 'B'), c(44, 54, 42, 74, 'B', 10), c(92, 54, 94, 72, 'B', 11), c(94, 74, 108, 74, 'B', 10), ...j(86, 52, 62, 36, 54, 70, 'B'), c(52, 74, 68, 74, 'B', 9), c(120, 74, 140, 74, 'A', 11), c(120, 72, 122, 32, 'A'), t(124, 16, 'A')],
   /** B en boule, A debout au-dessus, jambes fléchies. */
   surplomb: [sol, t(24, 68, 'B'), c(38, 64, 66, 56, 'B'), c(66, 58, 48, 70, 'B', 11), c(48, 72, 72, 74, 'B', 10), ...j(80, 42, 76, 58, 92, 74, 'A'), c(80, 42, 70, 22, 'A'), t(64, 10, 'A'), b(72, 26, 54, 52, 'A')],
   /** B tirée en arrière par les avant-bras, les mains décollées. */
@@ -109,10 +109,10 @@ export const POSES: Record<PoseId, Trait[]> = {
   lotus: [sol, c(52, 70, 104, 70, 'A', 11), c(66, 66, 70, 34, 'A'), t(70, 18, 'A'), c(88, 62, 90, 32, 'B'), t(92, 16, 'B'), c(90, 60, 62, 66, 'B', 11)],
   trone: [sol, meuble(54, 52, 44, 24), c(74, 50, 72, 24, 'A'), t(72, 10, 'A'), c(74, 52, 100, 54, 'A', 11), c(88, 50, 88, 28, 'B'), t(90, 13, 'B'), c(90, 52, 112, 72, 'B', 11)],
   /** B assise sur A, dos contre son torse, les pieds au sol. */
-  'trone-inverse': [sol, meuble(36, 52, 44, 24), c(56, 50, 54, 24, 'A'), t(54, 10, 'A'), ...j(56, 52, 80, 52, 82, 74, 'A'), c(70, 46, 74, 22, 'B'), t(76, 8, 'B'), ...j(70, 48, 96, 50, 100, 74, 'B'), b(56, 28, 74, 36, 'A')],
+  'trone-inverse': [sol, meuble(80, 52, 44, 24), c(106, 50, 108, 24, 'A'), t(108, 10, 'A'), ...j(104, 52, 80, 52, 78, 74, 'A'), c(90, 46, 86, 22, 'B'), t(84, 8, 'B'), ...j(90, 48, 64, 50, 60, 74, 'B'), b(104, 28, 86, 36, 'A')],
   araignee: [sol, c(66, 68, 46, 40, 'A'), t(40, 26, 'A'), c(66, 68, 98, 62, 'A', 11), c(92, 68, 112, 40, 'B'), t(118, 26, 'B'), c(92, 68, 60, 62, 'B', 11)],
   /** B calée dans l’angle, une jambe sur l’accoudoir, A à genoux au sol. */
-  'coin-du-canape': [sol, meuble(14, 24, 12, 52), meuble(26, 56, 52, 20), { k: 'accoudoir', x: 26, y: 40, l: 52, h: 16 }, t(32, 24, 'B'), c(44, 32, 72, 52, 'B'), ...j(74, 52, 84, 32, 64, 38, 'B'), ...j(74, 54, 92, 58, 94, 74, 'B'), c(102, 74, 124, 74, 'A', 11), c(102, 72, 104, 30, 'A'), t(106, 14, 'A')],
+  'coin-du-canape': [sol, meuble(14, 22, 12, 54), meuble(14, 56, 70, 20), meuble(74, 42, 14, 34), t(34, 26, 'B'), c(46, 34, 66, 52, 'B'), ...j(66, 54, 80, 36, 96, 46, 'B'), ...j(66, 56, 82, 62, 86, 74, 'B'), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A')],
   /** B renversée en arrière, les mains au sol, les jambes autour de A assis. */
   balancoire: [sol, meuble(22, 52, 36, 24), c(64, 46, 46, 36, 'B', 11), c(46, 36, 30, 44, 'B', 10), c(40, 50, 38, 24, 'A'), t(38, 10, 'A'), ...j(40, 52, 64, 52, 66, 74, 'A'), c(68, 46, 100, 56, 'B'), t(112, 62, 'B'), b(100, 58, 104, 74, 'B')],
 
@@ -139,19 +139,19 @@ export const POSES: Record<PoseId, Trait[]> = {
   /** La jambe par-dessus, vue de dessus : face à face, la jambe de B sur la hanche de A. */
   'cote-face': [lit, coussin(8, 20, 22, 46), t(20, 30, 'A'), c(36, 32, 80, 34, 'A'), c(80, 34, 136, 36, 'A', 11), t(20, 54, 'B'), c(36, 52, 80, 50, 'B'), c(80, 50, 136, 52, 'B', 11), ...j(80, 48, 98, 22, 122, 16, 'B')],
   /** La croix, vue de dessus : un X relié par le bassin. */
-  croix: [lit, coussin(6, 6, 24, 16), t(18, 14, 'A'), c(32, 20, 74, 40, 'A'), c(74, 40, 140, 72, 'A', 11), t(142, 14, 'B'), c(128, 20, 86, 40, 'B'), c(86, 40, 20, 72, 'B', 11)],
+  croix: [lit, coussin(6, 8, 22, 20), t(144, 16, 'B'), c(130, 22, 90, 42, 'B'), c(90, 42, 24, 70, 'B', 11), t(16, 16, 'A'), c(30, 22, 70, 42, 'A'), c(70, 42, 136, 70, 'A', 11)],
   /** B sur le côté, la tête sur l’oreiller ; A à cheval sur sa cuisse serre la jambe levée. */
   'vague-couchee': [sol, coussin(8, 64, 30, 10), t(24, 56, 'B'), c(40, 62, 84, 66, 'B'), c(84, 66, 140, 70, 'B', 11), c(104, 74, 128, 74, 'A', 11), c(104, 72, 104, 30, 'A'), t(105, 14, 'A'), c(86, 62, 99, 27, 'B', 11), b(102, 38, 86, 40, 'A')],
 
   // ───────────── Jambes relevées
   /** Les jambes aux épaules. */
-  'jambes-relevees': [sol, t(24, 62, 'B'), c(40, 64, 90, 64, 'B'), c(90, 64, 106, 24, 'B', 11), c(118, 74, 104, 68, 'A', 11), c(104, 66, 112, 30, 'A'), t(114, 14, 'A')],
+  'jambes-relevees': [sol, t(24, 66, 'B'), c(38, 68, 86, 62, 'B'), c(86, 62, 104, 30, 'B', 11), c(90, 64, 120, 32, 'B', 11), c(118, 74, 104, 68, 'A', 11), c(104, 66, 112, 30, 'A'), t(114, 14, 'A')],
   /** Genoux contre la poitrine, pieds sur le torse de A. */
   'genou-au-coeur': [sol, t(22, 64, 'B'), c(38, 66, 82, 66, 'B'), ...j(82, 64, 74, 42, 98, 36, 'B'), c(104, 74, 126, 74, 'A', 11), c(104, 72, 106, 30, 'A'), t(108, 14, 'A')],
   /** Les jambes de B passent au-dessus de sa tête, A presque debout au-dessus. */
-  enclume: [sol, t(24, 68, 'B'), c(38, 68, 64, 44, 'B'), c(64, 42, 26, 46, 'B', 11), c(80, 74, 76, 36, 'A', 12), c(76, 36, 62, 16, 'A'), t(54, 8, 'A'), b(64, 20, 46, 40, 'A')],
+  enclume: [sol, t(16, 70, 'B'), c(28, 70, 54, 50, 'B'), c(54, 50, 42, 34, 'B', 11), c(42, 34, 22, 46, 'B', 10), ...j(68, 32, 66, 54, 62, 74, 'A'), ...j(68, 32, 82, 54, 82, 74, 'A'), c(68, 32, 56, 14, 'A'), t(50, 8, 'A'), b(60, 18, 46, 36, 'A')],
   /** Une seule jambe levée sur l’épaule de A, l’autre à plat sous A, qui caresse B de sa main libre. */
-  'pied-sur-l-epaule': [sol, t(22, 64, 'B'), c(38, 66, 84, 66, 'B'), c(84, 66, 140, 70, 'B', 11), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A'), c(84, 64, 110, 26, 'B', 11), b(110, 40, 90, 60, 'A')],
+  'pied-sur-l-epaule': [sol, t(22, 64, 'B'), c(38, 66, 84, 66, 'B'), c(84, 66, 140, 71, 'B', 11), c(84, 64, 108, 28, 'B', 11), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A'), b(110, 40, 98, 46, 'A')],
   /** Le V : jambes tendues, écartées, tenues par les chevilles. */
   'v-ouvert': [sol, t(20, 64, 'B'), c(36, 66, 80, 66, 'B'), c(80, 64, 66, 22, 'B', 11), c(80, 64, 94, 22, 'B', 11), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A'), b(110, 32, 96, 24, 'A')],
 
@@ -159,7 +159,7 @@ export const POSES: Record<PoseId, Trait[]> = {
   /** Le bord du lit. */
   'au-bord': [sol, meuble(18, 56, 80, 20), t(30, 46, 'B'), c(44, 48, 92, 50, 'B'), c(92, 50, 110, 38, 'B', 11), c(118, 76, 116, 34, 'A'), t(118, 18, 'A')],
   /** Bassin de B soulevé, jambes sur les épaules de A debout. */
-  papillon: [sol, meuble(14, 56, 70, 20), t(24, 48, 'B'), c(38, 50, 62, 50, 'B'), c(62, 50, 88, 40, 'B'), c(102, 74, 100, 30, 'A'), t(100, 13, 'A'), c(90, 38, 114, 18, 'B', 11)],
+  papillon: [sol, meuble(14, 56, 70, 20), t(24, 48, 'B'), c(38, 49, 82, 38, 'B'), c(82, 38, 104, 20, 'B', 11), c(86, 40, 112, 26, 'B', 11), c(106, 74, 104, 30, 'A'), t(104, 14, 'A'), b(104, 38, 88, 42, 'A')],
   /** B assise bien droite au bord d’une table haute, les jambes autour de A. */
   'table-de-cuisine': [sol, { k: 'table', x: 14, y: 52, l: 66 }, c(98, 44, 112, 54, 'B', 10), c(98, 74, 98, 30, 'A'), t(100, 14, 'A'), c(74, 46, 76, 24, 'B'), t(77, 10, 'B'), c(78, 46, 98, 44, 'B', 11), b(78, 26, 96, 24, 'B')],
   /** B penchée sur l’accoudoir, la tête dans les coussins, A debout derrière. */
@@ -168,11 +168,11 @@ export const POSES: Record<PoseId, Trait[]> = {
   'pied-du-lit': [sol, meuble(14, 62, 80, 14), t(30, 36, 'B'), c(44, 42, 86, 44, 'B'), c(46, 46, 44, 60, 'B', 9), c(86, 46, 88, 60, 'B', 11), c(106, 74, 104, 46, 'A', 12), c(104, 46, 106, 24, 'A'), t(108, 10, 'A')],
 
   // ───────────── À plat ventre
-  'plat-ventre': [sol, t(28, 64, 'B'), c(42, 66, 110, 66, 'B'), c(110, 66, 136, 68, 'B', 11), t(40, 50, 'A'), c(54, 54, 112, 58, 'A'), c(112, 58, 138, 60, 'A', 11)],
+  'plat-ventre': [sol, coussin(76, 64, 34, 12), t(24, 66, 'B'), c(38, 69, 86, 62, 'B'), c(86, 62, 138, 69, 'B', 11), t(38, 36, 'A'), c(52, 42, 104, 54, 'A'), c(104, 54, 138, 61, 'A', 11), b(62, 46, 62, 58, 'A')],
   /** Buste de B relevé sur les avant-bras, A à genoux à cheval sur ses cuisses. */
   sphinx: [sol, t(22, 42, 'B'), c(34, 50, 84, 66, 'B'), c(36, 52, 38, 72, 'B', 9), c(38, 72, 20, 74, 'B', 8), c(84, 66, 140, 70, 'B', 11), c(100, 74, 124, 74, 'A', 11), c(100, 72, 102, 30, 'A'), t(104, 14, 'A')],
   /** Vue de dessus : la même jambe repliée sur le côté pour B et pour A. */
-  'nage-lente': [lit, coussin(6, 28, 22, 34), t(18, 46, 'B'), c(34, 48, 78, 50, 'B'), c(78, 50, 134, 48, 'B', 11), ...j(78, 52, 86, 74, 112, 76, 'B'), t(20, 36, 'A'), c(36, 38, 80, 40, 'A'), c(80, 40, 136, 38, 'A', 11), ...j(80, 42, 90, 64, 114, 66, 'A')],
+  'nage-lente': [lit, coussin(6, 20, 22, 46), t(20, 56, 'B'), c(36, 56, 80, 57, 'B'), c(80, 57, 134, 56, 'B', 11), ...j(80, 58, 92, 74, 116, 72, 'B'), t(20, 30, 'A'), c(36, 32, 80, 34, 'A'), c(80, 34, 134, 32, 'A', 11), ...j(80, 36, 94, 46, 118, 46, 'A')],
   /** Un coussin sous le bassin de B. */
   'porte-derobee': [sol, coussin(64, 60, 44, 14), t(24, 66, 'B'), c(38, 68, 86, 56, 'B'), c(86, 56, 140, 70, 'B', 11), t(34, 48, 'A'), c(48, 52, 88, 44, 'A'), c(88, 44, 142, 58, 'A', 11)],
 
@@ -196,18 +196,18 @@ export const POSES: Record<PoseId, Trait[]> = {
   /** Un baiser debout, penchés l’un vers l’autre, les corps à distance. */
   'baiser-lent': [sol, c(62, 74, 72, 30, 'A'), t(76, 16, 'A'), c(102, 74, 92, 30, 'B'), t(89, 16, 'B')],
   /** Le bout des doigts : B allongée, A à côté qui l’effleure (pointillés : le trajet des doigts). */
-  caresse: [sol, c(76, 62, 74, 32, 'A'), t(72, 16, 'A'), t(22, 64, 'B'), c(38, 66, 88, 66, 'B'), c(88, 66, 138, 68, 'B', 11), { k: 'trace', x1: 40, y1: 55, x2: 112, y2: 57, qui: 'A' }, c(74, 36, 56, 56, 'A', 7)],
+  caresse: [sol, meuble(12, 56, 134, 20), c(72, 52, 70, 26, 'A'), t(68, 12, 'A'), ...j(76, 52, 94, 34, 112, 52, 'A'), t(22, 46, 'B'), c(38, 48, 88, 48, 'B'), c(88, 48, 138, 50, 'B', 11), { k: 'trace', x1: 32, y1: 36, x2: 60, y2: 38, qui: 'A' }, { k: 'trace', x1: 80, y1: 40, x2: 124, y2: 42, qui: 'A' }, b(68, 30, 52, 44, 'A')],
   /** A penché sur le corps de B, à quatre pattes, les lèvres sur son ventre. */
   'chemin-des-baisers': [sol, c(78, 48, 118, 42, 'A'), c(80, 50, 80, 70, 'A', 9), c(118, 44, 120, 70, 'A', 11), t(22, 64, 'B'), c(38, 66, 90, 66, 'B'), c(90, 66, 140, 68, 'B', 11), t(64, 52, 'A')],
   /** Par-dessus les vêtements : comme le missionnaire, habillés, bouche contre bouche. */
-  habilles: [sol, t(26, 62, 'B'), c(42, 64, 106, 64, 'B'), c(106, 64, 136, 68, 'B', 11), habit(42, 64, 106, 64), t(30, 47, 'A'), c(46, 50, 108, 54, 'A'), c(108, 54, 138, 58, 'A', 11), habit(46, 50, 108, 54)],
+  habilles: [sol, t(26, 62, 'B'), c(42, 64, 106, 64, 'B'), c(106, 64, 136, 68, 'B', 11), coussin(44, 58, 56, 12), t(30, 47, 'A'), c(46, 50, 108, 54, 'A'), c(108, 54, 138, 58, 'A', 11), coussin(48, 46, 56, 12)],
   /** La tête de A au bassin de B, un oreiller sous les fesses de B. */
   cunnilingus: [sol, coussin(56, 62, 30, 12), t(16, 62, 'B'), c(30, 64, 70, 58, 'B'), t(82, 60, 'A'), c(96, 64, 124, 68, 'A'), ...j(124, 68, 140, 70, 148, 54, 'A'), ...j(70, 56, 86, 36, 102, 56, 'B')],
   /** A à genoux entre les jambes de B, penché sur son bassin ; B adossée guide sa nuque de la main. */
   fellation: [sol, coussin(14, 50, 28, 14), t(34, 42, 'B'), c(46, 50, 80, 66, 'B'), c(80, 66, 140, 70, 'B', 11), c(120, 74, 142, 74, 'A', 11), c(120, 72, 122, 50, 'A', 11), c(122, 50, 98, 57, 'A'), t(87, 60, 'A'), b(50, 50, 82, 53, 'B')],
   'soixante-neuf': [sol, t(132, 62, 'A'), c(116, 64, 52, 64, 'A'), c(52, 64, 26, 68, 'A', 11), t(28, 46, 'B'), c(42, 50, 104, 52, 'B'), c(104, 52, 128, 46, 'B', 11)],
   /** Entre les doigts, vue de dessus : B sur le dos, A sur le côté, une jambe sur celles de B. */
-  doigts: [lit, coussin(8, 20, 22, 46), t(20, 52, 'B'), c(36, 52, 80, 52, 'B'), c(80, 52, 134, 58, 'B', 11), c(80, 52, 134, 46, 'B', 11), t(20, 32, 'A'), c(36, 34, 78, 38, 'A'), c(78, 38, 132, 34, 'A', 11), ...j(78, 40, 100, 54, 124, 64, 'A'), b(46, 38, 76, 50, 'A')],
+  doigts: [lit, coussin(8, 16, 22, 50), t(20, 58, 'B'), c(36, 58, 76, 58, 'B'), c(76, 58, 134, 50, 'B', 10), c(76, 59, 134, 70, 'B', 10), t(20, 30, 'A'), c(36, 30, 76, 32, 'A'), c(76, 32, 134, 30, 'A', 11), ...j(78, 34, 100, 44, 114, 56, 'A'), b(48, 34, 70, 52, 'A')],
   /** Les mains croisées, vue de dessus : côte à côte, chacun la main vers l’autre. */
   'mains-croisees': [lit, coussin(8, 14, 22, 56), t(20, 28, 'A'), c(36, 30, 80, 32, 'A'), c(80, 32, 136, 32, 'A', 11), t(20, 56, 'B'), c(36, 54, 80, 52, 'B'), c(80, 52, 136, 52, 'B', 11), b(44, 34, 80, 48, 'A'), b(44, 50, 80, 36, 'B')],
   /** Assis face à face, à distance, adossés à des oreillers, sans contact. */

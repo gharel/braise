@@ -1,5 +1,9 @@
 # Journal
 
+## 0.4.2 (6 décembre 2026)
+
+- Schémas, deuxième passe (spec 012) : 10 dessins refaits (croix, cuillères, nage lente, entre les doigts, bascule, genou levé, enclume, à plat ventre), 7 paires différenciées par la silhouette, 4 retouches. À relire.
+
 ## 0.4.1 (6 décembre 2026)
 
 - « Fait » par erreur : bandeau « Annuler » après chaque « fait » ; la coche d’une vignette se décoche d’un nouvel appui ; bouton « Retirer « fait » » sur la fiche.

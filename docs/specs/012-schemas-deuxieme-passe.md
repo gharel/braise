@@ -1,6 +1,6 @@
 # 012 : Schémas des positions, deuxième passe
 
-Statut : à valider, demandée par l’utilisateur le 6 décembre 2026 (prochaine étape)
+Statut : codée (0.4.2), validée le 6 décembre 2026 ; à relire sur la planche. Doutes restants : La bascule (proche du T), Le genou levé, Entre les doigts, le drap de La cuillère au réveil
 
 **Constat** (relecture du 6 décembre 2026 de la planche 0.4.1, `node scripts/planche-poses.mjs`) : depuis la spec 010, chacune des 80 positions a son propre dessin, et la plupart sont justes. Il reste **10 dessins à refaire**, parce qu’ils sont faux ou illisibles, **7 paires trop proches** et **4 retouches**. La vue de dessus (lit pâle et oreiller), utilisée pour les positions côte à côte, n’est pas encore validée.
 
