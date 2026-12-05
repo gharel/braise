@@ -15,5 +15,6 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 009 | Personnaliser, rôles selon le couple, roue cohérente | 4 | codée (0.3.0) |
 | 010 | Schémas des positions à refaire (56 sur 80) | 5 | codée (0.4.0) |
 | 011 | Voix de lecture plus naturelle | 5 | codée (0.4.0) |
+| 012 | Schémas des positions, deuxième passe (21 sur 80) | 5 | à valider |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.
