@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<title>Braise : maquette</title>
+<link rel="icon" href="braise.svg">
+<style>
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(polices/inter-latin-ext-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(polices/inter-latin-wght-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+</style>
+<link rel="stylesheet" href="socle-shadcn.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body.galerie { background: var(--muted); padding: 28px; color: var(--foreground); }
+.galerie__titre { max-width: 1290px; margin: 0 auto 24px; display: flex; align-items: center; gap: 14px; }
+.galerie__titre img { width: 44px; height: 44px; }
+.galerie__titre .ui-btn { margin-left: auto; }
+.galerie__grille { display: grid; grid-template-columns: repeat(3, 390px); gap: 28px 60px; justify-content: center; }
+.cadre { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.cadre__nom { font: 600 15px/1.2 var(--font-sans); }
+.tel { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 28px; border: 1px solid var(--border); background: var(--background); box-shadow: var(--shadow-lg); }
+</style>
+</head>
+<body class="galerie">
+<div class="galerie__titre"><img src="braise.svg" alt=""><div><h1>Braise : maquette</h1><p class="attenue petit">Données fictives, nom provisoire. Téléphone 390 px. La roue et les dés se lancent.</p></div><button class="ui-btn ui-btn--outline" id="bascule-theme" type="button"><i data-i="sun"></i>Voir en clair</button></div>
+
+<div class="galerie__grille">
+
+<!-- 1. Accueil -->
+<div class="cadre"><div class="cadre__nom">1 · Accueil</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><img class="ui-appbar__icon" src="braise.svg" alt=""><span class="barre-haut__titre">Braise</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Verrouiller"><i data-i="lock"></i></button><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Réglages"><i data-i="reglages"></i></button></div></header>
+  <main class="contenu">
+    <div class="entete"><p class="surtitre">Vendredi 5 décembre</p><h1>Bonsoir, Léa et Sam</h1></div>
+    <div class="carte defi">
+      <div class="carte__entete"><span class="ui-badge">Défi de la semaine</span><span class="tres-petit attenue">encore 2 jours</span></div>
+      <p class="defi__titre">Une pièce jamais essayée : le bureau</p>
+      <p class="petit attenue">Choisissez la position à la roue, ou gardez la dernière qui vous a plu.</p>
+      <div class="ligne-flex"><button class="ui-btn"><i data-i="check"></i>C’est fait</button><button class="ui-btn ui-btn--ghost">Changer de défi</button></div>
+    </div>
+    <div class="carte" style="gap:10px">
+      <div class="carte__entete"><div><p class="carte__titre">Niveau 4 · Complices</p><p class="tres-petit attenue">340 points sur 500 pour « Audacieux »</p></div><i data-i="trophy" style="color:var(--primary)"></i></div>
+      <div class="jauge"><span style="width:68%"></span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat__val">23<span class="petit attenue"> / 80</span></span><span class="stat__nom">Positions</span></div>
+      <div class="stat"><span class="stat__val">7<span class="petit attenue"> / 12</span></span><span class="stat__nom">Pièces</span></div>
+      <div class="stat"><span class="stat__val">4<span class="petit attenue"> / 40</span></span><span class="stat__nom">Lieux</span></div>
+    </div>
+    <div class="carte" style="gap:4px;padding:8px 16px">
+      <div class="ligne"><span class="jeu__icone" style="width:36px;height:36px"><i data-i="dice"></i></span><div class="ligne__texte"><span class="ligne__titre">Reprendre les dés</span><span class="ligne__sous">Chaleur 2 sur 4 · hier soir</span></div><i data-i="chevron-right" class="attenue"></i></div>
+      <div class="ligne"><span class="jeu__icone" style="width:36px;height:36px"><i data-i="heart"></i></span><div class="ligne__texte"><span class="ligne__titre">3 envies en commun à découvrir</span><span class="ligne__sous">Sam a répondu, à vous</span></div><i data-i="chevron-right" class="attenue"></i></div>
+    </div>
+  </main>
+  <nav class="onglets-bas" aria-label="Navigation"><a aria-current="page"><i data-i="home"></i>Accueil</a><a><i data-i="book"></i>Explorer</a><a><i data-i="roue"></i>Roue</a><a><i data-i="dice"></i>Jeux</a><a><i data-i="feather"></i>Histoires</a></nav>
+</div></div></div>
+
+<!-- 2. Explorer : positions -->
+<div class="cadre"><div class="cadre__nom">2 · Explorer : positions</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><img class="ui-appbar__icon" src="braise.svg" alt=""><span class="barre-haut__titre">Braise</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Chercher"><i data-i="search"></i></button></div></header>
+  <main class="contenu">
+    <div class="ui-tabs" role="tablist"><button class="ui-tabs__trigger" role="tab" aria-selected="true">Positions</button><button class="ui-tabs__trigger" role="tab" aria-selected="false">Pièces</button><button class="ui-tabs__trigger" role="tab" aria-selected="false">Lieux</button></div>
+    <div class="puces puces--defile"><button class="puce" aria-pressed="true">À essayer</button><button class="puce">Face à face</button><button class="puce">Tendre</button><button class="puce">Facile</button><button class="puce">Debout</button></div>
+    <p class="petit attenue">23 faites sur 80 · « Pas pour nous » masquées (4)</p>
+    <div class="grille">
+      <div class="tuile"><div class="tuile__dessin" data-pose="cuillere"></div><span class="tuile__coche tuile__coche--fait" aria-label="Faite"><i data-i="check"></i></span><span class="tuile__nom">La cuillère</span><span class="tuile__meta"><span class="flammes" data-n="1"></span>Tendre</span></div>
+      <div class="tuile"><div class="tuile__dessin" data-pose="lotus"></div><span class="tuile__coche" aria-label="Pas encore faite"><i data-i="check"></i></span><span class="tuile__nom">Le lotus</span><span class="tuile__meta"><span class="flammes" data-n="2"></span>Face à face</span></div>
+      <div class="tuile"><div class="tuile__dessin" data-pose="amazone"></div><span class="tuile__coche tuile__coche--fait" aria-label="Faite"><i data-i="check"></i></span><span class="tuile__nom">L’amazone</span><span class="tuile__meta"><span class="flammes" data-n="2"></span>A mène</span></div>
+      <div class="tuile"><div class="tuile__dessin" data-pose="debout"></div><span class="tuile__coche" aria-label="Pas encore faite"><i data-i="check"></i></span><span class="tuile__nom">Contre le mur</span><span class="tuile__meta"><span class="flammes" data-n="3"></span>Debout</span></div>
+      <div class="tuile"><div class="tuile__dessin" data-pose="ciseaux"></div><span class="tuile__coche" aria-label="Pas encore faite"><i data-i="check"></i></span><span class="tuile__nom">Les ciseaux</span><span class="tuile__meta"><span class="flammes" data-n="2"></span>Allongés</span></div>
+      <div class="tuile"><div class="tuile__dessin" data-pose="trone"></div><span class="tuile__coche" aria-label="Pas encore faite"><i data-i="check"></i></span><span class="tuile__nom">Le trône</span><span class="tuile__meta"><span class="flammes" data-n="1"></span>Assis</span></div>
+    </div>
+  </main>
+  <nav class="onglets-bas" aria-label="Navigation"><a><i data-i="home"></i>Accueil</a><a aria-current="page"><i data-i="book"></i>Explorer</a><a><i data-i="roue"></i>Roue</a><a><i data-i="dice"></i>Jeux</a><a><i data-i="feather"></i>Histoires</a></nav>
+</div></div></div>
+
+<!-- 3. Fiche -->
+<div class="cadre"><div class="cadre__nom">3 · Fiche d’une position</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Retour"><i data-i="chevron-left"></i></button><span class="barre-haut__titre">Le lotus</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Tirer une autre position"><i data-i="shuffle"></i></button></div></header>
+  <main class="contenu" style="padding-bottom:16px">
+    <div class="dessin-grand" data-pose="lotus"></div>
+    <div class="criteres">
+      <div class="critere">Difficulté<b>Moyenne</b><span class="points-3"><span class="on"></span><span class="on"></span><span></span></span></div>
+      <div class="critere">Intimité<b>Très forte</b><span class="points-3"><span class="on"></span><span class="on"></span><span class="on"></span></span></div>
+      <div class="critere">Énergie<b>Douce</b><span class="points-3"><span class="on"></span><span></span><span></span></span></div>
+    </div>
+    <div class="entete"><h2>Comment faire</h2><p class="petit">A s’assoit en tailleur. B s’installe sur ses cuisses, face à A, et croise les jambes dans son dos. Le mouvement vient du bassin, lentement, les regards restent proches.</p></div>
+    <div class="encart"><span class="gras">Astuce :</span> un coussin sous A soulage le dos et tient plus longtemps.</div>
+    <div class="ligne-flex petit attenue"><i data-i="shuffle" class="i--sm"></i>Enchaîner vers : l’amazone, le trône</div>
+    <div class="choix3" style="margin-top:auto"><button class="ui-btn"><i data-i="check"></i>Fait</button><button class="ui-btn ui-btn--outline"><i data-i="star"></i>À essayer</button><button class="ui-btn ui-btn--ghost"><i data-i="eye-off"></i>Pas nous</button></div>
+  </main>
+</div></div></div>
+
+<!-- 4. Pièces de la maison -->
+<div class="cadre"><div class="cadre__nom">4 · Explorer : pièces</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><img class="ui-appbar__icon" src="braise.svg" alt=""><span class="barre-haut__titre">Braise</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Ajouter une pièce"><i data-i="plus"></i></button></div></header>
+  <main class="contenu">
+    <div class="ui-tabs" role="tablist"><button class="ui-tabs__trigger" role="tab" aria-selected="false">Positions</button><button class="ui-tabs__trigger" role="tab" aria-selected="true">Pièces</button><button class="ui-tabs__trigger" role="tab" aria-selected="false">Lieux</button></div>
+    <div class="carte" style="gap:10px">
+      <div class="carte__entete"><p class="carte__titre">Le tour de la maison</p><span class="ui-badge ui-badge--secondary chiffres">7 / 12</span></div>
+      <div class="plan">
+        <div class="fait" style="grid-column:span 2">Chambre</div><div class="fait">Salle de bain</div><div>Dressing</div>
+        <div class="fait">Cuisine</div><div class="fait" style="grid-column:span 2">Salon</div><div>Bureau</div>
+        <div class="fait">Douche</div><div>Buanderie</div><div class="fait">Entrée</div><div>Escalier</div>
+        <div class="fait" style="grid-column:span 2">Terrasse</div><div style="grid-column:span 2">Chambre d’amis</div>
+      </div>
+    </div>
+    <ul class="liste carte" style="gap:0;padding:4px 16px">
+      <li class="ligne"><span class="jeu__icone" style="width:36px;height:36px"><i data-i="briefcase"></i></span><div class="ligne__texte"><span class="ligne__titre">Bureau</span><span class="ligne__sous">Idée : le bord du bureau, porte fermée à clé</span></div><span class="ui-badge ui-badge--outline">Défi</span></li>
+      <li class="ligne"><span class="jeu__icone" style="width:36px;height:36px"><i data-i="utensils"></i></span><div class="ligne__texte"><span class="ligne__titre">Cuisine</span><span class="ligne__sous">Faite le 14 nov. · ★★★★</span></div><i data-i="circle-check" style="color:var(--primary)"></i></li>
+      <li class="ligne"><span class="jeu__icone" style="width:36px;height:36px"><i data-i="sofa"></i></span><div class="ligne__texte"><span class="ligne__titre">Salon</span><span class="ligne__sous">Faite 3 fois · dernière le 28 nov.</span></div><i data-i="circle-check" style="color:var(--primary)"></i></li>
+    </ul>
+  </main>
+  <nav class="onglets-bas" aria-label="Navigation"><a><i data-i="home"></i>Accueil</a><a aria-current="page"><i data-i="book"></i>Explorer</a><a><i data-i="roue"></i>Roue</a><a><i data-i="dice"></i>Jeux</a><a><i data-i="feather"></i>Histoires</a></nav>
+</div></div></div>
+
+<!-- 5. Roue -->
+<div class="cadre"><div class="cadre__nom">5 · Roue</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><img class="ui-appbar__icon" src="braise.svg" alt=""><span class="barre-haut__titre">Braise</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Réglages de la roue"><i data-i="reglages"></i></button></div></header>
+  <main class="contenu">
+    <div class="ui-tabs" role="tablist"><button class="ui-tabs__trigger" role="tab" aria-selected="true">Tout</button><button class="ui-tabs__trigger" role="tab" aria-selected="false">Position</button><button class="ui-tabs__trigger" role="tab" aria-selected="false">Pièce</button><button class="ui-tabs__trigger" role="tab" aria-selected="false">Lieu</button></div>
+    <div class="roue-zone"><svg class="pointeur" viewBox="0 0 22 20"><path d="M0 0h22L11 20z"/></svg><svg class="roue" id="roue" viewBox="-110 -110 220 220" aria-label="Roue des positions"></svg></div>
+    <div class="rouleaux">
+      <div class="rouleau rouleau--garde"><span class="rouleau__nom"><i data-i="lock" class="i--sm"></i>Pièce</span><span class="rouleau__val">Bureau</span></div>
+      <div class="rouleau"><span class="rouleau__nom">Position</span><span class="rouleau__val" id="tirage-pos">Le lotus</span></div>
+      <div class="rouleau"><span class="rouleau__nom">Bonus</span><span class="rouleau__val">Yeux bandés</span></div>
+    </div>
+    <button class="ui-btn ui-btn--lg ui-btn--block" id="lancer-roue"><i data-i="roue"></i>Lancer la roue</button>
+    <p class="tres-petit attenue" style="text-align:center">Seulement vos « oui » et « à essayer ». Les dernières faites sortent moins souvent.</p>
+  </main>
+  <nav class="onglets-bas" aria-label="Navigation"><a><i data-i="home"></i>Accueil</a><a><i data-i="book"></i>Explorer</a><a aria-current="page"><i data-i="roue"></i>Roue</a><a><i data-i="dice"></i>Jeux</a><a><i data-i="feather"></i>Histoires</a></nav>
+</div></div></div>
+
+<!-- 6. Jeux -->
+<div class="cadre"><div class="cadre__nom">6 · Jeux</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><img class="ui-appbar__icon" src="braise.svg" alt=""><span class="barre-haut__titre">Braise</span></header>
+  <main class="contenu">
+    <div class="entete"><h1>Jeux</h1><p class="petit attenue">Un téléphone pour deux. Chacun peut passer un gage sans se justifier.</p></div>
+    <ul class="liste carte" style="gap:0;padding:4px 16px">
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="heart"></i></span><div class="ligne__texte"><span class="ligne__titre">Envies croisées</span><span class="ligne__sous">Oui, peut-être, non : seuls les accords s’affichent</span></div></li>
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="dice"></i></span><div class="ligne__texte"><span class="ligne__titre">Dés coquins</span><span class="ligne__sous">Un geste, une zone, une durée</span></div></li>
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="messages"></i></span><div class="ligne__texte"><span class="ligne__titre">Action ou vérité</span><span class="ligne__sous">320 cartes, 4 niveaux de chaleur</span></div></li>
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="grid"></i></span><div class="ligne__texte"><span class="ligne__titre">Bingo du mois</span><span class="ligne__sous">16 défis à cocher, une ligne = un badge</span></div></li>
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="hourglass"></i></span><div class="ligne__texte"><span class="ligne__titre">Sablier</span><span class="ligne__sous">Massage guidé, la consigne change toutes les 2 min</span></div></li>
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="gift"></i></span><div class="ligne__texte"><span class="ligne__titre">Surprise</span><span class="ligne__sous">L’un prépare un défi caché, l’autre le découvre</span></div></li>
+      <li class="ligne jeu"><span class="jeu__icone"><i data-i="help"></i></span><div class="ligne__texte"><span class="ligne__titre">Vous me connaissez ?</span><span class="ligne__sous">Devinez les goûts de l’autre</span></div></li>
+    </ul>
+  </main>
+  <nav class="onglets-bas" aria-label="Navigation"><a><i data-i="home"></i>Accueil</a><a><i data-i="book"></i>Explorer</a><a><i data-i="roue"></i>Roue</a><a aria-current="page"><i data-i="dice"></i>Jeux</a><a><i data-i="feather"></i>Histoires</a></nav>
+</div></div></div>
+
+<!-- 7. Envies croisées -->
+<div class="cadre"><div class="cadre__nom">7 · Envies croisées</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Quitter"><i data-i="x"></i></button><span class="barre-haut__titre">Envies croisées</span><div class="barre-haut__actions"><span class="tres-petit attenue chiffres">12 / 40</span></div></header>
+  <main class="contenu" style="padding-bottom:20px">
+    <div class="ligne-flex"><span class="initiale initiale--1">L</span><span class="petit">Au tour de <b>Léa</b>. Sam ne regarde pas.</span></div>
+    <div class="jauge"><span style="width:30%"></span></div>
+    <div class="carte-envie">
+      <span class="ui-badge ui-badge--secondary" style="align-self:center">Ambiance</span>
+      <p class="carte-envie__texte">Faire l’amour à la lueur des bougies, sans un mot</p>
+      <p class="petit attenue">Votre réponse reste secrète. Seuls les « oui » communs sont révélés.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="ui-btn ui-btn--lg ui-btn--block">Oui, j’en ai envie</button>
+      <button class="ui-btn ui-btn--lg ui-btn--block ui-btn--outline">Peut-être, on en parle</button>
+      <button class="ui-btn ui-btn--lg ui-btn--block ui-btn--ghost">Non, pas pour moi</button>
+    </div>
+    <div class="carte" style="gap:8px;margin-top:auto">
+      <p class="carte__titre">Dernière partie : 5 accords</p>
+      <p class="petit attenue">Massage à l’huile, la douche à deux, une nuit à l’hôtel… Ils rejoignent vos « à essayer ».</p>
+    </div>
+  </main>
+</div></div></div>
+
+<!-- 8. Dés -->
+<div class="cadre"><div class="cadre__nom">8 · Dés coquins</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Quitter"><i data-i="x"></i></button><span class="barre-haut__titre">Dés coquins</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--sm"><i data-i="pause"></i>Pause</button></div></header>
+  <main class="contenu" style="padding-bottom:20px">
+    <div class="chaleur" role="group" aria-label="Chaleur"><button>Tendre</button><button aria-pressed="true">Sensuel</button><button>Chaud</button><button>Brûlant</button></div>
+    <div class="ligne-flex"><span class="initiale initiale--2">S</span><span class="petit">Sam fait, Léa reçoit</span></div>
+    <div class="des" id="des">
+      <div class="de"><span class="de__val">Embrasser</span><span class="de__nom">geste</span></div>
+      <div class="de"><span class="de__val">la nuque</span><span class="de__nom">zone</span></div>
+      <div class="de"><span class="de__val">1 min</span><span class="de__nom">durée</span></div>
+    </div>
+    <p class="minuteur" id="minuteur">1:00</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="ui-btn ui-btn--lg ui-btn--block" id="lancer-des"><i data-i="dice"></i>Lancer les dés</button>
+      <div class="ligne-flex"><button class="ui-btn ui-btn--outline" style="flex:1"><i data-i="play"></i>Minuteur</button><button class="ui-btn ui-btn--ghost" style="flex:1">Passer</button></div>
+    </div>
+    <div class="encart" style="margin-top:auto">La chaleur monte d’un cran tous les 6 lancers, si vous le voulez (Réglages du jeu).</div>
+  </main>
+</div></div></div>
+
+<!-- 9. Histoires -->
+<div class="cadre"><div class="cadre__nom">9 · Histoires</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><img class="ui-appbar__icon" src="braise.svg" alt=""><span class="barre-haut__titre">Braise</span><div class="barre-haut__actions"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Chercher"><i data-i="search"></i></button></div></header>
+  <main class="contenu">
+    <div class="entete"><h1>Histoires</h1><p class="petit attenue">À lire seul, à deux voix, ou à écouter.</p></div>
+    <div class="puces puces--defile"><button class="puce" aria-pressed="true">Toutes</button><button class="puce">Dont vous êtes les héros</button><button class="puce">À deux voix</button><button class="puce">5 min</button></div>
+    <ul class="liste" style="gap:12px">
+      <li class="carte histoire"><span class="couv"><i data-i="signpost" class="i--lg"></i></span><div class="ligne__texte" style="gap:4px"><span class="carte__titre">La chambre 214</span><span class="petit attenue">Un hôtel, une clé de trop. À chaque page, vous choisissez la suite.</span><span class="tres-petit attenue">Interactive · 12 min · Sensuel</span></div></li>
+      <li class="carte histoire"><span class="couv"><i data-i="messages" class="i--lg"></i></span><div class="ligne__texte" style="gap:4px"><span class="carte__titre">Orage d’été</span><span class="petit attenue">Deux rôles, deux voix : lisez-la l’un à l’autre.</span><span class="tres-petit attenue">À deux voix · 8 min · Tendre</span></div></li>
+      <li class="carte histoire"><span class="couv"><i data-i="feather" class="i--lg"></i></span><div class="ligne__texte" style="gap:4px"><span class="carte__titre">Votre histoire</span><span class="petit attenue">Vos prénoms, une pièce tirée, une envie en commun : un récit écrit pour vous.</span><span class="tres-petit attenue">Sur mesure · 6 min</span></div></li>
+      <li class="carte histoire"><span class="couv"><i data-i="moon" class="i--lg"></i></span><div class="ligne__texte" style="gap:4px"><span class="carte__titre">Le dernier train</span><span class="petit attenue">Une rencontre de nuit, un compartiment vide.</span><span class="tres-petit attenue">Nouvelle · 9 min · Chaud · lue</span></div></li>
+    </ul>
+  </main>
+  <nav class="onglets-bas" aria-label="Navigation"><a><i data-i="home"></i>Accueil</a><a><i data-i="book"></i>Explorer</a><a><i data-i="roue"></i>Roue</a><a><i data-i="dice"></i>Jeux</a><a aria-current="page"><i data-i="feather"></i>Histoires</a></nav>
+</div></div></div>
+
+<!-- 10. Lecture -->
+<div class="cadre"><div class="cadre__nom">10 · Lecture d’une histoire</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Retour"><i data-i="chevron-left"></i></button><span class="barre-haut__titre">La chambre 214</span><div class="barre-haut__actions"><span class="tres-petit attenue">page 3</span></div></header>
+  <main class="contenu" style="padding-bottom:20px">
+    <div class="lecteur"><button class="ui-btn ui-btn--sm" aria-label="Écouter"><i data-i="play"></i>Écouter</button><span class="attenue">Voix du téléphone · vitesse 0,9</span></div>
+    <div class="lecture">
+      <p>La porte s’est refermée sans bruit. Il restait sur la commode deux verres, une bougie, et une carte écrite à la main : « Ce soir, c’est toi qui décides. »</p>
+      <p>Tu l’as relue deux fois. De l’autre côté de la pièce, un sourire attendait ta réponse.</p>
+    </div>
+    <div class="choix-histoire" style="margin-top:auto">
+      <p class="tres-petit attenue">Que faites-vous ?</p>
+      <button class="ui-btn ui-btn--outline">Éteindre la lumière et garder la bougie</button>
+      <button class="ui-btn ui-btn--outline">Faire couler un bain pour deux</button>
+      <button class="ui-btn ui-btn--outline">Lire la carte à voix haute, lentement</button>
+    </div>
+  </main>
+</div></div></div>
+
+<!-- 11. Carnet -->
+<div class="cadre"><div class="cadre__nom">11 · Carnet et badges</div><div class="tel"><div class="coque">
+  <header class="barre-haut"><button class="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Retour"><i data-i="chevron-left"></i></button><span class="barre-haut__titre">Carnet</span></header>
+  <main class="contenu" style="padding-bottom:20px">
+    <div class="carte" style="gap:10px">
+      <div class="carte__entete"><div><p class="carte__titre">Niveau 4 · Complices</p><p class="tres-petit attenue">Curieux, Complices, Audacieux, Inséparables, Légendaires</p></div></div>
+      <div class="jauge"><span style="width:68%"></span></div>
+      <p class="tres-petit attenue">+10 par nouveauté, +5 par défi, +25 par badge. Refaire une position ne rapporte rien : elle reste dans le carnet.</p>
+    </div>
+    <div class="entete"><h2>Badges</h2></div>
+    <div class="badges">
+      <div class="badge-r"><span><i data-i="home" class="i--lg"></i></span>Tour de la maison</div>
+      <div class="badge-r"><span><i data-i="sunrise" class="i--lg"></i></span>Lève-tôt</div>
+      <div class="badge-r"><span><i data-i="heart" class="i--lg"></i></span>10 accords</div>
+      <div class="badge-r verrou"><span><i data-i="mountain" class="i--lg"></i></span>Grand air</div>
+      <div class="badge-r"><span><i data-i="grid" class="i--lg"></i></span>Bingo</div>
+      <div class="badge-r verrou"><span><i data-i="flame" class="i--lg"></i></span>Acrobates</div>
+      <div class="badge-r verrou"><span><i data-i="feather" class="i--lg"></i></span>Conteurs</div>
+      <div class="badge-r verrou"><span><i data-i="calendar" class="i--lg"></i></span>4 semaines</div>
+    </div>
+    <div class="entete"><h2>Derniers moments</h2></div>
+    <ul class="liste">
+      <li class="ligne"><div class="ligne__texte"><span class="ligne__titre">L’amazone · Salon</span><span class="ligne__sous">28 nov. · « à refaire »</span></div><span class="etoiles" aria-label="4 sur 5"><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm off"></i></span></li>
+      <li class="ligne"><div class="ligne__texte"><span class="ligne__titre">Défi : la cuisine</span><span class="ligne__sous">14 nov. · +5</span></div><span class="etoiles" aria-label="5 sur 5"><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i><i data-i="star" class="i--sm"></i></span></li>
+    </ul>
+  </main>
+</div></div></div>
+
+<!-- 12. Verrou -->
+<div class="cadre"><div class="cadre__nom">12 · Verrou et discrétion</div><div class="tel"><div class="coque">
+  <div class="verrou-ecran">
+    <img src="braise.svg" alt="" style="width:56px;height:56px">
+    <p class="gras">Code à 4 chiffres</p>
+    <div class="pin"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+    <div class="pave"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button class="vide">Oubli</button><button>0</button><button class="vide" aria-label="Effacer"><i data-i="x"></i></button></div>
+    <div class="carte" style="width:100%;gap:0;padding:4px 16px">
+      <div class="reglage"><div>Se verrouiller en arrière-plan</div><input type="checkbox" role="switch" class="ui-switch" checked aria-label="Se verrouiller en arrière-plan"></div>
+      <div class="reglage"><div>Sortie rapide<br><span class="tres-petit attenue">Secouer ou appuyer deux fois en haut : une page météo s’affiche</span></div><input type="checkbox" role="switch" class="ui-switch" checked aria-label="Sortie rapide"></div>
+      <div class="reglage"><div>Nom et icône neutres<br><span class="tres-petit attenue">« Carnet » et une icône grise à l’écran d’accueil</span></div><input type="checkbox" role="switch" class="ui-switch" aria-label="Nom et icône neutres"></div>
+    </div>
+  </div>
+</div></div></div>
+
+</div>
+<script src="maquette.js"></script>
+</body>
+</html>
