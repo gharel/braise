@@ -13,8 +13,9 @@ for (const f of readdirSync(sortie)) if (/^planche-poses-\d+\.png$/.test(f)) rmS
 
 const entree = join(racine, 'src', '_planche.ts');
 writeFileSync(entree, `import { POSITIONS } from './contenu/positions';
-import { POSES } from './contenu/poses';
-console.log(JSON.stringify({ positions: POSITIONS.map((p) => ({ nom: p.nom, pose: p.pose, femme: p.femme, comment: p.comment })), poses: POSES }));
+import { POSES, cheminNez } from './contenu/poses';
+const poses = Object.fromEntries(Object.entries(POSES).map(([k, v]) => [k, v.map((t) => (t.k === 'nez' ? { ...t, d: cheminNez(t) } : t))]));
+console.log(JSON.stringify({ positions: POSITIONS.map((p) => ({ nom: p.nom, pose: p.pose, femme: p.femme, comment: p.comment })), poses }));
 `);
 let d;
 try {
@@ -25,6 +26,9 @@ try {
 const SOL = 120;
 const DECOR = 'var(--input)';
 const col = { A: 'var(--p1)', B: 'var(--p2)' };
+// Membres du côté éloigné (spec 015) : même mélange que Pictogramme.tsx.
+const loin = { A: 'color-mix(in oklab, var(--p1) 55%, var(--muted))', B: 'color-mix(in oklab, var(--p2) 55%, var(--muted))' };
+const c = (t) => (t.loin ? loin : col)[t.qui];
 const marches = (t) => { let p = `M${t.x} ${SOL}`; for (let i = 1; i <= t.n; i++) p += `V${SOL - i * t.h}H${t.x + i * t.l}`; return `${p}V${SOL}Z`; };
 const svg = (pose, w) => `<svg viewBox="0 0 128 128" width="${w}" height="${w}">` + d.poses[pose].map((t) => {
   switch (t.k) {
@@ -42,7 +46,10 @@ const svg = (pose, w) => `<svg viewBox="0 0 128 128" width="${w}" height="${w}">
     case 'trace': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${col[t.qui]}" stroke-width="2.6" stroke-dasharray="0.1 5" stroke-linecap="round"/>`;
     case 'habit': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${DECOR}" stroke-opacity=".7" stroke-width="${t.ep ?? 8}" stroke-linecap="round"/>`;
     case 'tete': return `<circle cx="${t.x}" cy="${t.y}" r="7" fill="${col[t.qui]}"/>`;
-    case 'corps': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${col[t.qui]}" stroke-width="${t.ep ?? 12}" stroke-linecap="round"/>`;
+    case 'nez': return `<path d="${t.d}" fill="${col[t.qui]}" stroke="${col[t.qui]}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    case 'corps': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${c(t)}" stroke-width="${t.ep ?? 12}" stroke-linecap="round"/>`;
+    case 'main': return `<circle cx="${t.x}" cy="${t.y}" r="4.2" fill="${c(t)}"/>`;
+    case 'pied': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${c(t)}" stroke-width="5.5" stroke-linecap="round"/>`;
     default: return '';
   }
 }).join('') + '</svg>';
@@ -53,14 +60,14 @@ const partages = Object.values(parPose).filter((v) => v.length > 1).length;
 const orphelins = Object.keys(d.poses).filter((k) => !parPose[k]);
 let h = `<html><head><meta charset="utf-8"><style>
 body { font: 12px/1.35 sans-serif; margin: 8px; background: #fff; color: #222; }
-.clair { --p1: oklch(0.5 0.14 22); --p2: oklch(0.5 0.1 230); --input: oklch(0.64 0 0); --background: oklch(1 0 0); background: oklch(0.97 0 0); }
-.sombre { --p1: oklch(0.8 0.1 22); --p2: oklch(0.78 0.1 230); --input: oklch(0.52 0 0); --background: oklch(0.145 0 0); background: oklch(0.269 0 0); }
+.clair { --p1: oklch(0.5 0.14 22); --p2: oklch(0.5 0.1 230); --input: oklch(0.64 0 0); --background: oklch(1 0 0); --muted: oklch(0.97 0 0); background: var(--muted); }
+.sombre { --p1: oklch(0.8 0.1 22); --p2: oklch(0.78 0.1 230); --input: oklch(0.52 0 0); --background: oklch(0.145 0 0); --muted: oklch(0.269 0 0); background: var(--muted); }
 .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .case { display: flex; gap: 10px; border-bottom: 1px solid #ddd; padding: 6px 0; }
 .dessins { flex: none; display: flex; flex-direction: column; gap: 4px; }
 .dessins svg { display: block; border-radius: 6px; }
 .petits { display: flex; gap: 6px; }
-</style></head><body><p>A orange, B bleu. ${Object.keys(d.poses).length} dessins, ${d.positions.length} positions. Partagés : ${partages}. Sans position : ${orphelins.join(', ') || 'aucun'}.</p><div class="grille">`;
+</style></head><body><p>A orange, B bleu, membres éloignés plus clairs. ${Object.keys(d.poses).length} dessins, ${d.positions.length} positions. Partagés : ${partages}. Sans position : ${orphelins.join(', ') || 'aucun'}.</p><div class="grille">`;
 for (const [k, v] of Object.entries(parPose)) {
   h += `<div class="case"><div class="dessins"><div class="clair" style="border-radius:6px">${svg(k, 230)}</div><div class="petits"><div class="clair" style="border-radius:6px">${svg(k, 118)}</div><div class="sombre" style="border-radius:6px">${svg(k, 118)}</div></div></div>`
     + `<div><b>${k}</b><br>${v.map((p) => `<b>${p.nom}</b> (femme ${p.femme ?? '-'}) : ${p.comment.slice(0, 420)}`).join('<br>')}</div></div>`;

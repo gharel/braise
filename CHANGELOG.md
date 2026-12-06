@@ -1,5 +1,9 @@
 # Journal
 
+## 0.5.1 (6 décembre 2026)
+
+- Silhouettes complètes (spec 015) : deux bras et deux jambes par personnage (côté éloigné en teinte plus claire), mains, pieds et un nez qui indique le regard, sur les 80 schémas ; vérifiés par Vitest.
+
 ## 0.5.0 (6 décembre 2026)
 
 - Schémas dans un cadre carré, à la même échelle (spec 014) : les 80 positions redessinées avec les mêmes proportions, postures droites redressées, vignettes et fiche carrées ; test de faisabilité (proportions, contact) sur les 80. À relire.
