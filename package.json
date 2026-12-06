@@ -1,7 +1,7 @@
 {
   "name": "braise",
   "private": true,
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Braise : pimenter la vie de couple. Positions, pièces, lieux, roue, jeux, défis, histoires. Hors ligne, sans compte.",
   "license": "MIT",
   "type": "module",

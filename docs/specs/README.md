@@ -17,5 +17,6 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 011 | Voix de lecture plus naturelle | 5 | codée (0.4.0) |
 | 012 | Schémas des positions, deuxième passe (21 sur 80) | 5 | codée (0.4.2) |
 | 013 | Schémas physiquement faisables (10 à corriger, test de contact) | 5 | codée (0.4.3) |
+| 014 | Schémas dans un cadre carré, à la même échelle | 5 | codée (0.5.0) |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.

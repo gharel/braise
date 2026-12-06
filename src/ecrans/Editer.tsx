@@ -198,7 +198,7 @@ function ChampsPosition({ d, maj }: { d: Position; maj: (x: Partial<Position>) =
           {(Object.keys(POSES) as PoseId[]).map((p) => <option key={p} value={p}>{p.replace(/-/g, ' ')}</option>)}
         </select>
       </Champ>
-      <div className="dessin-grand" style={{ height: 120 }}><Pictogramme pose={d.pose} /></div>
+      <div className="dessin-grand" style={{ maxWidth: 160 }}><Pictogramme pose={d.pose} /></div>
       <Champ nom="Comment faire (A et B désignent les partenaires)"><textarea className="ui-textarea" rows={5} value={d.comment} onChange={(e) => maj({ comment: e.target.value })} /></Champ>
       <Champ nom="Astuce"><textarea className="ui-textarea" rows={2} value={d.astuce} onChange={(e) => maj({ astuce: e.target.value })} /></Champ>
       <Supports nom="Il faut" aide="Un seul suffit. Rien de coché : possible partout (debout, par exemple)." valeur={d.besoin} onChange={(v) => maj({ besoin: v })} />

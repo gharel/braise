@@ -1,4 +1,4 @@
-// Planche de relecture des schémas (spec 010) : chaque dessin, en grand puis à la taille d'une vignette (clair et sombre),
+// Planche de relecture des schémas (specs 010 et 014) : chaque dessin, en grand puis à la taille d'une vignette (clair et sombre),
 // avec la position qui l'utilise et le début de son texte « Comment faire ».
 // node scripts/planche-poses.mjs [dossier]  → planche-poses-1.png, -2.png… (par défaut dans captures/poses)
 import { execSync } from 'node:child_process';
@@ -21,28 +21,28 @@ try {
   d = JSON.parse(execSync(`npx --yes esbuild "${entree}" --bundle --platform=node --log-level=error | node`, { cwd: racine, encoding: 'utf8', maxBuffer: 1 << 26 }));
 } finally { rmSync(entree, { force: true }); }
 
-// Même rendu que src/app/Pictogramme.tsx, couleurs par variables CSS (définies plus bas, clair et sombre).
-const SOL = 76;
+// Même rendu que src/app/Pictogramme.tsx (repère carré 128 × 128, sol à y = 120), couleurs par variables CSS (définies plus bas, clair et sombre).
+const SOL = 120;
 const DECOR = 'var(--input)';
 const col = { A: 'var(--p1)', B: 'var(--p2)' };
 const marches = (t) => { let p = `M${t.x} ${SOL}`; for (let i = 1; i <= t.n; i++) p += `V${SOL - i * t.h}H${t.x + i * t.l}`; return `${p}V${SOL}Z`; };
-const svg = (pose, w) => `<svg viewBox="0 0 160 84" width="${w}" height="${Math.round((w * 84) / 160)}">` + d.poses[pose].map((t) => {
+const svg = (pose, w) => `<svg viewBox="0 0 128 128" width="${w}" height="${w}">` + d.poses[pose].map((t) => {
   switch (t.k) {
-    case 'sol': return `<line x1="14" y1="${t.y ?? SOL}" x2="146" y2="${t.y ?? SOL}" stroke="${DECOR}" stroke-width="2" stroke-linecap="round"/>`;
-    case 'mur': return `<line x1="${t.x}" y1="8" x2="${t.x}" y2="${SOL}" stroke="${DECOR}" stroke-width="3"/>`;
-    case 'meuble': return `<rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="6" fill="${DECOR}" opacity=".5"/>`;
+    case 'sol': return `<line x1="6" y1="${t.y ?? SOL}" x2="122" y2="${t.y ?? SOL}" stroke="${DECOR}" stroke-width="2" stroke-linecap="round"/>`;
+    case 'mur': return `<line x1="${t.x}" y1="4" x2="${t.x}" y2="${SOL}" stroke="${DECOR}" stroke-width="3"/>`;
+    case 'meuble': return `<rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="5" fill="${DECOR}" opacity=".5"/>`;
     case 'lit': return `<rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="8" fill="${DECOR}" opacity=".14"/>`;
     case 'coussin': return `<rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="${Math.min(t.l, t.h) / 2}" fill="${DECOR}" opacity=".5"/>`;
-    case 'accoudoir': return `<rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="6" fill="${DECOR}" opacity=".28"/>`;
+    case 'accoudoir': return `<rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="5" fill="${DECOR}" opacity=".28"/>`;
     case 'table': return `<g fill="${DECOR}" opacity=".5"><rect x="${t.x}" y="${t.y}" width="${t.l}" height="5" rx="2"/><rect x="${t.x + 4}" y="${t.y + 5}" width="4" height="${SOL - t.y - 5}"/><rect x="${t.x + t.l - 8}" y="${t.y + 5}" width="4" height="${SOL - t.y - 5}"/></g>`;
     case 'marche': return `<path d="${marches(t)}" fill="${DECOR}" opacity=".5"/>`;
     case 'baignoire': return `<rect x="${t.x}" y="${SOL - t.h}" width="${t.l}" height="${t.h}" rx="5" fill="${DECOR}" opacity=".5"/><line x1="${t.x - 2}" y1="${SOL - t.h}" x2="${t.x + t.l + 2}" y2="${SOL - t.h}" stroke="${DECOR}" stroke-width="3" stroke-linecap="round"/>`;
-    case 'douche': return `<g stroke="${DECOR}" stroke-linecap="round"><path d="M${t.x} ${t.y}H${t.x + 11}" stroke-width="2.5" fill="none"/><line x1="${t.x + 8}" y1="${t.y + 3}" x2="${t.x + 17}" y2="${t.y + 3}" stroke-width="4"/><path d="M${t.x + 9} ${t.y + 8}v14M${t.x + 12.5} ${t.y + 8}v14M${t.x + 16} ${t.y + 8}v14" stroke-width="1.6" stroke-dasharray="3 4"/></g>`;
-    case 'miroir': return `<g stroke="${DECOR}"><rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="2" fill="${DECOR}" fill-opacity=".15" stroke-width="2.5"/><path d="M${t.x + 4} ${t.y + 24}L${t.x + t.l - 4} ${t.y + 14}M${t.x + 4} ${t.y + 34}L${t.x + t.l - 4} ${t.y + 24}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    case 'douche': return `<g stroke="${DECOR}" stroke-linecap="round"><path d="M${t.x} ${t.y}H${t.x + 11}" stroke-width="2.5" fill="none"/><line x1="${t.x + 8}" y1="${t.y + 3}" x2="${t.x + 17}" y2="${t.y + 3}" stroke-width="4"/><path d="M${t.x + 9} ${t.y + 8}v20M${t.x + 12.5} ${t.y + 8}v20M${t.x + 16} ${t.y + 8}v20" stroke-width="1.6" stroke-dasharray="3 4"/></g>`;
+    case 'miroir': return `<g stroke="${DECOR}"><rect x="${t.x}" y="${t.y}" width="${t.l}" height="${t.h}" rx="2" fill="${DECOR}" fill-opacity=".15" stroke-width="2.5"/><path d="M${t.x + 3} ${t.y + 30}L${t.x + t.l - 3} ${t.y + 20}M${t.x + 3} ${t.y + 42}L${t.x + t.l - 3} ${t.y + 32}" stroke-width="1.6" stroke-linecap="round"/></g>`;
     case 'trace': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${col[t.qui]}" stroke-width="2.6" stroke-dasharray="0.1 5" stroke-linecap="round"/>`;
-    case 'habit': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="var(--background)" stroke-opacity=".5" stroke-width="${t.ep ?? 6}" stroke-linecap="round"/>`;
-    case 'tete': return `<circle cx="${t.x}" cy="${t.y}" r="8" fill="${col[t.qui]}"/>`;
-    case 'corps': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${col[t.qui]}" stroke-width="${t.ep ?? 13}" stroke-linecap="round"/>`;
+    case 'habit': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${DECOR}" stroke-opacity=".7" stroke-width="${t.ep ?? 8}" stroke-linecap="round"/>`;
+    case 'tete': return `<circle cx="${t.x}" cy="${t.y}" r="7" fill="${col[t.qui]}"/>`;
+    case 'corps': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${col[t.qui]}" stroke-width="${t.ep ?? 12}" stroke-linecap="round"/>`;
     default: return '';
   }
 }).join('') + '</svg>';
@@ -62,7 +62,7 @@ body { font: 12px/1.35 sans-serif; margin: 8px; background: #fff; color: #222; }
 .petits { display: flex; gap: 6px; }
 </style></head><body><p>A orange, B bleu. ${Object.keys(d.poses).length} dessins, ${d.positions.length} positions. Partagés : ${partages}. Sans position : ${orphelins.join(', ') || 'aucun'}.</p><div class="grille">`;
 for (const [k, v] of Object.entries(parPose)) {
-  h += `<div class="case"><div class="dessins"><div class="clair" style="border-radius:6px">${svg(k, 250)}</div><div class="petits"><div class="clair" style="border-radius:6px">${svg(k, 118)}</div><div class="sombre" style="border-radius:6px">${svg(k, 118)}</div></div></div>`
+  h += `<div class="case"><div class="dessins"><div class="clair" style="border-radius:6px">${svg(k, 230)}</div><div class="petits"><div class="clair" style="border-radius:6px">${svg(k, 118)}</div><div class="sombre" style="border-radius:6px">${svg(k, 118)}</div></div></div>`
     + `<div><b>${k}</b><br>${v.map((p) => `<b>${p.nom}</b> (femme ${p.femme ?? '-'}) : ${p.comment.slice(0, 420)}`).join('<br>')}</div></div>`;
 }
 const fichier = join(sortie, 'planche.html');

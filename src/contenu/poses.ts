@@ -1,7 +1,11 @@
-// Pictogrammes des positions (ADR 0003, spec 010) : deux silhouettes abstraites, une tête et des segments arrondis.
-// A dans la couleur de marque, B en bleu ; repère 160 × 84, sol à y = 76. Un dessin par position du catalogue.
+// Pictogrammes des positions (ADR 0003, specs 010 à 014) : deux silhouettes abstraites, une tête et des segments arrondis.
+// A dans la couleur de marque, B en bleu. Repère carré 128 × 128, sol à y = 120 (spec 014). Un dessin par position du catalogue.
 // Vue de côté avec la ligne de sol ; vue de dessus (cuillères, côte à côte) sans sol, sur un lit pâle avec un oreiller.
 // Les ids d’avant la spec 010 (face-a-face, debout, caresse…) sont gardés pour les positions ajoutées par le couple.
+//
+// Échelle unique (spec 014) : chaque silhouette est construite par `fig` à partir du bassin et d’angles, avec des longueurs
+// fixes (tronc 44, cuisse 27, tibia 25, bras 20 à 26, tête de rayon 7 à 11 de l’épaule). Debout, une silhouette mesure
+// environ 114 du pied au sommet de la tête, autant qu’allongée. Les points clés (CLES) sont tirés des mêmes calculs.
 import type { PoseId } from './types';
 
 type Qui = 'A' | 'B';
@@ -16,7 +20,7 @@ export type Trait =
   | { k: 'lit'; x: number; y: number; l: number; h: number }
   /** Oreiller ou coussin (pilule grise). */
   | { k: 'coussin'; x: number; y: number; l: number; h: number }
-  /** Accoudoir ou dossier vu de profil, en retrait : plus pâle que le meuble. */
+  /** Accoudoir, dossier ou tête de lit, en retrait : plus pâle que le meuble. */
   | { k: 'accoudoir'; x: number; y: number; l: number; h: number }
   /** Table : plateau à la hauteur y et deux pieds jusqu’au sol. */
   | { k: 'table'; x: number; y: number; l: number }
@@ -30,213 +34,25 @@ export type Trait =
   | { k: 'miroir'; x: number; y: number; l: number; h: number }
   /** Trajet d’une caresse : pointillés dans la couleur de celui ou celle qui caresse. */
   | { k: 'trace'; x1: number; y1: number; x2: number; y2: number; qui: Qui }
-  /** Vêtement : bande claire posée sur un corps. */
+  /** Vêtement ou drap : bande grise posée sur un corps. */
   | { k: 'habit'; x1: number; y1: number; x2: number; y2: number; ep?: number };
 
-const t = (x: number, y: number, qui: Qui): Trait => ({ k: 'tete', x, y, qui });
-const c = (x1: number, y1: number, x2: number, y2: number, qui: Qui, ep?: number): Trait => ({ k: 'corps', x1, y1, x2, y2, qui, ep });
-/** Jambe pliée : hanche, genou, pied (cuisse 11, mollet 10). */
-const j = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, qui: Qui): Trait[] => [c(x1, y1, x2, y2, qui, 11), c(x2, y2, x3, y3, qui, 10)];
-/** Bras : épaule, main. */
-const b = (x1: number, y1: number, x2: number, y2: number, qui: Qui): Trait => c(x1, y1, x2, y2, qui, 8);
-const sol: Trait = { k: 'sol' };
-const mur = (x: number): Trait => ({ k: 'mur', x });
-const meuble = (x: number, y: number, l: number, h: number): Trait => ({ k: 'meuble', x, y, l, h });
-const coussin = (x: number, y: number, l: number, h: number): Trait => ({ k: 'coussin', x, y, l, h });
-/** Lit vu de dessus, sur tout le cadre. */
-const lit: Trait = { k: 'lit', x: 4, y: 3, l: 152, h: 79 };
-const habit = (x1: number, y1: number, x2: number, y2: number, ep?: number): Trait => ({ k: 'habit', x1, y1, x2, y2, ep });
-
-export const POSES: Record<PoseId, Trait[]> = {
-  // ───────────── Face à face
-  /** Le missionnaire : B sur le dos, genoux pliés de part et d’autre de A, qui est au-dessus d’elle. */
-  'face-a-face': [sol, t(28, 62, 'B'), c(44, 64, 96, 64, 'B'), t(36, 46, 'A'), c(52, 50, 100, 58, 'A'), c(100, 58, 126, 60, 'A', 11), c(126, 60, 148, 62, 'A', 11), c(96, 64, 110, 40, 'B', 11), c(110, 40, 124, 64, 'B', 10)],
-  /** L’alignement : A remonte de quelques centimètres seulement, sa tête dépasse à peine celle de B, les bassins restent au contact (celui de A juste au-dessus). */
-  alignement: [sol, t(28, 66, 'B'), c(44, 67, 94, 67, 'B'), c(94, 67, 120, 68, 'B', 11), c(120, 68, 144, 70, 'B', 11), t(20, 46, 'A'), c(36, 51, 90, 61, 'A'), c(90, 61, 116, 64, 'A', 11), c(116, 64, 140, 66, 'A', 11)],
-  /** L’ancre : B lève les genoux de part et d’autre des hanches de A, les tibias redescendent sur ses fesses, chevilles croisées. */
-  ancre: [sol, t(24, 67, 'B'), c(40, 68, 92, 67, 'B'), t(26, 48, 'A'), c(42, 52, 92, 60, 'A'), c(92, 60, 118, 63, 'A', 11), c(118, 63, 142, 65, 'A', 11), c(92, 67, 108, 43, 'B', 11), c(108, 43, 93, 61, 'B', 10), c(92, 67, 116, 50, 'B', 11), c(116, 50, 92, 59, 'B', 10)],
-  /** Jambes de B serrées et tendues, A à genoux par-dessus. */
-  etau: [sol, t(22, 64, 'B'), c(38, 66, 90, 66, 'B'), c(90, 66, 116, 67, 'B', 11), c(116, 67, 142, 68, 'B', 11), t(30, 46, 'A'), c(46, 50, 92, 59, 'A'), c(92, 59, 114, 70, 'A', 11), c(114, 70, 138, 74, 'A', 10)],
-  'missionnaire-inverse': [sol, t(28, 62, 'A'), c(44, 64, 96, 64, 'A'), c(96, 64, 122, 66, 'A', 11), c(122, 66, 146, 68, 'A', 11), t(36, 46, 'B'), c(52, 50, 99, 58, 'B'), c(99, 58, 125, 60, 'B', 11), c(125, 60, 149, 62, 'B', 11)],
-  'livre-ouvert': [sol, t(22, 64, 'B'), c(36, 67, 90, 58, 'B'), c(108, 74, 132, 74, 'A', 11), c(108, 72, 108, 30, 'A'), t(108, 14, 'A'), c(90, 58, 116, 44, 'B', 11), c(116, 44, 126, 72, 'B', 11)],
-  /** Vue de dessus : genoux de B ouverts en losange, plantes des pieds jointes, A au-dessus entre ses genoux. */
-  diamant: [lit, coussin(8, 26, 20, 30), t(16, 50, 'B'), c(30, 50, 82, 50, 'B'), ...j(82, 50, 102, 28, 116, 50, 'B'), ...j(82, 50, 102, 72, 116, 50, 'B'), t(32, 31, 'A'), c(46, 33, 84, 43, 'A'), c(84, 43, 110, 46, 'A', 11)],
-
-  // ───────────── Cuillère (vue de dessus)
-  /** A derrière B, dans le même sens, le bras autour de B, les jambes emboîtées. */
-  cuillere: [lit, coussin(8, 20, 22, 44), t(20, 32, 'A'), c(36, 33, 84, 46, 'A'), ...j(84, 46, 108, 54, 132, 52, 'A'), t(20, 50, 'B'), c(34, 50, 86, 52, 'B'), ...j(86, 52, 108, 62, 132, 60, 'B'), b(38, 35, 56, 49, 'A')],
-  /** Genou de B remonté, tenu par A. */
-  'cuillere-genou-leve': [lit, coussin(8, 20, 22, 44), t(20, 32, 'A'), c(36, 33, 84, 46, 'A'), c(84, 46, 110, 48, 'A', 11), c(110, 48, 134, 50, 'A', 11), t(20, 50, 'B'), c(34, 50, 86, 52, 'B'), ...j(86, 52, 110, 56, 134, 56, 'B'), ...j(86, 52, 62, 66, 88, 74, 'B'), b(38, 35, 56, 49, 'A')],
-  /** La bascule : B plie le buste à angle droit, le bassin contre celui de A. */
-  bascule: [lit, coussin(6, 6, 22, 22), t(18, 16, 'A'), c(32, 18, 76, 20, 'A'), c(76, 20, 134, 22, 'A', 11), c(80, 34, 80, 62, 'B'), t(80, 72, 'B'), ...j(80, 34, 104, 40, 124, 34, 'B')],
-  /** Sous la couette, au réveil. */
-  'cuillere-au-reveil': [lit, coussin(8, 20, 22, 44), t(20, 32, 'A'), c(36, 33, 84, 46, 'A'), c(84, 46, 110, 48, 'A', 11), c(110, 48, 134, 50, 'A', 11), t(20, 50, 'B'), c(34, 50, 86, 52, 'B'), c(86, 52, 110, 54, 'B', 11), c(110, 54, 134, 56, 'B', 11), b(38, 35, 56, 49, 'A'), habit(96, 47, 130, 50, 28)],
-  /** Genoux bien remontés pour présenter les fesses. */
-  'cuillere-anale': [lit, coussin(8, 14, 22, 44), coussin(68, 18, 30, 26), t(20, 32, 'B'), c(34, 32, 80, 34, 'B'), ...j(80, 34, 60, 16, 86, 10, 'B'), t(16, 46, 'A'), c(30, 44, 78, 40, 'A'), ...j(78, 40, 100, 50, 124, 48, 'A')],
-
-  // ───────────── À califourchon
-  /** L’amazone : B à genoux à califourchon, bassin sur celui de A, la cuisse vers l’avant et le tibia replié le long du flanc de A. */
-  amazone: [sol, t(30, 66, 'A'), c(46, 68, 98, 68, 'A'), c(98, 68, 124, 69, 'A', 11), c(124, 69, 148, 71, 'A', 11), t(62, 12, 'B'), c(70, 23, 98, 61, 'B'), c(98, 61, 75, 72, 'B', 11), c(75, 72, 99, 74, 'B', 10)],
-  /** L’amazone inversée : B tournée vers les pieds de A, à genoux (genou à côté du torse de A, tibia vers sa tête), les mains sur les genoux de A. */
-  'amazone-dos': [sol, t(20, 66, 'A'), c(36, 67, 88, 67, 'A'), c(88, 67, 108, 46, 'A', 11), c(108, 46, 126, 66, 'A', 11), c(88, 60, 112, 70, 'B', 11), c(112, 70, 88, 73, 'B', 10), t(123, 11, 'B'), c(115, 22, 88, 60, 'B'), b(115, 22, 108, 46, 'B')],
-  /** Pieds à plat, genoux hauts : B accroupie sur A, bassin sur le sien. */
-  'amazone-accroupie': [sol, t(30, 66, 'A'), c(46, 68, 98, 68, 'A'), c(98, 68, 124, 69, 'A', 11), c(124, 69, 148, 71, 'A', 11), t(62, 12, 'B'), c(70, 23, 98, 61, 'B'), c(98, 61, 70, 54, 'B', 11), c(70, 54, 84, 72, 'B', 10), c(84, 73, 72, 74, 'B', 8)],
-  /** B couchée sur A, à genoux de chaque côté ; A plie les genoux. */
-  'amazone-penchee': [sol, t(24, 62, 'A'), c(40, 64, 86, 64, 'A'), c(86, 64, 108, 46, 'A', 11), c(108, 46, 125, 67, 'A', 11), t(30, 46, 'B'), c(44, 50, 90, 58, 'B'), c(90, 58, 112, 70, 'B', 11), c(112, 70, 136, 72, 'B', 10)],
-  /** B renversée en arrière, les mains derrière, sur les jambes de A. */
-  arc: [sol, t(18, 64, 'A'), c(34, 66, 90, 66, 'A'), c(90, 66, 126, 70, 'A', 11), ...j(88, 58, 66, 64, 90, 72, 'B'), c(90, 56, 116, 44, 'B'), t(130, 46, 'B'), b(112, 48, 120, 66, 'B')],
-  /** Les deux jambes de B du même côté, une main posée près du torse de A. */
-  'amazone-de-cote': [sol, meuble(10, 56, 130, 20), t(22, 44, 'A'), c(38, 46, 100, 46, 'A'), c(100, 46, 136, 48, 'A', 11), c(97, 36, 93, 20, 'B'), t(91, 11, 'B'), b(94, 24, 72, 42, 'B'), ...j(98, 38, 106, 56, 104, 74, 'B'), ...j(102, 38, 116, 56, 116, 74, 'B')],
-  /** B sur le dos, allongée sur A, la nuque sur son épaule. */
-  transat: [sol, t(20, 62, 'A'), c(36, 64, 86, 66, 'A'), c(86, 66, 108, 52, 'A', 11), c(108, 52, 126, 68, 'A', 11), t(24, 46, 'B'), c(38, 50, 88, 59, 'B'), c(88, 59, 110, 46, 'B', 11), c(110, 46, 128, 60, 'B', 10), b(36, 64, 58, 52, 'A')],
-  /** B accroupie, dos tourné, les mains sur les genoux de A. */
-  descente: [sol, t(20, 64, 'A'), c(36, 66, 80, 66, 'A'), ...j(80, 66, 116, 44, 132, 70, 'A'), ...j(82, 54, 102, 46, 96, 72, 'B'), c(82, 52, 88, 26, 'B'), t(90, 11, 'B'), b(88, 30, 112, 42, 'B')],
-
-  // ───────────── Par-derrière
-  /** La levrette. */
-  'par-derriere': [sol, t(36, 38, 'B'), c(50, 44, 94, 46, 'B'), c(52, 48, 50, 74, 'B', 10), c(94, 48, 96, 74, 'B', 11), c(112, 70, 114, 32, 'A'), t(116, 16, 'A'), c(112, 72, 132, 74, 'A', 11)],
-  reverence: [sol, c(30, 72, 48, 70, 'B', 11), t(28, 62, 'B'), c(44, 66, 88, 44, 'B'), c(88, 46, 88, 74, 'B', 11), c(104, 74, 128, 74, 'A', 11), c(104, 72, 106, 30, 'A'), t(108, 14, 'A')],
-  /** Le redressé : A à genoux assis sur les talons, B assise en arrière sur ses cuisses, le dos contre son torse, ses genoux devant ceux de A. */
-  redresse: [sol, c(55, 68, 78, 71, 'B', 10), t(134, 15, 'A'), c(126, 26, 89, 64, 'A'), c(89, 64, 65, 70, 'A', 11), c(65, 70, 87, 72, 'A', 10), t(119, 11, 'B'), c(111, 22, 83, 60, 'B'), c(83, 60, 55, 68, 'B', 11)],
-  /** Le genou levé : B à quatre pattes, un genou au sol, l’autre ramené sous le tronc, pied à plat devant ; A à genoux derrière, penché sur elle. */
-  'genou-leve': [sol, t(30, 44, 'B'), c(44, 48, 96, 44, 'B'), b(44, 48, 42, 72, 'B'), c(96, 44, 94, 70, 'B', 11), c(94, 70, 118, 72, 'B', 10), c(96, 44, 74, 56, 'B', 11), c(74, 56, 58, 74, 'B', 10), c(58, 73, 46, 73, 'B', 8), t(50, 15, 'A'), c(62, 22, 102, 46, 'A'), c(102, 46, 122, 68, 'A', 11), c(122, 68, 146, 72, 'A', 10)],
-  /** B en boule, A debout au-dessus, jambes fléchies. */
-  surplomb: [sol, t(24, 68, 'B'), c(38, 64, 66, 56, 'B'), c(66, 58, 48, 70, 'B', 11), c(48, 72, 72, 74, 'B', 10), ...j(80, 42, 76, 58, 92, 74, 'A'), c(80, 42, 70, 22, 'A'), t(64, 10, 'A'), b(72, 26, 54, 52, 'A')],
-  /** B tirée en arrière par les avant-bras, les mains décollées. */
-  renes: [sol, t(48, 24, 'B'), c(60, 30, 92, 50, 'B'), c(92, 52, 94, 74, 'B', 11), b(62, 30, 96, 30, 'B'), c(112, 74, 134, 74, 'A', 11), c(112, 72, 112, 30, 'A'), t(114, 14, 'A'), b(110, 32, 96, 30, 'A')],
-  /** B accroupie, buste bas, A derrière. */
-  'saut-de-grenouille': [sol, t(40, 62, 'B'), c(88, 44, 52, 58, 'B'), c(54, 60, 50, 74, 'B', 9), ...j(88, 46, 72, 60, 86, 74, 'B'), c(106, 74, 128, 74, 'A', 11), c(106, 72, 106, 30, 'A'), t(108, 14, 'A')],
-
-  // ───────────── Assis
-  lotus: [sol, c(52, 70, 104, 70, 'A', 11), c(66, 66, 70, 34, 'A'), t(70, 18, 'A'), c(88, 62, 90, 32, 'B'), t(92, 16, 'B'), c(90, 60, 62, 66, 'B', 11)],
-  trone: [sol, meuble(54, 52, 44, 24), c(74, 50, 72, 24, 'A'), t(72, 10, 'A'), c(74, 52, 100, 54, 'A', 11), c(88, 50, 88, 28, 'B'), t(90, 13, 'B'), c(90, 52, 112, 72, 'B', 11)],
-  /** B assise sur A, dos contre son torse, les pieds au sol. */
-  'trone-inverse': [sol, meuble(80, 52, 44, 24), c(106, 50, 108, 24, 'A'), t(108, 10, 'A'), ...j(104, 52, 80, 52, 78, 74, 'A'), c(90, 46, 86, 22, 'B'), t(84, 8, 'B'), ...j(90, 48, 64, 50, 60, 74, 'B'), b(104, 28, 86, 36, 'A')],
-  araignee: [sol, c(66, 68, 46, 40, 'A'), t(40, 26, 'A'), c(66, 68, 98, 62, 'A', 11), c(92, 68, 112, 40, 'B'), t(118, 26, 'B'), c(92, 68, 60, 62, 'B', 11)],
-  /** B calée dans l’angle, une jambe sur l’accoudoir, A à genoux au sol. */
-  'coin-du-canape': [sol, meuble(14, 22, 12, 54), meuble(14, 56, 70, 20), meuble(74, 42, 14, 34), t(34, 26, 'B'), c(46, 34, 66, 52, 'B'), ...j(66, 54, 80, 36, 96, 46, 'B'), ...j(66, 56, 82, 62, 86, 74, 'B'), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A')],
-  /** B renversée en arrière, les mains au sol, les jambes autour de A assis. */
-  balancoire: [sol, meuble(22, 52, 36, 24), c(64, 46, 46, 36, 'B', 11), c(46, 36, 30, 44, 'B', 10), c(40, 50, 38, 24, 'A'), t(38, 10, 'A'), ...j(40, 52, 64, 52, 66, 74, 'A'), c(68, 46, 100, 56, 'B'), t(112, 62, 'B'), b(100, 58, 104, 74, 'B')],
-
-  // ───────────── Debout
-  /** Le mur porteur : B adossée au mur, une jambe autour de A. */
-  debout: [sol, mur(134), c(98, 42, 88, 56, 'B', 10), c(100, 74, 102, 46, 'A', 12), c(102, 46, 104, 24, 'A'), t(104, 10, 'A'), c(122, 74, 122, 46, 'B', 11), c(122, 46, 124, 24, 'B'), t(124, 10, 'B'), c(120, 46, 98, 42, 'B', 11)],
-  /** Les mains au mur : B penchée, reins creusés, A derrière. */
-  'debout-dos': [sol, mur(20), t(38, 24, 'B'), b(46, 36, 22, 32, 'B'), c(46, 34, 76, 48, 'B'), c(76, 50, 70, 74, 'B', 11), c(96, 74, 92, 48, 'A', 12), c(92, 48, 94, 24, 'A'), t(96, 10, 'A')],
-  'plie-en-deux': [sol, c(72, 74, 72, 44, 'B', 12), c(72, 44, 34, 48, 'B'), t(22, 52, 'B'), c(90, 74, 90, 30, 'A'), t(92, 14, 'A')],
-  /** B sur la première marche, un pied une marche plus haut. */
-  escalier: [sol, { k: 'marche', x: 98, l: 16, h: 9, n: 3 }, c(90, 74, 90, 46, 'A', 12), c(90, 46, 92, 24, 'A'), t(92, 10, 'A'), c(108, 66, 108, 44, 'B', 11), c(108, 44, 110, 22, 'B'), t(110, 8, 'B'), ...j(110, 44, 122, 46, 124, 57, 'B')],
-  /** Un pied sur le rebord de la baignoire, les mains au carrelage. */
-  'sous-la-douche': [sol, mur(18), { k: 'douche', x: 18, y: 10 }, { k: 'baignoire', x: 20, l: 36, h: 18 }, c(80, 74, 80, 48, 'B', 11), ...j(80, 48, 62, 46, 56, 58, 'B'), c(80, 48, 60, 34, 'B'), t(50, 27, 'B'), b(60, 36, 20, 34, 'B'), c(98, 74, 96, 48, 'A', 12), c(96, 48, 98, 24, 'A'), t(100, 10, 'A')],
-  /** Debout et droits face au miroir, A derrière. */
-  'face-au-miroir': [sol, { k: 'miroir', x: 16, y: 8, l: 16, h: 66 }, c(56, 74, 56, 30, 'B'), t(56, 14, 'B'), c(72, 74, 72, 30, 'A'), t(74, 14, 'A'), b(70, 34, 52, 42, 'A')],
-  /** Enlacés debout sans appui, B sur la pointe des pieds. */
-  valse: [sol, ...j(70, 48, 66, 62, 70, 74, 'A'), c(70, 48, 72, 26, 'A'), t(72, 12, 'A'), c(86, 46, 88, 68, 'B', 11), c(88, 68, 84, 74, 'B', 8), c(86, 46, 86, 24, 'B'), t(86, 9, 'B'), b(72, 32, 92, 46, 'A'), b(86, 30, 66, 42, 'B')],
-
-  // ───────────── Sur le côté
-  /** Les ciseaux : têtes opposées, bassins l’un contre l’autre, les jambes levées se croisent au-dessus des hanches. */
-  ciseaux: [sol, t(10, 64, 'A'), c(26, 66, 74, 66, 'A'), c(74, 66, 96, 48, 'A', 11), c(96, 48, 112, 26, 'A', 11), t(150, 64, 'B'), c(134, 66, 80, 66, 'B'), c(80, 66, 58, 48, 'B', 11), c(58, 48, 42, 26, 'B', 11)],
-  /** Le T, vue de dessus : B sur le dos, A perpendiculaire, les jambes de B sur sa hanche. */
-  'le-t': [lit, coussin(6, 36, 20, 24), t(16, 48, 'B'), c(32, 48, 78, 48, 'B'), c(90, 40, 90, 20, 'A'), t(90, 8, 'A'), ...j(90, 54, 98, 68, 90, 79, 'A'), ...j(80, 48, 100, 46, 106, 62, 'B')],
-  /** La jambe par-dessus, vue de dessus : face à face, la jambe de B sur la hanche de A. */
-  'cote-face': [lit, coussin(8, 20, 22, 46), t(18, 32, 'A'), c(34, 33, 80, 44, 'A'), c(80, 44, 106, 46, 'A', 11), c(106, 46, 130, 48, 'A', 11), t(18, 58, 'B'), c(32, 56, 80, 50, 'B'), c(80, 50, 106, 52, 'B', 11), c(106, 52, 130, 54, 'B', 11), ...j(80, 50, 98, 28, 122, 22, 'B')],
-  /** La croix, vue de dessus : un X relié par le bassin. */
-  croix: [lit, coussin(6, 8, 22, 20), t(144, 16, 'B'), c(130, 22, 90, 42, 'B'), c(90, 42, 24, 70, 'B', 11), t(16, 16, 'A'), c(30, 22, 70, 42, 'A'), c(70, 42, 136, 70, 'A', 11)],
-  /** B sur le côté, la tête sur l’oreiller ; A à cheval sur sa cuisse serre la jambe levée. */
-  'vague-couchee': [sol, coussin(8, 64, 30, 10), t(24, 56, 'B'), c(40, 62, 84, 66, 'B'), c(84, 66, 140, 70, 'B', 11), c(104, 74, 128, 74, 'A', 11), c(104, 72, 104, 30, 'A'), t(105, 14, 'A'), c(86, 62, 99, 27, 'B', 11), b(102, 38, 86, 40, 'A')],
-
-  // ───────────── Jambes relevées
-  /** Les jambes aux épaules. */
-  'jambes-relevees': [sol, t(24, 66, 'B'), c(38, 68, 86, 62, 'B'), c(86, 62, 104, 30, 'B', 11), c(90, 64, 120, 32, 'B', 11), c(118, 74, 104, 68, 'A', 11), c(104, 66, 112, 30, 'A'), t(114, 14, 'A')],
-  /** Genoux contre la poitrine, pieds sur le torse de A. */
-  'genou-au-coeur': [sol, t(22, 64, 'B'), c(38, 66, 82, 66, 'B'), ...j(82, 64, 74, 42, 98, 36, 'B'), c(104, 74, 126, 74, 'A', 11), c(104, 72, 106, 30, 'A'), t(108, 14, 'A')],
-  /** L’enclume : B sur les épaules, bassin levé, jambes repliées au-dessus de sa tête ; A à genoux, bassin contre le sien, penché sur ses cuisses. */
-  enclume: [sol, t(14, 70, 'B'), c(28, 70, 70, 48, 'B'), c(70, 48, 46, 40, 'B', 11), c(46, 40, 26, 58, 'B', 10), t(35, 9, 'A'), c(44, 18, 76, 52, 'A'), c(76, 52, 98, 70, 'A', 11), c(98, 70, 122, 72, 'A', 10), b(44, 18, 50, 42, 'A')],
-  /** Une seule jambe levée sur l’épaule de A, l’autre à plat sous A, qui caresse B de sa main libre. */
-  'pied-sur-l-epaule': [sol, t(22, 64, 'B'), c(38, 66, 84, 66, 'B'), c(84, 66, 140, 71, 'B', 11), c(84, 64, 108, 28, 'B', 11), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A'), b(110, 40, 98, 46, 'A')],
-  /** Le V : jambes tendues, écartées, tenues par les chevilles. */
-  'v-ouvert': [sol, t(20, 64, 'B'), c(36, 66, 80, 66, 'B'), c(80, 64, 66, 22, 'B', 11), c(80, 64, 94, 22, 'B', 11), c(110, 74, 132, 74, 'A', 11), c(110, 72, 112, 30, 'A'), t(114, 14, 'A'), b(110, 32, 96, 24, 'A')],
-
-  // ───────────── Au bord
-  /** Le bord du lit. */
-  'au-bord': [sol, meuble(18, 56, 80, 20), t(30, 46, 'B'), c(44, 48, 92, 50, 'B'), c(92, 50, 110, 38, 'B', 11), c(118, 76, 116, 34, 'A'), t(118, 18, 'A')],
-  /** Bassin de B soulevé, jambes sur les épaules de A debout. */
-  papillon: [sol, meuble(14, 56, 70, 20), t(24, 48, 'B'), c(38, 49, 82, 38, 'B'), c(82, 38, 104, 20, 'B', 11), c(86, 40, 112, 26, 'B', 11), c(106, 74, 104, 30, 'A'), t(104, 14, 'A'), b(104, 38, 88, 42, 'A')],
-  /** B assise bien droite au bord d’une table haute, les jambes autour de A. */
-  'table-de-cuisine': [sol, { k: 'table', x: 14, y: 52, l: 66 }, c(98, 44, 112, 54, 'B', 10), c(98, 74, 98, 30, 'A'), t(100, 14, 'A'), c(74, 46, 76, 24, 'B'), t(77, 10, 'B'), c(78, 46, 98, 44, 'B', 11), b(78, 26, 96, 24, 'B')],
-  /** B penchée sur l’accoudoir, la tête dans les coussins, A debout derrière. */
-  accoudoir: [sol, meuble(14, 58, 52, 18), meuble(66, 46, 16, 30), t(30, 50, 'B'), c(42, 52, 76, 40, 'B'), c(78, 42, 90, 74, 'B', 11), c(106, 74, 100, 44, 'A', 12), c(100, 44, 100, 24, 'A'), t(102, 10, 'A')],
-  /** B à quatre pattes au bord du lit, A debout au sol. */
-  'pied-du-lit': [sol, meuble(14, 62, 80, 14), t(30, 36, 'B'), c(44, 42, 86, 44, 'B'), c(46, 46, 44, 60, 'B', 9), c(86, 46, 88, 60, 'B', 11), c(106, 74, 104, 46, 'A', 12), c(104, 46, 106, 24, 'A'), t(108, 10, 'A')],
-
-  // ───────────── À plat ventre
-  'plat-ventre': [sol, coussin(76, 64, 34, 12), t(24, 66, 'B'), c(38, 69, 88, 62, 'B'), c(88, 62, 114, 66, 'B', 11), c(114, 66, 140, 69, 'B', 11), t(28, 40, 'A'), c(42, 44, 92, 56, 'A'), c(92, 56, 118, 60, 'A', 11), c(118, 60, 142, 63, 'A', 11), b(54, 48, 54, 60, 'A')],
-  /** Le sphinx : B à plat ventre, buste relevé sur les avant-bras ; A à cheval juste au-dessus de ses fesses, son bassin contre le sien. */
-  sphinx: [sol, t(24, 50, 'B'), c(38, 58, 88, 68, 'B'), b(38, 58, 38, 72, 'B'), b(38, 72, 18, 73, 'B'), c(88, 68, 114, 70, 'B', 11), c(114, 70, 138, 72, 'B', 11), t(57, 10, 'A'), c(65, 22, 90, 61, 'A'), c(90, 61, 114, 70, 'A', 11), c(114, 70, 136, 60, 'A', 10)],
-  /** Vue de dessus : la même jambe repliée sur le côté pour B et pour A. */
-  'nage-lente': [lit, coussin(6, 20, 22, 46), t(20, 56, 'B'), c(36, 56, 80, 57, 'B'), c(80, 57, 134, 56, 'B', 11), ...j(80, 58, 92, 74, 116, 72, 'B'), t(20, 30, 'A'), c(36, 32, 80, 34, 'A'), c(80, 34, 134, 32, 'A', 11), ...j(80, 36, 94, 46, 118, 46, 'A')],
-  /** Un coussin sous le bassin de B. */
-  'porte-derobee': [sol, coussin(64, 60, 44, 14), t(24, 66, 'B'), c(38, 68, 86, 56, 'B'), c(86, 56, 112, 62, 'B', 11), c(112, 62, 136, 68, 'B', 11), t(26, 44, 'A'), c(40, 48, 88, 50, 'A'), c(88, 50, 114, 54, 'A', 11), c(114, 54, 138, 58, 'A', 11)],
-
-  // ───────────── Acrobatiques
-  brouette: [sol, c(44, 56, 38, 74, 'B', 11), t(30, 50, 'B'), c(46, 55, 92, 46, 'B'), c(112, 74, 110, 30, 'A'), t(112, 14, 'A'), c(92, 46, 132, 40, 'B', 11)],
-  pont: [sol, c(34, 74, 48, 46, 'B', 11), c(48, 46, 98, 44, 'B'), c(98, 46, 104, 74, 'B', 10), t(112, 58, 'B'), c(26, 72, 26, 34, 'A'), t(24, 18, 'A')],
-  chandelle: [sol, t(36, 66, 'B'), c(50, 70, 64, 44, 'B'), c(64, 44, 60, 10, 'B', 11), c(82, 74, 104, 74, 'A', 11), c(82, 72, 82, 32, 'A'), t(86, 16, 'A')],
-  /** B renversée sur les avant-bras au bord d’une table, jambes tendues contre A : un angle droit. */
-  equerre: [sol, { k: 'table', x: 14, y: 50, l: 64 }, t(34, 32, 'B'), c(46, 36, 76, 44, 'B'), b(48, 38, 50, 48, 'B'), c(100, 74, 102, 32, 'A'), t(108, 17, 'A'), c(78, 42, 94, 14, 'B', 11)],
-  /** Le portage contre un mur. */
-  'portage-au-mur': [sol, mur(108), c(66, 74, 72, 30, 'A'), t(74, 14, 'A'), c(90, 58, 96, 28, 'B'), t(98, 13, 'B'), c(90, 58, 62, 52, 'B', 11), c(62, 52, 58, 66, 'B', 11)],
-  /** Le portage libre. */
-  portage: [sol, c(70, 74, 70, 30, 'A'), t(70, 14, 'A'), c(88, 56, 92, 26, 'B'), t(94, 11, 'B'), c(88, 56, 60, 52, 'B', 11), c(60, 52, 56, 66, 'B', 11)],
-  /** Tête et épaules de B dans le vide, hors du lit ; A à genoux sur le lit. */
-  'demi-lune': [sol, meuble(44, 62, 102, 14), c(104, 50, 136, 44, 'B', 11), c(110, 58, 132, 58, 'A', 11), c(110, 56, 112, 22, 'A'), t(114, 8, 'A'), c(102, 52, 50, 56, 'B'), c(48, 58, 34, 66, 'B'), t(22, 68, 'B'), b(36, 66, 38, 76, 'B')],
-  /** Debout face à face, la jambe tendue de B jusqu’à l’épaule de A. */
-  danseuse: [sol, c(64, 74, 64, 46, 'A', 12), c(64, 46, 66, 24, 'A'), t(66, 10, 'A'), c(96, 74, 96, 46, 'B', 11), c(96, 46, 98, 24, 'B'), t(100, 10, 'B'), c(94, 46, 70, 22, 'B', 11), b(66, 28, 78, 32, 'A')],
-
-  // ───────────── Préliminaires
-  massage: [sol, t(26, 66, 'B'), c(40, 68, 126, 68, 'B'), c(96, 74, 78, 72, 'A', 11), c(96, 72, 94, 34, 'A'), t(94, 18, 'A'), c(94, 40, 72, 60, 'A', 7)],
-  /** Un baiser debout, penchés l’un vers l’autre, les corps à distance. */
-  'baiser-lent': [sol, c(62, 74, 66, 50, 'A', 11), c(66, 50, 72, 30, 'A'), t(76, 16, 'A'), c(102, 74, 98, 50, 'B', 11), c(98, 50, 92, 30, 'B'), t(89, 16, 'B')],
-  /** Le bout des doigts : B allongée, A à côté qui l’effleure (pointillés : le trajet des doigts). */
-  caresse: [sol, meuble(12, 56, 134, 20), c(72, 52, 70, 26, 'A'), t(68, 12, 'A'), ...j(72, 52, 94, 34, 112, 52, 'A'), t(22, 46, 'B'), c(38, 48, 88, 48, 'B'), c(88, 48, 138, 50, 'B', 11), { k: 'trace', x1: 32, y1: 36, x2: 60, y2: 38, qui: 'A' }, { k: 'trace', x1: 80, y1: 40, x2: 124, y2: 42, qui: 'A' }, b(68, 30, 52, 44, 'A')],
-  /** A penché sur le corps de B, à quatre pattes, les lèvres sur son ventre. */
-  'chemin-des-baisers': [sol, c(78, 48, 118, 42, 'A'), c(80, 50, 80, 70, 'A', 9), c(118, 44, 120, 70, 'A', 11), t(22, 64, 'B'), c(38, 66, 90, 66, 'B'), c(90, 66, 140, 68, 'B', 11), t(64, 52, 'A')],
-  /** Par-dessus les vêtements : comme le missionnaire, habillés, bouche contre bouche. */
-  habilles: [sol, t(26, 62, 'B'), c(42, 64, 94, 64, 'B'), c(94, 64, 120, 65, 'B', 11), c(120, 65, 144, 66, 'B', 11), coussin(44, 58, 56, 12), t(30, 47, 'A'), c(46, 50, 98, 58, 'A'), c(98, 58, 124, 60, 'A', 11), c(124, 60, 148, 62, 'A', 11), coussin(48, 48, 56, 12)],
-  /** La tête de A au bassin de B, un oreiller sous les fesses de B. */
-  cunnilingus: [sol, coussin(56, 62, 30, 12), t(16, 62, 'B'), c(30, 64, 70, 58, 'B'), t(82, 60, 'A'), c(96, 64, 124, 68, 'A'), ...j(124, 68, 140, 70, 148, 54, 'A'), ...j(70, 56, 86, 36, 102, 56, 'B')],
-  /** A à genoux entre les jambes de B, penché sur son bassin ; B adossée guide sa nuque de la main. */
-  fellation: [sol, coussin(14, 50, 28, 14), t(34, 42, 'B'), c(46, 50, 80, 66, 'B'), c(80, 66, 140, 70, 'B', 11), c(120, 74, 142, 74, 'A', 11), c(120, 72, 122, 50, 'A', 11), c(122, 50, 98, 57, 'A'), t(87, 60, 'A'), b(50, 50, 82, 53, 'B')],
-  /** Le 69 : corps décalés d’un demi-corps, la tête de chacun au bassin de l’autre, les jambes dépassent de chaque côté (A les replie). */
-  'soixante-neuf': [sol, t(30, 67, 'B'), c(46, 68, 98, 68, 'B'), c(98, 68, 124, 69, 'B', 11), c(124, 69, 148, 70, 'B', 11), t(102, 55, 'A'), c(90, 54, 38, 56, 'A'), c(38, 56, 14, 50, 'A', 11), c(14, 50, 34, 32, 'A', 10)],
-  /** Entre les doigts, vue de dessus : B sur le dos, A sur le côté, une jambe sur celles de B. */
-  doigts: [lit, coussin(8, 16, 22, 50), t(20, 58, 'B'), c(36, 58, 76, 58, 'B'), c(76, 58, 134, 50, 'B', 10), c(76, 59, 134, 70, 'B', 10), t(20, 30, 'A'), c(36, 30, 76, 32, 'A'), c(76, 32, 134, 30, 'A', 11), ...j(78, 34, 100, 44, 114, 56, 'A'), b(48, 34, 70, 52, 'A')],
-  /** Les mains croisées, vue de dessus : côte à côte, chacun la main vers l’autre (aucun contact des corps). */
-  'mains-croisees': [lit, coussin(8, 14, 22, 56), t(18, 28, 'A'), c(32, 30, 80, 32, 'A'), c(80, 32, 106, 33, 'A', 11), c(106, 33, 132, 34, 'A', 11), t(18, 56, 'B'), c(32, 54, 80, 52, 'B'), c(80, 52, 106, 52, 'B', 11), c(106, 52, 132, 52, 'B', 11), b(44, 34, 62, 44, 'A'), b(44, 50, 62, 42, 'B')],
-  /** Assis face à face, à distance, adossés à des oreillers, sans contact. */
-  'regarde-moi': [sol, coussin(6, 36, 12, 34), coussin(142, 36, 12, 34), c(28, 64, 24, 34, 'A'), t(22, 18, 'A'), ...j(28, 64, 46, 48, 56, 72, 'A'), b(26, 38, 36, 60, 'A'), c(132, 64, 136, 34, 'B'), t(138, 18, 'B'), ...j(132, 64, 114, 48, 104, 72, 'B'), b(134, 38, 124, 60, 'B')],
-  'face-sitting': [sol, t(30, 64, 'A'), c(46, 66, 98, 66, 'A'), c(98, 66, 124, 67, 'A', 11), c(124, 67, 148, 68, 'A', 11), c(36, 54, 40, 24, 'B'), t(42, 10, 'B'), c(36, 54, 58, 68, 'B', 11)],
-  /** À genoux devant : A assis sur les talons, penché en avant, la tête à hauteur du bassin de B debout contre le mur, les mains sur ses cuisses. */
-  'a-genoux-devant': [sol, mur(138), t(122, 14, 'B'), c(122, 44, 122, 28, 'B'), c(122, 44, 112, 74, 'B', 11), c(122, 44, 132, 74, 'B', 11), c(70, 64, 92, 54, 'A'), c(70, 64, 96, 70, 'A', 11), c(96, 70, 70, 73, 'A', 10), t(110, 48, 'A'), b(92, 54, 112, 62, 'A')],
-};
-
-// ───────────── Points clés (spec 013)
-// Chaque silhouette déclare ses articulations en coordonnées du repère 160 × 84 ; ce sont les extrémités des segments
-// dessinés ci-dessus (le test le vérifie). Le test de contenu.test.ts contrôle alors les longueurs (tronc 46 à 56,
-// cuisse 24 à 30, tibia 22 à 28), le contact des bassins (ou de la bouche) et la hauteur des genoux de qui est à genoux.
-// Une silhouette debout ou à genoux bien droite ne tient pas dans 84 de haut avec ces longueurs : on n’y déclare alors
-// que la tête, le bassin (et les genoux), pas l’épaule.
+// ───────────── Points clés (spec 013, étendus aux 80 poses par la spec 014)
+// Chaque silhouette déclare ses articulations ; ce sont les extrémités des segments dessinés (le test le vérifie).
+// contenu.test.ts contrôle les longueurs (tronc, cuisse, tibia, bras), le contact des bassins (ou de la bouche)
+// et la hauteur des genoux de qui est à genoux.
 
 export type Pt = readonly [number, number];
 
 export type Cles = {
   tete: Pt;
-  /** Haut du tronc : déclaré seulement si le tronc est dessiné à sa longueur réelle (46 à 56). */
-  epaule?: Pt;
+  /** Haut du tronc (attache de la tête et des bras). */
+  epaule: Pt;
   bassin: Pt;
   /** Un genou par jambe déclarée, dans le même ordre que `pieds`. */
   genoux?: Pt[];
   pieds?: Pt[];
+  mains?: Pt[];
   /** `genoux` : à genoux ou à quatre pattes, aucun genou ni pied plus haut que la hanche. `levees` : jambes relevées par la position. */
   appui?: 'genoux' | 'levees';
 };
@@ -250,164 +66,605 @@ export type ClesPose = {
   donne?: Qui[];
 };
 
-export const CLES: Partial<Record<PoseId, ClesPose>> = {
-  alignement: {
-    A: { tete: [20, 46], epaule: [36, 51], bassin: [90, 61], genoux: [[116, 64]], pieds: [[140, 66]] },
-    B: { tete: [28, 66], epaule: [44, 67], bassin: [94, 67], genoux: [[120, 68]], pieds: [[144, 70]] },
-    contact: 'bassin',
+// ───────────── Construction des silhouettes
+
+/** Longueurs et épaisseurs uniques (spec 014). */
+export const ECHELLE = { tronc: 44, cuisse: 27, tibia: 25, bras: 22, cou: 11, tete: 7, ep: { tronc: 12, cuisse: 10, tibia: 9, bras: 7 } } as const;
+const { tronc: TRONC, cuisse: CUISSE, tibia: TIBIA, bras: BRAS, cou: COU, ep: EP } = ECHELLE;
+
+const rd = (v: number) => Math.round(v * 10) / 10;
+const RAD = Math.PI / 180;
+const ecart = (p: Pt, q: Pt) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+const cap = (p: Pt, q: Pt) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
+/** Point à la distance l de p, dans la direction a (degrés : 0 à droite, 90 en bas, -90 en haut, 180 à gauche). */
+const pas = (p: Pt, a: number, l: number): Pt => [rd(p[0] + l * Math.cos(a * RAD)), rd(p[1] + l * Math.sin(a * RAD))];
+
+/** Direction : un angle en degrés, ou un point vers lequel aller. */
+type Dir = number | Pt;
+const vers = (p: Pt, d: Dir) => (typeof d === 'number' ? d : cap(p, d));
+/** Jambe : [angle de la cuisse, angle du tibia], ou { p : pied visé, g : côté vers lequel pointe le genou }. */
+type Jambe = readonly [number, number] | { p: Pt; g: Pt };
+
+type Silhouette = {
+  /** Bassin. */
+  b: Pt;
+  /** Direction du tronc, du bassin vers l’épaule. */
+  t: Dir;
+  /** Direction de la tête depuis l’épaule (par défaut, celle du tronc). */
+  tete?: Dir;
+  j?: Jambe[];
+  /** Bras : direction depuis l’épaule (longueur 22), ou main visée (longueur ramenée entre 20 et 26). */
+  br?: Dir[];
+  appui?: Cles['appui'];
+};
+
+type Fig = { cles: Cles; jambes: Trait[][]; corps: Trait[]; bras: Trait[]; tout: Trait[] };
+
+const seg = (p: Pt, q: Pt, qui: Qui, ep?: number): Trait => ({ k: 'corps', x1: p[0], y1: p[1], x2: q[0], y2: q[1], qui, ep });
+
+/** Genou d’une jambe de la hanche h vers le pied visé p, plié du côté g (la jambe reste à ses longueurs). */
+function genou(h: Pt, p: Pt, g: Pt): Pt {
+  const d = Math.min(Math.max(ecart(h, p), CUISSE - TIBIA + 0.5), CUISSE + TIBIA - 0.01);
+  const a = Math.acos((CUISSE ** 2 + d ** 2 - TIBIA ** 2) / (2 * CUISSE * d)) / RAD;
+  const base = cap(h, p);
+  const [k1, k2] = [pas(h, base + a, CUISSE), pas(h, base - a, CUISSE)];
+  const score = (k: Pt) => (k[0] - h[0]) * g[0] + (k[1] - h[1]) * g[1];
+  return score(k1) >= score(k2) ? k1 : k2;
+}
+
+function fig(qui: Qui, s: Silhouette): Fig {
+  const ta = vers(s.b, s.t);
+  const epaule = pas(s.b, ta, TRONC);
+  const tete = pas(epaule, s.tete === undefined ? ta : vers(epaule, s.tete), COU);
+  const genoux: Pt[] = [];
+  const pieds: Pt[] = [];
+  const jambes = (s.j ?? []).map((j) => {
+    const g = 'p' in j ? genou(s.b, j.p, j.g) : pas(s.b, j[0], CUISSE);
+    const p = 'p' in j ? pas(g, cap(g, j.p), TIBIA) : pas(g, j[1], TIBIA);
+    genoux.push(g);
+    pieds.push(p);
+    return [seg(s.b, g, qui, EP.cuisse), seg(g, p, qui, EP.tibia)];
+  });
+  const mains = (s.br ?? []).map((d) => (typeof d === 'number' ? pas(epaule, d, BRAS) : pas(epaule, cap(epaule, d), Math.min(Math.max(ecart(epaule, d), 20), 26))));
+  const corps: Trait[] = [seg(s.b, epaule, qui, EP.tronc), { k: 'tete', x: tete[0], y: tete[1], qui }];
+  const bras = mains.map((m) => seg(epaule, m, qui, EP.bras));
+  const cles: Cles = { tete, epaule, bassin: s.b, ...(genoux.length ? { genoux, pieds } : {}), ...(mains.length ? { mains } : {}), ...(s.appui ? { appui: s.appui } : {}) };
+  return { cles, jambes, corps, bras, tout: [...jambes.flat(), ...corps, ...bras] };
+}
+
+type Def = { A: Fig; B: Fig; contact: ClesPose['contact']; donne?: Qui[]; d: (Trait | Trait[] | Trait[][])[] };
+
+// ───────────── Décors (même échelle : chaise d’assise vers 50 cm, table vers 80, lit vers 45)
+const sol: Trait = { k: 'sol' };
+const mur = (x: number): Trait => ({ k: 'mur', x });
+const meuble = (x: number, y: number, l: number, h: number): Trait => ({ k: 'meuble', x, y, l, h });
+const coussin = (x: number, y: number, l: number, h: number): Trait => ({ k: 'coussin', x, y, l, h });
+const dossier = (x: number, y: number, l: number, h: number): Trait => ({ k: 'accoudoir', x, y, l, h });
+const habit = (p: Pt, q: Pt, ep?: number): Trait => ({ k: 'habit', x1: p[0], y1: p[1], x2: q[0], y2: q[1], ep });
+const trace = (x1: number, y1: number, x2: number, y2: number, qui: Qui): Trait => ({ k: 'trace', x1, y1, x2, y2, qui });
+/** Lit vu de dessus, sur tout le cadre. */
+const lit: Trait = { k: 'lit', x: 3, y: 3, l: 122, h: 122 };
+/** Lit de côté : plateau à y = 90 (environ 45 cm), du bord gauche jusqu’à x. */
+const litBas = (x0: number, x1: number, y = 90): Trait => meuble(x0, y, x1 - x0, 120 - y);
+/** Haut du corps allongé sur le sol (épaisseur 12 : y = 113). */
+const Y = 113;
+/** Pied à plat sur le sol. */
+const P = 116;
+
+const DEFS: Record<PoseId, () => Def> = {
+  // ───────────── Face à face
+  /** Le missionnaire : B sur le dos, genou nettement plié de part et d’autre de A, qui est au-dessus, sur les avant-bras. */
+  'face-a-face': () => {
+    const B = fig('B', { b: [64, Y], t: 180, j: [{ p: [94, P], g: [0, -1] }], appui: 'levees' });
+    const A = fig('A', { b: [67, 106], t: 196, br: [100], j: [[6, 5]] });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, A.tout, B.jambes] };
   },
-  ancre: {
-    A: { tete: [26, 48], epaule: [42, 52], bassin: [92, 60], genoux: [[118, 63]], pieds: [[142, 65]] },
-    B: { tete: [24, 67], epaule: [40, 68], bassin: [92, 67], genoux: [[108, 43], [116, 50]], pieds: [[93, 61], [92, 59]], appui: 'levees' },
-    contact: 'bassin',
+  /** L’alignement : A à plat sur B, remonté de quelques centimètres (sa tête dépasse à peine), bassins au contact ; jambes de B allongées entre celles de A. */
+  alignement: () => {
+    const B = fig('B', { b: [68, Y], t: 180, j: [[0, 0]] });
+    const A = fig('A', { b: [65, 106], t: 184, j: [[4, 2]] });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  amazone: {
-    A: { tete: [30, 66], epaule: [46, 68], bassin: [98, 68], genoux: [[124, 69]], pieds: [[148, 71]] },
-    B: { tete: [62, 12], epaule: [70, 23], bassin: [98, 61], genoux: [[75, 72]], pieds: [[99, 74]], appui: 'genoux' },
-    contact: 'bassin',
+  /** L’ancre : genoux de B levés de part et d’autre des hanches de A, tibias qui redescendent sur ses fesses, chevilles croisées. */
+  ancre: () => {
+    const B = fig('B', { b: [62, Y], t: 180, j: [{ p: [72, 96], g: [1, -0.6] }, { p: [66, 94], g: [1, -1] }], appui: 'levees' });
+    const A = fig('A', { b: [65, 106], t: 196, br: [100], j: [[6, 5]] });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, A.tout, B.jambes] };
   },
-  'amazone-dos': {
-    A: { tete: [20, 66], epaule: [36, 67], bassin: [88, 67], genoux: [[108, 46]], pieds: [[126, 66]], appui: 'levees' },
-    B: { tete: [123, 11], epaule: [115, 22], bassin: [88, 60], genoux: [[112, 70]], pieds: [[88, 73]], appui: 'genoux' },
-    contact: 'bassin',
+  /** L’étau : jambes de B serrées et tendues, A à genoux par-dessus, genoux à l’extérieur des cuisses de B. */
+  etau: () => {
+    const B = fig('B', { b: [62, Y], t: 180, j: [[0, 0]] });
+    const A = fig('A', { b: [64, 106], t: 196, br: [100], j: [[19, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  redresse: {
-    A: { tete: [134, 15], epaule: [126, 26], bassin: [89, 64], genoux: [[65, 70]], pieds: [[87, 72]], appui: 'genoux' },
-    B: { tete: [119, 11], epaule: [111, 22], bassin: [83, 60], genoux: [[55, 68]], pieds: [[78, 71]], appui: 'genoux' },
-    contact: 'bassin',
+  /** Le missionnaire inversé : A sur le dos, jambes tendues ; B allongée de tout son long par-dessus, sur les avant-bras. */
+  'missionnaire-inverse': () => {
+    const A = fig('A', { b: [64, Y], t: 180, j: [[0, 0]] });
+    const B = fig('B', { b: [67, 106], t: 192, br: [104], j: [[4, 2]] });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  'genou-leve': {
-    A: { tete: [50, 15], epaule: [62, 22], bassin: [102, 46], genoux: [[122, 68]], pieds: [[146, 72]], appui: 'genoux' },
-    B: { tete: [30, 44], epaule: [44, 48], bassin: [96, 44], genoux: [[94, 70], [74, 56]], pieds: [[118, 72], [58, 74]], appui: 'genoux' },
-    contact: 'bassin',
+  /** Le livre ouvert : A à genoux, le buste droit, le bassin de B posé sur ses cuisses ; pieds de B à plat de part et d’autre de A. */
+  'livre-ouvert': () => {
+    const A = fig('A', { b: [86, 91], t: -90, j: [[120, 0]], appui: 'genoux' });
+    const B = fig('B', { b: [80, 96], t: 159, tete: 180, j: [{ p: [100, P], g: [0, -1] }] });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, A.tout, B.jambes] };
   },
-  enclume: {
-    A: { tete: [35, 9], epaule: [44, 18], bassin: [76, 52], genoux: [[98, 70]], pieds: [[122, 72]], appui: 'genoux' },
-    B: { tete: [14, 70], epaule: [28, 70], bassin: [70, 48], genoux: [[46, 40]], pieds: [[26, 58]], appui: 'levees' },
-    contact: 'bassin',
+  /** Le diamant, vue de dessus : genoux de B ouverts en losange, plantes des pieds jointes ; A au-dessus, bras tendus. */
+  diamant: () => {
+    const B = fig('B', { b: [62, 66], t: 180, j: [{ p: [100, 66], g: [0, -1] }, { p: [100, 66], g: [0, 1] }] });
+    const A = fig('A', { b: [67, 62], t: 180, br: [104, 256], j: [[-2, -2]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(6, 44, 16, 40), B.corps, A.jambes, B.jambes, A.corps, A.bras] };
   },
-  sphinx: {
-    A: { tete: [57, 10], epaule: [65, 22], bassin: [90, 61], genoux: [[114, 70]], pieds: [[136, 60]], appui: 'genoux' },
-    B: { tete: [24, 50], epaule: [38, 58], bassin: [88, 68], genoux: [[114, 70]], pieds: [[138, 72]] },
-    contact: 'bassin',
+
+  // ───────────── Cuillère (vue de dessus)
+  /** La cuillère : A derrière B, dans le même sens, les jambes emboîtées, le bras posé sur la taille de B. */
+  cuillere: () => {
+    const B = fig('B', { b: [66, 70], t: 180, j: [{ p: [112, 82], g: [0, 1] }] });
+    const A = fig('A', { b: [64, 63], t: 192, br: [[44, 68]], j: [{ p: [110, 74], g: [0, 1] }] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 36, 16, 52), A.jambes, B.tout, A.corps, A.bras] };
   },
-  'soixante-neuf': {
-    A: { tete: [102, 55], epaule: [90, 54], bassin: [38, 56], genoux: [[14, 50]], pieds: [[34, 32]], appui: 'levees' },
-    B: { tete: [30, 67], epaule: [46, 68], bassin: [98, 68], genoux: [[124, 69]], pieds: [[148, 70]] },
-    contact: 'bouche',
-    donne: ['A', 'B'],
+  /** La cuillère genou levé : genou du dessus de B nettement ramené vers la poitrine. */
+  'cuillere-genou-leve': () => {
+    const B = fig('B', { b: [66, 70], t: 180, j: [[4, 4], [138, 20]] });
+    const A = fig('A', { b: [64, 63], t: 192, br: [[44, 70]], j: [[4, 4]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 36, 16, 52), A.jambes, B.jambes[0], B.corps, A.corps, A.bras, B.jambes[1]] };
   },
-  'a-genoux-devant': {
-    A: { tete: [110, 48], bassin: [70, 64], genoux: [[96, 70]], pieds: [[70, 73]], appui: 'genoux' },
-    B: { tete: [122, 14], bassin: [122, 44] },
-    contact: 'bouche',
-    donne: ['A'],
+  /** La bascule : départ en cuillère, puis B plie le buste à angle droit, bassin contre celui de A, genoux ramenés. */
+  bascule: () => {
+    const A = fig('A', { b: [64, 40], t: 180, j: [[2, 2]] });
+    const B = fig('B', { b: [68, 46], t: 92, j: [[44, 4]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 20, 16, 40), A.tout, B.tout] };
   },
-  'face-a-face': {
-    A: { tete: [36, 46], epaule: [52, 50], bassin: [100, 58], genoux: [[126, 60]], pieds: [[148, 62]] },
-    B: { tete: [28, 62], epaule: [44, 64], bassin: [96, 64], genoux: [[110, 40]], pieds: [[124, 64]], appui: 'levees' },
-    contact: 'bassin',
+  /** La cuillère au réveil : jambes de B serrées, A collé contre son dos, un drap fin sur les jambes. */
+  'cuillere-au-reveil': () => {
+    const B = fig('B', { b: [66, 70], t: 180, j: [[6, 6]] });
+    const A = fig('A', { b: [64, 63], t: 192, br: [[44, 68]], j: [[4, 4]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 36, 16, 52), A.jambes, B.tout, A.corps, A.bras, habit([88, 72], [118, 74], 26)] };
   },
-  etau: {
-    A: { tete: [30, 46], epaule: [46, 50], bassin: [92, 59], genoux: [[114, 70]], pieds: [[138, 74]], appui: 'genoux' },
-    B: { tete: [22, 64], epaule: [38, 66], bassin: [90, 66], genoux: [[116, 67]], pieds: [[142, 68]] },
-    contact: 'bassin',
+  /** La cuillère anale : genoux de B bien remontés, A derrière et un peu plus bas, un coussin entre les genoux. */
+  'cuillere-anale': () => {
+    const B = fig('B', { b: [66, 62], t: 180, j: [[62, 6]] });
+    const A = fig('A', { b: [68, 56], t: 194, j: [[12, 12]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 30, 16, 50), coussin(76, 92, 28, 14), A.tout, B.tout] };
   },
-  'missionnaire-inverse': {
-    A: { tete: [28, 62], epaule: [44, 64], bassin: [96, 64], genoux: [[122, 66]], pieds: [[146, 68]] },
-    B: { tete: [36, 46], epaule: [52, 50], bassin: [99, 58], genoux: [[125, 60]], pieds: [[149, 62]] },
-    contact: 'bassin',
+
+  // ───────────── À califourchon
+  /** L’amazone : B à genoux à califourchon, le buste droit, bassin sur celui de A ; cuisse vers l’avant, tibia replié le long du flanc de A. */
+  amazone: () => {
+    const A = fig('A', { b: [64, Y], t: 180, j: [[0, 0]] });
+    const B = fig('B', { b: [66, 106], t: -90, j: [[163, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  'amazone-penchee': {
-    A: { tete: [24, 62], epaule: [40, 64], bassin: [86, 64], genoux: [[108, 46]], pieds: [[125, 67]], appui: 'levees' },
-    B: { tete: [30, 46], epaule: [44, 50], bassin: [90, 58], genoux: [[112, 70]], pieds: [[136, 72]], appui: 'genoux' },
-    contact: 'bassin',
+  /** L’amazone inversée : B tournée vers les pieds de A, à genoux, penchée vers l’avant, les mains sur les genoux de A. */
+  'amazone-dos': () => {
+    const A = fig('A', { b: [66, Y], t: 180, j: [[0, 0]] });
+    const B = fig('B', { b: [68, 106], t: -46, br: [[104, 104]], j: [[17, 180]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  'plat-ventre': {
-    A: { tete: [28, 40], epaule: [42, 44], bassin: [92, 56], genoux: [[118, 60]], pieds: [[142, 63]] },
-    B: { tete: [24, 66], epaule: [38, 69], bassin: [88, 62], genoux: [[114, 66]], pieds: [[140, 69]] },
-    contact: 'bassin',
+  /** L’amazone accroupie : B accroupie sur A, pieds à plat de chaque côté de son bassin, genoux hauts. */
+  'amazone-accroupie': () => {
+    const A = fig('A', { b: [66, Y], t: 180, j: [[0, 0]] });
+    const B = fig('B', { b: [68, 106], t: -90, j: [{ p: [44, P], g: [-1, -1] }] });
+    const pied = (B.cles.pieds ?? []).map((p) => seg(p, [p[0] - 7, 117], 'B', 6));
+    return { A, B, contact: 'bassin', d: [sol, A.tout, pied, B.tout] };
   },
-  'porte-derobee': {
-    A: { tete: [26, 44], epaule: [40, 48], bassin: [88, 50], genoux: [[114, 54]], pieds: [[138, 58]] },
-    B: { tete: [24, 66], epaule: [38, 68], bassin: [86, 56], genoux: [[112, 62]], pieds: [[136, 68]] },
-    contact: 'bassin',
+  /** L’amazone penchée : B couchée sur A, poitrine contre poitrine, genoux de chaque côté ; A plie les genoux. */
+  'amazone-penchee': () => {
+    const A = fig('A', { b: [62, Y], t: 180, j: [{ p: [100, P], g: [0, -1] }], appui: 'levees' });
+    const B = fig('B', { b: [64, 106], t: 190, br: [104], j: [[20, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  habilles: {
-    A: { tete: [30, 47], epaule: [46, 50], bassin: [98, 58], genoux: [[124, 60]], pieds: [[148, 62]] },
-    B: { tete: [26, 62], epaule: [42, 64], bassin: [94, 64], genoux: [[120, 65]], pieds: [[144, 66]] },
-    contact: 'bassin',
+  /** L’arc : B à califourchon, renversée en arrière, les mains derrière soi sur les jambes de A, la poitrine vers le haut. */
+  arc: () => {
+    const A = fig('A', { b: [66, Y], t: 180, j: [[0, 0]] });
+    const B = fig('B', { b: [68, 106], t: -32, tete: -10, br: [[106, 108]], j: [[163, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  'face-sitting': {
-    A: { tete: [30, 64], epaule: [46, 66], bassin: [98, 66], genoux: [[124, 67]], pieds: [[148, 68]] },
-    B: { tete: [42, 10], bassin: [36, 54], genoux: [[58, 68]], appui: 'genoux' },
-    contact: 'bouche',
-    donne: ['A'],
+  /** L’amazone de côté : B assise en travers sur le bassin de A, les deux jambes du même côté, pendantes au bord du lit. */
+  'amazone-de-cote': () => {
+    const A = fig('A', { b: [66, 83], t: 180, j: [[0, 0]] });
+    const B = fig('B', { b: [68, 76], t: -96, br: [[50, 80]], j: [[35, 98], [28, 92]] });
+    return { A, B, contact: 'bassin', d: [sol, litBas(2, 126), A.tout, B.tout] };
   },
-  cuillere: {
-    A: { tete: [20, 32], epaule: [36, 33], bassin: [84, 46], genoux: [[108, 54]], pieds: [[132, 52]] },
-    B: { tete: [20, 50], epaule: [34, 50], bassin: [86, 52], genoux: [[108, 62]], pieds: [[132, 60]] },
-    contact: 'bassin',
+  /** Le transat : A sur le dos, genoux un peu pliés ; B allongée sur le dos par-dessus, la nuque sur son épaule. */
+  transat: () => {
+    const A = fig('A', { b: [64, Y], t: 180, br: [-14], j: [{ p: [112, P], g: [0, -1] }], appui: 'levees' });
+    const B = fig('B', { b: [67, 106], t: 190, tete: 200, j: [{ p: [116, 108], g: [0, -1] }], appui: 'levees' });
+    return { A, B, contact: 'bassin', d: [sol, A.jambes, A.corps, B.tout, A.bras] };
   },
-  'cuillere-genou-leve': {
-    A: { tete: [20, 32], epaule: [36, 33], bassin: [84, 46], genoux: [[110, 48]], pieds: [[134, 50]] },
-    B: { tete: [20, 50], epaule: [34, 50], bassin: [86, 52], genoux: [[110, 56], [62, 66]], pieds: [[134, 56], [88, 74]] },
-    contact: 'bassin',
+  /** La descente : B accroupie au-dessus du bassin de A, dos tourné, les mains sur ses genoux. */
+  descente: () => {
+    const A = fig('A', { b: [66, Y], t: 180, j: [{ p: [112, P], g: [0, -1] }], appui: 'levees' });
+    const B = fig('B', { b: [68, 106], t: -76, br: [[94, 88]], j: [{ p: [92, P], g: [1, -1] }] });
+    const pied = (B.cles.pieds ?? []).map((p) => seg(p, [p[0] + 7, 117], 'B', 6));
+    return { A, B, contact: 'bassin', d: [sol, A.tout, pied, B.tout] };
   },
-  'cuillere-au-reveil': {
-    A: { tete: [20, 32], epaule: [36, 33], bassin: [84, 46], genoux: [[110, 48]], pieds: [[134, 50]] },
-    B: { tete: [20, 50], epaule: [34, 50], bassin: [86, 52], genoux: [[110, 54]], pieds: [[134, 56]] },
-    contact: 'bassin',
+
+  // ───────────── Par-derrière
+  /** La levrette : B à quatre pattes, A à genoux derrière, le buste droit. */
+  'par-derriere': () => {
+    const B = fig('B', { b: [72, 88], t: 180, tete: 186, br: [[30, 114]], j: [[90, 0]], appui: 'genoux' });
+    const A = fig('A', { b: [79, 89], t: -90, j: [[78, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  'cuillere-anale': {
-    A: { tete: [16, 46], epaule: [30, 44], bassin: [78, 40], genoux: [[100, 50]], pieds: [[124, 48]] },
-    B: { tete: [20, 32], epaule: [34, 32], bassin: [80, 34], genoux: [[60, 16]], pieds: [[86, 10]] },
-    contact: 'bassin',
+  /** La révérence : B à genoux, poitrine et joue sur le matelas, bras tendus devant, fesses en haut ; A à genoux derrière. */
+  reverence: () => {
+    const B = fig('B', { b: [72, 88], t: 150, tete: 180, br: [178], j: [[90, 0]], appui: 'genoux' });
+    const A = fig('A', { b: [79, 89], t: -90, j: [[78, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  diamant: {
-    A: { tete: [32, 31], bassin: [84, 43] },
-    B: { tete: [16, 50], epaule: [30, 50], bassin: [82, 50], genoux: [[102, 28], [102, 72]], pieds: [[116, 50], [116, 50]] },
-    contact: 'bassin',
+  /** Le redressé : A à genoux, B à genoux devant lui, redressée, le dos contre son torse, les fesses sur ses cuisses ; genoux de B devant ceux de A. */
+  redresse: () => {
+    const A = fig('A', { b: [84, 91], t: -84, j: [[118, 0]], appui: 'genoux' });
+    const B = fig('B', { b: [78, 95], t: -96, j: [[136, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  'cote-face': {
-    A: { tete: [18, 32], epaule: [34, 33], bassin: [80, 44], genoux: [[106, 46]], pieds: [[130, 48]] },
-    B: { tete: [18, 58], epaule: [32, 56], bassin: [80, 50], genoux: [[106, 52], [98, 28]], pieds: [[130, 54], [122, 22]] },
-    contact: 'bassin',
+  /** Le genou levé : levrette, un pied de B posé à plat devant, le genou haut, nettement en avant ; A à genoux derrière, droit. */
+  'genou-leve': () => {
+    const B = fig('B', { b: [72, 88], t: 166, tete: 176, br: [[30, 117]], j: [[90, 0], [174, 100]], appui: 'genoux' });
+    const A = fig('A', { b: [79, 89], t: -90, j: [[78, 0]], appui: 'genoux' });
+    // Le pied posé à plat devant : un petit segment de pied.
+    const pied = (B.cles.pieds ?? []).slice(1).map((p) => seg(p, [p[0] - 7, 117], 'B', 6));
+    return { A, B, contact: 'bassin', d: [sol, B.jambes[0], B.corps, B.bras, B.jambes[1], pied, A.tout] };
   },
-  transat: {
-    A: { tete: [20, 62], epaule: [36, 64], bassin: [86, 66], genoux: [[108, 52]], pieds: [[126, 68]] },
-    B: { tete: [24, 46], epaule: [38, 50], bassin: [88, 59], genoux: [[110, 46]], pieds: [[128, 60]] },
-    contact: 'bassin',
+  /** Le surplomb : B en boule, assise sur les talons, le front sur le matelas ; A derrière et au-dessus, pieds à plat, jambes fléchies, appuyé sur son dos. */
+  surplomb: () => {
+    const B = fig('B', { b: [68, 103], t: 176, tete: 160, j: [[156, 0]], appui: 'genoux' });
+    const A = fig('A', { b: [73, 97], t: -118, br: [[44, 96]], j: [{ p: [72, P], g: [-1, -0.5] }] });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  // Sans contact voulu : les corps ne se touchent pas (ou les mains seulement).
-  'mains-croisees': {
-    A: { tete: [18, 28], epaule: [32, 30], bassin: [80, 32], genoux: [[106, 33]], pieds: [[132, 34]] },
-    B: { tete: [18, 56], epaule: [32, 54], bassin: [80, 52], genoux: [[106, 52]], pieds: [[132, 52]] },
-    contact: 'aucun',
+  /** Les rênes : levrette, A tire B par les avant-bras, le buste de B suspendu à mi-hauteur, mains décollées. */
+  renes: () => {
+    const B = fig('B', { b: [72, 88], t: -150, br: [[62, 64]], j: [[90, 0]], appui: 'genoux' });
+    const A = fig('A', { b: [79, 89], t: -94, br: [[62, 64]], j: [[78, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  'baiser-lent': {
-    A: { tete: [76, 16], bassin: [66, 50] },
-    B: { tete: [89, 16], bassin: [98, 50] },
-    contact: 'aucun',
+  /** Le saut de grenouille : B accroupie, pieds à plat, penchée en avant sur les avant-bras, fesses relevées ; A à genoux derrière. */
+  'saut-de-grenouille': () => {
+    const B = fig('B', { b: [72, 90], t: 156, tete: 170, br: [168], j: [{ p: [68, P], g: [-1, 0] }] });
+    const A = fig('A', { b: [79, 90], t: -90, j: [[80, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
   },
-  'regarde-moi': {
-    A: { tete: [22, 18], bassin: [28, 64], genoux: [[46, 48]], pieds: [[56, 72]] },
-    B: { tete: [138, 18], bassin: [132, 64], genoux: [[114, 48]], pieds: [[104, 72]] },
-    contact: 'aucun',
+
+  // ───────────── Assis
+  /** Le lotus : A assis en tailleur, B assise sur ses cuisses, face à face, les jambes autour de sa taille. */
+  lotus: () => {
+    const A = fig('A', { b: [52, Y], t: -97, j: [[4, 178]] });
+    const B = fig('B', { b: [58, 108], t: -82, j: [[210, 140]] });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
   },
-  caresse: {
-    A: { tete: [68, 12], bassin: [72, 52], genoux: [[94, 34]], pieds: [[112, 52]] },
-    B: { tete: [22, 46], epaule: [38, 48], bassin: [88, 48] },
-    contact: 'aucun',
+  /** Le trône : A assis sur une chaise, pieds à plat ; B à califourchon sur ses cuisses, face à lui, les pieds au sol. */
+  trone: () => {
+    const A = fig('A', { b: [42, 86], t: -95, j: [{ p: [70, P], g: [1, -1] }] });
+    const B = fig('B', { b: [48, 82], t: -80, j: [{ p: [24, P], g: [-1, -1] }] });
+    return { A, B, contact: 'bassin', d: [sol, dossier(20, 40, 8, 80), meuble(24, 92, 32, 28), B.jambes, A.tout, B.corps] };
   },
-  ciseaux: {
-    A: { tete: [10, 64], epaule: [26, 66], bassin: [74, 66], genoux: [[96, 48]], pieds: [[112, 26]], appui: 'levees' },
-    B: { tete: [150, 64], epaule: [134, 66], bassin: [80, 66], genoux: [[58, 48]], pieds: [[42, 26]], appui: 'levees' },
-    contact: 'bassin',
+  /** Le trône inversé : B assise sur A, dos contre son torse, les pieds au sol de part et d’autre de ses genoux. */
+  'trone-inverse': () => {
+    const A = fig('A', { b: [42, 86], t: -96, br: [[58, 68]], j: [{ p: [70, P], g: [1, -1] }] });
+    const B = fig('B', { b: [48, 82], t: -86, j: [{ p: [84, P], g: [1, -1] }] });
+    return { A, B, contact: 'bassin', d: [sol, dossier(20, 40, 8, 80), meuble(24, 92, 32, 28), A.jambes, A.corps, B.tout, A.bras] };
   },
-  'amazone-accroupie': {
-    A: { tete: [30, 66], epaule: [46, 68], bassin: [98, 68], genoux: [[124, 69]], pieds: [[148, 71]] },
-    B: { tete: [62, 12], epaule: [70, 23], bassin: [98, 61], genoux: [[70, 54]], pieds: [[84, 72]] },
-    contact: 'bassin',
+  /** L’araignée : assis face à face, en appui sur les mains derrière soi, jambes entrecroisées, celles de B par-dessus. */
+  araignee: () => {
+    const A = fig('A', { b: [59, 112], t: -146, br: [[16, 114]], j: [{ p: [102, P], g: [0, -1] }] });
+    const B = fig('B', { b: [66, 109], t: -34, br: [[112, 114]], j: [{ p: [24, 112], g: [0, -1] }] });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
+  },
+  /** Le coin du canapé : B calée dans l’angle, le dos au dossier, une jambe sur l’accoudoir, l’autre ouverte ; A à genoux au sol. */
+  'coin-du-canape': () => {
+    const B = fig('B', { b: [52, 86], t: -116, j: [[-42, -8], [10, 95]] });
+    const A = fig('A', { b: [59, 88], t: -90, j: [[78, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, dossier(84, 68, 34, 52), meuble(6, 92, 52, 28), meuble(6, 40, 14, 52), B.corps, B.jambes[0], A.tout, B.jambes[1]] };
+  },
+  /** La balançoire : A assis sur une chaise ; B sur lui, les jambes autour de sa taille, renversée en arrière, les mains au sol. */
+  balancoire: () => {
+    const A = fig('A', { b: [40, 86], t: -95, j: [{ p: [68, P], g: [1, -1] }] });
+    const B = fig('B', { b: [46, 82], t: 22, tete: 40, br: [[94, 116]], j: [[200, 110]] });
+    return { A, B, contact: 'bassin', d: [sol, dossier(18, 40, 8, 80), meuble(22, 92, 32, 28), A.tout, B.tout] };
+  },
+
+  // ───────────── Debout
+  /** Le mur porteur : B adossée au mur, une jambe passée autour de la hanche de A, qui la soutient. */
+  debout: () => {
+    const B = fig('B', { b: [97, 64], t: -86, j: [{ p: [98, P], g: [-1, 0] }, [192, 76]] });
+    const A = fig('A', { b: [90, 66], t: -99, br: [[100, 52]], j: [{ p: [96, P], g: [1, 0] }, { p: [72, P], g: [1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, mur(110), B.jambes[0], B.corps, A.tout, B.jambes[1]] };
+  },
+  /** Les mains au mur : B penchée, mains au mur à hauteur d’épaules, reins creusés ; A derrière, genoux un peu fléchis. */
+  'debout-dos': () => {
+    const B = fig('B', { b: [64, 63], t: -146, br: [[10, 38]], j: [{ p: [72, P], g: [-1, 0] }] });
+    const A = fig('A', { b: [71, 65], t: -96, j: [{ p: [82, P], g: [-1, 0] }, { p: [92, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, mur(8), B.tout, A.tout] };
+  },
+  /** Le plié en deux : B debout, pliée en avant, les mains au sol ; A debout derrière. */
+  'plie-en-deux': () => {
+    const B = fig('B', { b: [62, 64], t: 136, tete: 120, br: [[30, 116]], j: [{ p: [58, P], g: [-1, 0] }, { p: [66, P], g: [-1, 0] }] });
+    const A = fig('A', { b: [69, 65], t: -94, j: [{ p: [76, P], g: [-1, 0] }, { p: [86, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
+  },
+  /** L’escalier : face à face, B sur la première marche, un pied une marche plus haut ; A au sol. */
+  escalier: () => {
+    const A = fig('A', { b: [77, 66], t: -98, j: [{ p: [74, P], g: [1, 0] }, { p: [62, P], g: [1, 0] }] });
+    const B = fig('B', { b: [83, 62], t: -82, j: [{ p: [88, 109], g: [1, 0] }, { p: [104, 102], g: [1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, { k: 'marche', x: 80, l: 16, h: 7, n: 3 }, B.jambes[1], A.tout, B.jambes[0], B.corps] };
+  },
+  /** Sous la douche : B un pied sur le rebord de la baignoire, les mains au carrelage ; A collé dans son dos. */
+  'sous-la-douche': () => {
+    const B = fig('B', { b: [66, 64], t: -132, br: [[6, 30]], j: [{ p: [68, P], g: [-1, 0] }, { p: [40, 96], g: [-1, -1] }] });
+    const A = fig('A', { b: [73, 66], t: -96, j: [{ p: [80, P], g: [-1, 0] }, { p: [90, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, mur(5), { k: 'douche', x: 5, y: 10 }, { k: 'baignoire', x: 8, l: 34, h: 22 }, B.tout, A.tout] };
+  },
+  /** Face au miroir : debout et droits, A juste derrière B, le torse contre son dos, le bras autour d’elle. */
+  'face-au-miroir': () => {
+    const A = fig('A', { b: [62, 64], t: -88, tete: -80, br: [[44, 38]], j: [{ p: [62, P], g: [-1, 0] }, { p: [72, P], g: [-1, 0] }] });
+    const B = fig('B', { b: [55, 64], t: -91, j: [{ p: [50, P], g: [-1, 0] }, { p: [58, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, { k: 'miroir', x: 6, y: 12, l: 14, h: 104 }, A.jambes, A.corps, B.tout, A.bras] };
+  },
+  /** La valse : debout, enlacés, sans appui ; B sur la pointe des pieds, A genoux un peu fléchis. */
+  valse: () => {
+    const A = fig('A', { b: [57, 66], t: -100, br: [28], j: [{ p: [46, P], g: [1, 0] }, { p: [56, P], g: [1, 0] }] });
+    const B = fig('B', { b: [63, 61], t: -80, br: [158], j: [{ p: [68, 110], g: [-1, 0] }, { p: [74, 110], g: [-1, 0] }] });
+    // Sur la pointe des pieds : un petit segment de pied sous chaque cheville.
+    const pointes = (B.cles.pieds ?? []).map((p) => seg(p, [p[0] - 3, 117], 'B', 6));
+    return { A, B, contact: 'bassin', d: [sol, pointes, A.jambes, A.corps, B.tout, A.bras] };
+  },
+
+  // ───────────── Sur le côté
+  /** Les ciseaux : têtes opposées, sur les coudes, bassins l’un contre l’autre, les jambes levées qui se croisent. */
+  ciseaux: () => {
+    const A = fig('A', { b: [61, Y], t: 200, j: [[-52, -72], [0, 0]], appui: 'levees' });
+    const B = fig('B', { b: [67, Y], t: -20, j: [[232, 252], [180, 180]], appui: 'levees' });
+    return { A, B, contact: 'bassin', d: [sol, A.jambes[1], B.jambes[1], A.corps, B.corps, A.jambes[0], B.jambes[0]] };
+  },
+  /** Le T, vue de dessus : B sur le dos, A sur le côté, perpendiculaire, bassin contre les fesses de B ; les jambes de B sur sa hanche. */
+  'le-t': () => {
+    const B = fig('B', { b: [62, 64], t: 180, j: [[-14, 46], [-2, 58]] });
+    const A = fig('A', { b: [69, 67], t: -90, j: [[96, 96]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 46, 16, 36), coussin(52, 5, 34, 14), A.tout, B.tout] };
+  },
+  /** La jambe par-dessus, vue de dessus : face à face sur le côté, la jambe de B sur la hanche de A. */
+  'cote-face': () => {
+    const A = fig('A', { b: [64, 57], t: 189, j: [[4, 4]] });
+    const B = fig('B', { b: [64, 64], t: 171, j: [[-4, -4], [-42, 8]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 36, 16, 56), B.jambes[0], A.tout, B.corps, B.jambes[1]] };
+  },
+  /** La croix, vue de dessus : un X, une branche par personne, têtes en haut, bassins joints au centre. */
+  croix: () => {
+    const A = fig('A', { b: [61, 64], t: 216, j: [[36, 36]] });
+    const B = fig('B', { b: [67, 64], t: -36, j: [[144, 144]] });
+    return { A, B, contact: 'bassin', d: [lit, A.jambes, B.jambes, A.corps, B.corps] };
+  },
+  /** La vague couchée : B sur le côté, la tête sur l’oreiller ; A à genoux à cheval sur sa cuisse, la jambe levée de B contre son torse. */
+  'vague-couchee': () => {
+    const B = fig('B', { b: [63, 98], t: 167, tete: 180, j: [[12, 12], { p: [57, 47], g: [-1, 0] }] });
+    const A = fig('A', { b: [68, 92], t: -88, br: [[54, 60]], j: [[60, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, coussin(2, 108, 26, 12), B.jambes[0], B.corps, A.tout, B.jambes[1]] };
+  },
+
+  // ───────────── Jambes relevées
+  /** Les jambes aux épaules : B sur le dos, bassin relevé, les deux jambes sur les épaules de A, à genoux, penché en avant. */
+  'jambes-relevees': () => {
+    const B = fig('B', { b: [62, 106], t: 171, tete: 180, j: [{ p: [48, 56], g: [-1, 0] }, { p: [54, 55], g: [-1, 0] }], appui: 'levees' });
+    const A = fig('A', { b: [68, 101], t: -100, j: [[34, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, A.tout, B.jambes] };
+  },
+  /** Le genou au cœur : B sur le dos, genoux contre la poitrine, pieds à plat sur le torse de A, à genoux. */
+  'genou-au-coeur': () => {
+    const B = fig('B', { b: [64, 111], t: 177, j: [[-122, -24]], appui: 'levees' });
+    const A = fig('A', { b: [70, 106], t: -90, br: [[60, 82]], j: [[160, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, A.tout, B.jambes] };
+  },
+  /** L’enclume : B sur le dos, bassin en l’air, pieds au-dessus de sa tête ; A presque debout au-dessus, pieds de part et d’autre, appuyé sur ses cuisses. */
+  enclume: () => {
+    const B = fig('B', { b: [58, 80], t: 143, tete: 180, j: [[202, 152]], appui: 'levees' });
+    const A = fig('A', { b: [63, 75], t: -128, br: [[36, 68]], j: [{ p: [80, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
+  },
+  /** Le pied sur l’épaule : une seule jambe de B sur l’épaule de A, à genoux, l’autre étendue à plat ; A caresse B de sa main libre. */
+  'pied-sur-l-epaule': () => {
+    const B = fig('B', { b: [62, 106], t: 171, tete: 180, j: [[6, 6], { p: [50, 56], g: [-1, 0] }], appui: 'levees' });
+    const A = fig('A', { b: [68, 101], t: -106, j: [[34, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.jambes[0], B.corps, A.tout, B.jambes[1]] };
+  },
+  /** Le V : B sur le dos, jambes tendues vers le plafond, écartées en V ; A à genoux tout près, qui tient les chevilles. */
+  'v-ouvert': () => {
+    const B = fig('B', { b: [62, 107], t: 172, tete: 180, j: [[-118, -118], [-62, -62]], appui: 'levees' });
+    const A = fig('A', { b: [67, 102], t: -90, br: [[44, 64], [90, 64]], j: [[30, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, B.jambes[0], A.tout, B.jambes[1]] };
+  },
+
+  // ───────────── Au bord
+  /** Le bord du lit : B sur le dos, les fesses au bord, les jambes ouvertes autour de A, debout, genoux un peu pliés. */
+  'au-bord': () => {
+    const B = fig('B', { b: [62, 77], t: 180, j: [[-46, 40]] });
+    const A = fig('A', { b: [68, 72], t: -92, j: [{ p: [76, P], g: [-1, 0] }, { p: [88, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, litBas(2, 66, 84), B.corps, A.tout, B.jambes] };
+  },
+  /** Le papillon : bassin de B soulevé, décollé du lit, tenu par A debout ; les deux jambes de B sur ses épaules. */
+  papillon: () => {
+    const A = fig('A', { b: [70, 64], t: -92, j: [{ p: [74, P], g: [-1, 0] }, { p: [84, P], g: [-1, 0] }] });
+    const B = fig('B', { b: [64, 68], t: 168, tete: 180, j: [{ p: [58, 22], g: [-1, 0] }, { p: [63, 21], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, litBas(2, 62, 84), B.corps, A.tout, B.jambes] };
+  },
+  /** La table de cuisine : B assise bien droite au bord d’une table haute, les jambes autour de A, les bras à son cou. */
+  'table-de-cuisine': () => {
+    const B = fig('B', { b: [58, 64], t: -96, br: [-4], j: [[-6, 120]] });
+    const A = fig('A', { b: [65, 64], t: -84, j: [{ p: [62, P], g: [-1, 0] }, { p: [72, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, { k: 'table', x: 4, y: 70, l: 58 }, B.corps, A.tout, B.jambes, B.bras] };
+  },
+  /** L’accoudoir : B penchée par-dessus l’accoudoir, la tête dans les coussins, les pieds au sol ; A debout derrière. */
+  accoudoir: () => {
+    const B = fig('B', { b: [66, 64], t: 146, tete: 130, br: [112], j: [{ p: [70, P], g: [-1, 0] }, { p: [62, P], g: [-1, 0] }] });
+    const A = fig('A', { b: [73, 65], t: -93, j: [{ p: [78, P], g: [-1, 0] }, { p: [88, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, meuble(4, 94, 40, 26), meuble(42, 76, 16, 44), B.tout, A.tout] };
+  },
+  /** Au pied du lit : B à quatre pattes sur le lit, les genoux au bord ; A debout au sol, derrière. */
+  'pied-du-lit': () => {
+    const B = fig('B', { b: [64, 62], t: 180, tete: 186, br: [[20, 88]], j: [[90, 0]], appui: 'genoux' });
+    const A = fig('A', { b: [71, 63], t: -93, j: [{ p: [76, P], g: [-1, 0] }, { p: [86, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, litBas(2, 68, 94), B.tout, A.tout] };
+  },
+
+  // ───────────── À plat ventre
+  /** À plat ventre : un coussin sous le bassin de B ; A allongé sur elle, en appui sur les avant-bras, le buste un peu relevé. */
+  'plat-ventre': () => {
+    const B = fig('B', { b: [64, 110], t: 176, j: [[3, 0]] });
+    const A = fig('A', { b: [67, 103], t: 198, br: [100], j: [[5, 3]] });
+    return { A, B, contact: 'bassin', d: [sol, coussin(52, 109, 28, 11), B.tout, A.tout] };
+  },
+  /** Le sphinx : B à plat ventre, le buste relevé sur les avant-bras ; A à genoux à cheval sur ses cuisses, le buste droit. */
+  sphinx: () => {
+    const B = fig('B', { b: [62, 112], t: 200, br: [98], j: [[0, 0]] });
+    const A = fig('A', { b: [67, 106], t: -90, j: [[20, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, A.tout] };
+  },
+  /** La nage lente, vue de dessus : B à plat ventre, un genou remonté sur le côté ; A allongé sur elle, décalé, la même jambe repliée. */
+  'nage-lente': () => {
+    const B = fig('B', { b: [64, 72], t: 180, j: [[0, 0], [72, 14]] });
+    const A = fig('A', { b: [66, 65], t: 186, j: [[-6, -6], [52, 10]] });
+    return { A, B, contact: 'bassin', d: [lit, coussin(5, 46, 16, 44), B.tout, A.tout] };
+  },
+  /** La porte dérobée : un gros coussin sous le bassin de B, A allongé de tout son poids sur elle. */
+  'porte-derobee': () => {
+    const B = fig('B', { b: [64, 100], t: 163, tete: 180, j: [[15, 15]] });
+    const A = fig('A', { b: [67, 93], t: 172, j: [[13, 13]] });
+    return { A, B, contact: 'bassin', d: [sol, coussin(48, 102, 36, 18), B.tout, A.tout] };
+  },
+
+  // ───────────── Acrobatiques
+  /** La brouette : B en appui sur les mains, le corps à l’horizontale, les jambes autour de la taille de A, debout. */
+  brouette: () => {
+    const B = fig('B', { b: [74, 66], t: 150, tete: 160, br: [[34, 116]], j: [[-10, 112]] });
+    const A = fig('A', { b: [80, 64], t: -92, j: [{ p: [84, P], g: [-1, 0] }, { p: [76, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, B.bras, A.tout, B.jambes] };
+  },
+  /** Le pont : B en pont sur les mains et les pieds, le ventre vers le plafond, la tête renversée ; A à genoux entre ses jambes soutient son bassin. */
+  pont: () => {
+    const B = fig('B', { b: [64, 86], t: 170, tete: 120, br: [[18, 116]], j: [{ p: [96, P], g: [0, -1] }] });
+    const A = fig('A', { b: [71, 88], t: -90, j: [[88, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, B.bras, A.tout, B.jambes] };
+  },
+  /** La chandelle : B sur les épaules, jambes vers le plafond, mains sous les reins ; A à genoux contre ses fesses. */
+  chandelle: () => {
+    const B = fig('B', { b: [54, 86], t: 139, tete: 180, br: [[40, 98]], j: [[-98, -98]], appui: 'levees' });
+    const A = fig('A', { b: [61, 88], t: -90, j: [[86, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bassin', d: [sol, B.corps, B.bras, A.tout, B.jambes] };
+  },
+  /** L’équerre : B assise au bord d’une table, renversée sur les avant-bras, les deux jambes tendues contre le torse de A, debout. */
+  equerre: () => {
+    const B = fig('B', { b: [60, 64], t: 198, tete: 196, br: [[20, 70]], j: [[-96, -96]], appui: 'levees' });
+    const A = fig('A', { b: [66, 65], t: -88, j: [{ p: [71, P], g: [-1, 0] }, { p: [63, P], g: [-1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, { k: 'table', x: 4, y: 70, l: 58 }, B.corps, B.bras, A.tout, B.jambes] };
+  },
+  /** Le portage au mur : B adossée au mur, bras au cou de A, jambes autour de sa taille ; A la soutient. */
+  'portage-au-mur': () => {
+    const B = fig('B', { b: [96, 62], t: -92, br: [176], j: [[190, 100]] });
+    const A = fig('A', { b: [89, 64], t: -100, j: [{ p: [94, P], g: [1, 0] }, { p: [82, P], g: [1, 0] }] });
+    return { A, B, contact: 'bassin', d: [sol, mur(110), B.corps, A.tout, B.jambes, B.bras] };
+  },
+  /** Le portage libre : A debout, sans mur, porte B, qui l’enlace des bras et des jambes. */
+  portage: () => {
+    const A = fig('A', { b: [58, 64], t: -100, j: [{ p: [52, P], g: [1, 0] }, { p: [66, P], g: [1, 0] }] });
+    const B = fig('B', { b: [65, 62], t: -80, br: [184], j: [[188, 100]] });
+    return { A, B, contact: 'bassin', d: [sol, A.tout, B.tout] };
+  },
+  /** La demi-lune : B sur le lit, tête, épaules et bras dans le vide, mains au sol ; A à genoux sur le lit, le bassin de B sur ses cuisses. */
+  'demi-lune': () => {
+    const A = fig('A', { b: [88, 73], t: -90, j: [[152, 0]], appui: 'genoux' });
+    const B = fig('B', { b: [81, 76], t: 165, tete: 128, br: [[30, 116]], j: [{ p: [110, 86], g: [0, -1] }] });
+    return { A, B, contact: 'bassin', d: [sol, litBas(48, 124, 92), B.corps, B.bras, A.tout, B.jambes] };
+  },
+  /** La danseuse : debout face à face, la jambe tendue de B posée sur l’épaule de A. */
+  danseuse: () => {
+    const A = fig('A', { b: [58, 66], t: -101, br: [30], j: [{ p: [50, P], g: [1, 0] }, { p: [60, P], g: [1, 0] }] });
+    const B = fig('B', { b: [65, 64], t: -80, j: [{ p: [70, P], g: [-1, 0] }, [-117, -117]] });
+    return { A, B, contact: 'bassin', d: [sol, B.jambes[0], B.corps, A.tout, B.jambes[1]] };
+  },
+
+  // ───────────── Préliminaires
+  /** Le massage du dos : B à plat ventre, A assis à cheval sur le haut de ses cuisses, les mains sur son dos. */
+  massage: () => {
+    const B = fig('B', { b: [64, Y], t: 180, j: [[0, 0]] });
+    const A = fig('A', { b: [78, 101], t: -146, br: [[34, 104], [46, 104]], j: [[154, 0]], appui: 'genoux' });
+    return { A, B, contact: 'aucun', d: [sol, B.tout, A.tout] };
+  },
+  /** Le baiser lent : debout, penchés l’un vers l’autre, les corps à distance, une main sur la nuque. */
+  'baiser-lent': () => {
+    const A = fig('A', { b: [47, 64], t: -82, tete: -74, br: [-12], j: [{ p: [42, P], g: [1, 0] }, { p: [52, P], g: [1, 0] }] });
+    const B = fig('B', { b: [81, 64], t: -98, tete: -106, j: [{ p: [76, P], g: [-1, 0] }, { p: [86, P], g: [-1, 0] }] });
+    return { A, B, contact: 'aucun', d: [sol, B.tout, A.tout] };
+  },
+  /** Le bout des doigts : B allongée, A assis sur les talons à côté (pas à cheval), qui l’effleure ; pointillés : le trajet des doigts. */
+  caresse: () => {
+    const A = fig('A', { b: [70, 100], t: -124, br: [[44, 104]], j: [[24, 180]], appui: 'genoux' });
+    const B = fig('B', { b: [70, Y], t: 180, j: [[0, 0]] });
+    return { A, B, contact: 'aucun', d: [sol, A.jambes, A.corps, B.tout, A.bras, trace(28, 101, 52, 101, 'A'), trace(76, 101, 112, 101, 'A')] };
+  },
+  /** Le chemin des baisers : A à quatre pattes, penché sur le corps de B, les lèvres sur son ventre. */
+  'chemin-des-baisers': () => {
+    const B = fig('B', { b: [64, Y], t: 180, j: [[0, 0]] });
+    const A = fig('A', { b: [96, 82], t: 156, tete: 150, br: [[52, 116]], j: [[92, 0]], appui: 'genoux' });
+    return { A, B, contact: 'aucun', d: [sol, A.jambes, B.tout, A.corps, A.bras] };
+  },
+  /** Par-dessus les vêtements : comme le missionnaire, habillés (vêtements gris sur les torses), bouche contre bouche. */
+  habilles: () => {
+    const B = fig('B', { b: [64, Y], t: 180, j: [[0, 0]] });
+    const A = fig('A', { b: [66, 106], t: 192, tete: 196, br: [104], j: [[6, 4]] });
+    return { A, B, contact: 'bassin', d: [sol, B.tout, habit([64, Y], [22, Y], 10), A.tout, habit(A.cles.bassin, pas(A.cles.bassin, 192, 40), 10)] };
+  },
+  /** Le cunnilingus : B sur le dos, adossée aux oreillers, un coussin sous les fesses, les cuisses par-dessus les épaules de A ; A à genoux, plié, la tête au bassin de B. */
+  cunnilingus: () => {
+    const B = fig('B', { b: [56, 103], t: 212, tete: 220, j: [{ p: [90, 98], g: [0, -1] }] });
+    const A = fig('A', { b: [116, 95], t: 170, j: [[134, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bouche', donne: ['A'], d: [sol, coussin(2, 66, 18, 50), coussin(38, 106, 32, 14), B.corps, B.jambes, A.tout] };
+  },
+  /** La fellation : B adossé aux oreillers, jambes allongées ; A à genoux à côté, penché sur son bassin ; la main de B vers la nuque de A. */
+  fellation: () => {
+    const B = fig('B', { b: [40, 110], t: -114, br: [[56, 92]], j: [[2, 2]] });
+    const A = fig('A', { b: [96, 100], t: 175, j: [[150, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bouche', donne: ['A'], d: [sol, coussin(2, 56, 18, 60), A.jambes, B.tout, A.corps] };
+  },
+  /** Le 69, vue de dessus : sur le flanc, tête-bêche, la tête de chacun au bassin de l’autre, jambes repliées de chaque côté. */
+  'soixante-neuf': () => {
+    const A = fig('A', { b: [36, 57], t: 0, j: [[-94, 180], [-84, 188]] });
+    const B = fig('B', { b: [91, 69], t: 180, j: [[94, 0], [84, 8]] });
+    return { A, B, contact: 'bouche', donne: ['A', 'B'], d: [lit, A.tout, B.tout] };
+  },
+  /** Entre les doigts, vue de dessus : B sur le dos, A sur le côté contre elle, une jambe par-dessus les siennes, la main vers son bassin. */
+  doigts: () => {
+    const B = fig('B', { b: [62, 80], t: 180, j: [[-7, -7], [7, 7]] });
+    const A = fig('A', { b: [84, 58], t: 190, br: [[62, 80]], j: [[35, 80], [-5, 70]] });
+    return { A, B, contact: 'aucun', d: [lit, coussin(5, 40, 16, 50), A.jambes[1], B.tout, A.corps, A.jambes[0], A.bras] };
+  },
+  /** Les mains croisées, vue de dessus : côte à côte, têtes proches, chacun la main vers l’autre ; les corps ne se touchent pas. */
+  'mains-croisees': () => {
+    const A = fig('A', { b: [62, 42], t: 164, br: [[44, 76]], j: [[-12, -12]] });
+    const B = fig('B', { b: [62, 86], t: 196, br: [[44, 52]], j: [[12, 12]] });
+    return { A, B, contact: 'aucun', d: [lit, coussin(5, 40, 16, 48), A.tout, B.tout] };
+  },
+  /** Regarde-moi : assis face à face, à distance, adossés à des oreillers, chacun la main vers son sexe ; aucun contact. */
+  'regarde-moi': () => {
+    const A = fig('A', { b: [31, 112], t: -112, j: [{ p: [58, P], g: [0, -1] }] });
+    const B = fig('B', { b: [97, 112], t: -68, j: [{ p: [70, P], g: [0, -1] }] });
+    return { A, B, contact: 'aucun', d: [sol, coussin(4, 64, 10, 52), coussin(114, 64, 10, 52), A.tout, B.tout] };
+  },
+  /** Assis sur le visage : A sur le dos, un oreiller sous la nuque, genoux levés ; B à genoux au-dessus de son visage, face à la tête de lit, qu’elle tient. */
+  'face-sitting': () => {
+    const A = fig('A', { b: [84, Y], t: 180, tete: 200, j: [{ p: [118, P], g: [0, -1] }], appui: 'levees' });
+    const B = fig('B', { b: [34, 100], t: -90, br: [[12, 58]], j: [[146, 0]], appui: 'genoux' });
+    return { A, B, contact: 'bouche', donne: ['A'], d: [sol, dossier(4, 40, 8, 80), coussin(16, 104, 28, 12), A.tout, B.tout] };
+  },
+  /** À genoux devant : B debout contre le mur, jambes un peu écartées ; A assis sur les talons sur un coussin, penché, la tête au bassin de B, les mains sur ses cuisses. */
+  'a-genoux-devant': () => {
+    const B = fig('B', { b: [99, 67], t: -90, j: [{ p: [90, P], g: [-1, 0] }, { p: [106, P], g: [-1, 0] }] });
+    const A = fig('A', { b: [50, 104], t: -47, br: [[98, 84]], j: [[24, 180]], appui: 'genoux' });
+    return { A, B, contact: 'bouche', donne: ['A'], d: [sol, mur(112), coussin(40, 112, 44, 8), B.tout, A.tout] };
   },
 };
+
+const ENTREES = Object.entries(DEFS).map(([k, f]) => [k, f()] as const);
+
+export const POSES = Object.fromEntries(ENTREES.map(([k, d]) => [k, d.d.flat(2)])) as Record<PoseId, Trait[]>;
+
+export const CLES = Object.fromEntries(ENTREES.map(([k, d]) => [k, { A: d.A.cles, B: d.B.cles, contact: d.contact, ...(d.donne ? { donne: d.donne } : {}) }])) as Record<PoseId, ClesPose>;
