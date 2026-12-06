@@ -1,5 +1,9 @@
 # Journal
 
+## 0.4.3 (6 décembre 2026)
+
+- Schémas faisables (spec 013) : L’ancre, L’alignement, L’amazone, L’amazone inversée, Le redressé, Le genou levé, L’enclume, Le sphinx, Le 69 et À genoux devant corrigés ; 19 autres ajustés ; test des proportions et du contact sur 29 poses.
+
 ## 0.4.2 (6 décembre 2026)
 
 - Schémas, deuxième passe (spec 012) : 10 dessins refaits (croix, cuillères, nage lente, entre les doigts, bascule, genou levé, enclume, à plat ventre), 7 paires différenciées par la silhouette, 4 retouches. À relire.

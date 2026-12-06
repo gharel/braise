@@ -1,6 +1,6 @@
 # 013 : Schémas des positions physiquement faisables
 
-Statut : à valider, demandée par l’utilisateur le 6 décembre 2026 (prochaine étape)
+Statut : codée (0.4.3), validée le 6 décembre 2026. Test de faisabilité sur 29 poses (table `CLES` de `poses.ts`) ; 51 en exception (`SANS_CLES`), surtout les postures debout ou à genoux droites, que le cadre de 84 de haut ne permet pas de dessiner à la bonne échelle
 
 **Constat** (relecture du 6 décembre 2026 de la planche 0.4.2, lue cette fois sous l’angle de la faisabilité, avec les coordonnées de `src/contenu/poses.ts`) : les dessins sont distincts, mais certains montrent un corps impossible ou des partenaires qui ne peuvent pas se toucher là où le texte le dit. L’utilisateur a relevé L’ancre (le tibia de B est mal placé) et L’alignement (A est trop haut, la position n’est pas réalisable). La relecture en trouve 8 autres.
 
