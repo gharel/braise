@@ -19,5 +19,6 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 013 | Schémas physiquement faisables (10 à corriger, test de contact) | 5 | codée (0.4.3) |
 | 014 | Schémas dans un cadre carré, à la même échelle | 5 | codée (0.5.0) |
 | 015 | Silhouettes complètes : quatre membres, mains, pieds, nez | 5 | codée (version à venir) |
+| 016 | Bras à la bonne longueur, avec un coude | 5 | codée (0.5.2) |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.

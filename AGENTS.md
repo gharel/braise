@@ -6,7 +6,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État du projet
 
-Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge braise (teinte 22), specs 001 à 008 (`docs/PLAN.md` § 3 et § 12). Dépôt public `gharel/braise` (MIT), publié sur https://gharel.github.io/braise/ par GitHub Actions depuis `main`. Version 0.5.0 du 6 décembre 2026 : lots 1 à 3 codés, specs 009 à 014 (schémas carrés à échelle unique, testés) (rôles, roue cohérente, personnalisation, ton cru au Brûlant selon `docs/ton-des-contenus.md`) (specs 001 à 007 et 009 à 014 ; saisons de la spec 005 et spec 008 non codées). Contenus écrits pour l’appli et **à relire** par l’utilisateur : 80 positions, 12 pièces, 40 lieux, 40 bonus, 120 envies, 320 cartes, 150 défis, dés, 40 consignes de massage, 40 questions, 12 histoires et 4 gabarits. Pas encore vérifié : un vrai iPhone.
+Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge braise (teinte 22), specs 001 à 008 (`docs/PLAN.md` § 3 et § 12). Dépôt public `gharel/braise` (MIT), publié sur https://gharel.github.io/braise/ par GitHub Actions depuis `main`. Version 0.5.2 du 6 décembre 2026 : lots 1 à 3 codés, specs 009 à 016 (schémas carrés à échelle unique, quatre membres, coudes, testés) (rôles, roue cohérente, personnalisation, ton cru au Brûlant selon `docs/ton-des-contenus.md`) (specs 001 à 007 et 009 à 016 ; saisons de la spec 005 et spec 008 non codées). Contenus écrits pour l’appli et **à relire** par l’utilisateur : 80 positions, 12 pièces, 40 lieux, 40 bonus, 120 envies, 320 cartes, 150 défis, dés, 40 consignes de massage, 40 questions, 12 histoires et 4 gabarits. Pas encore vérifié : un vrai iPhone.
 
 ## Organisation prévue
 

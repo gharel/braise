@@ -1,5 +1,9 @@
 # Journal
 
+## 0.5.2 (6 décembre 2026)
+
+- Bras à la bonne longueur, avec un coude (spec 016) : mains posées là où le dit le texte (121 cibles vérifiées), postures redressées (levrette, révérence, genou levé, redressé, amazone).
+
 ## 0.5.1 (6 décembre 2026)
 
 - Silhouettes complètes (spec 015) : deux bras et deux jambes par personnage (côté éloigné en teinte plus claire), mains, pieds et un nez qui indique le regard, sur les 80 schémas ; vérifiés par Vitest.
