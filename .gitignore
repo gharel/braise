@@ -9,3 +9,4 @@ playwright-report/
 *.tsbuildinfo
 dist-*/
 captures/poses/
+captures/schemas/

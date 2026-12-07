@@ -289,3 +289,64 @@ test('personnaliser, rôles selon les pronoms, roue cohérente', async ({ page }
     expect(t.includes('Douche') && /table|bureau|canapé/i.test(t), t).toBe(false);
   }
 });
+
+test('retoucher un schéma : pivot, tête, calques, vue, équipements, export (spec 017)', async ({ page }) => {
+  await premierLancement(page);
+  await page.goto('./#fiche/position/chandelle');
+  await page.getByRole('button', { name: 'Retoucher le schéma' }).click();
+  const dessin = page.getByRole('application');
+  await expect(dessin).toBeVisible();
+  await sansDebordement(page, 'éditeur');
+  await axe(page, 'éditeur');
+
+  // Au clavier : l’articulation choisie pivote, la mention se met à jour.
+  await page.getByLabel('Articulation').selectOption('main0');
+  await dessin.focus();
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect(page.getByRole('status').filter({ hasText: 'main proche' })).toHaveCount(1);
+  await page.keyboard.press('r');
+  await page.getByRole('button', { name: /Tourner la tête vers/ }).click();
+
+  // Au doigt ou à la souris : faire glisser le genou de la personne choisie.
+  const boite = (await dessin.boundingBox())!;
+  const genou = await page.locator('.editeur__point--choisi').nth(4).boundingBox();
+  if (genou) {
+    await page.mouse.move(genou.x + genou.width / 2, genou.y + genou.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(boite.x + boite.width * 0.2, boite.y + boite.height * 0.2, { steps: 5 });
+    await page.mouse.up();
+  }
+
+  // Équipement : ajouter une table, la monter dans les calques, puis changer de vue.
+  await page.getByRole('combobox', { name: 'Ajouter' }).selectOption('table');
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await page.getByRole('button', { name: 'Monter : Table' }).click();
+  await expect(page.getByRole('button', { name: 'Retirer : Table' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Dessus' }).click();
+  await expect(page.getByRole('button', { name: 'Retirer : Sol' })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Profil' }).click();
+  await sansDebordement(page, 'éditeur modifié');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByText('Schéma retouché')).toBeVisible();
+  await axe(page, 'fiche retouchée');
+
+  // Réglages : export en clair, sans prénom.
+  await page.goto('./#reglages');
+  await expect(page.getByText('1 schéma retouché.')).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter' }).first().click()]);
+  expect(dl.suggestedFilename()).toMatch(/^braise-schemas-\d{4}-\d{2}-\d{2}\.json$/);
+  const texte = await (await dl.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8'));
+  const f = JSON.parse(texte);
+  expect(f).toMatchObject({ app: 'braise', type: 'schemas-retouches', version: 1 });
+  expect(f.schemas[0].schema.objets.some((o: { k: string }) => o.k === 'table')).toBe(true);
+  expect(texte).not.toContain('Léa');
+  await sansDebordement(page, 'réglages');
+  await axe(page, 'réglages');
+
+  // Revenir au schéma d’origine.
+  await page.goto('./#fiche/position/chandelle');
+  await page.getByRole('button', { name: 'Retoucher le schéma' }).click();
+  await page.getByRole('button', { name: 'Revenir au schéma d’origine' }).click();
+  await expect(page.getByText('Schéma retouché')).toHaveCount(0);
+});

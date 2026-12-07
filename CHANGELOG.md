@@ -1,5 +1,10 @@
 # Journal
 
+## 0.6.0 (8 décembre 2026)
+
+- Retoucher un schéma depuis sa fiche (spec 017) : chaque segment pivote autour de son articulation (hanche, genou, cheville, pied, épaule, coude, main, tête), le bassin déplace la personne, rotation par 15°, tête tournée vers l’avant ou l’arrière, amplitudes maximales des articulations, ordre des calques (parties de chaque personne et équipements), vue de profil, de face ou de dessus, équipements à ajouter, déplacer, redimensionner ou retirer (lit, oreiller, fauteuil, dossier, table, mur, marches, baignoire, douche, miroir, drap, sol).
+- Réglages : export en clair des schémas retouchés (ni prénom ni moment), import, effacement ; `node scripts/schemas-retouches.mjs` en tire des références PNG de 1024 px pour l’IA.
+
 ## 0.5.2 (6 décembre 2026)
 
 - Bras à la bonne longueur, avec un coude (spec 016) : mains posées là où le dit le texte (121 cibles vérifiées), postures redressées (levrette, révérence, genou levé, redressé, amazone).

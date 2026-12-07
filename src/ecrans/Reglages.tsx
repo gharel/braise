@@ -6,6 +6,8 @@ import { aUnCode, modifier, poserCode, remplacer, useEtat } from '@/app/store';
 import { nomDe } from '@/contenu';
 import { NOMS_CHALEUR, THEMES, type Chaleur, type Theme } from '@/contenu/types';
 import type { Reglages as R, TypeElement } from '@/domaine/etat';
+import { POSES } from '@/contenu/poses';
+import { fichierSchemas, lireFichierSchemas } from '@/domaine/retouches';
 import { exporter, fusionner, importer, toutEffacer } from '@/donnees/stockage';
 
 declare const __VERSION__: string;
@@ -97,6 +99,10 @@ export function Reglages() {
         <Interrupteur libelle="Nom et icône neutres" aide="« Carnet » et une icône grise. Prend effet à la prochaine installation sur l’écran d’accueil : supprimez puis réinstallez l’appli." valeur={reg.discret} onChange={(v) => { majReglages({ discret: v }); if (v) localStorage.setItem('braise:discret', '1'); else localStorage.removeItem('braise:discret'); }} />
       </Section>
 
+      <Section titre="Schémas retouchés">
+        <SchemasRetouches />
+      </Section>
+
       <Section titre="Vos données">
         <p className="petit attenue">Tout reste sur cet appareil. Une sauvegarde est un fichier chiffré par un mot de passe ; elle sert aussi à passer sur un autre téléphone.</p>
         <Sauvegarde onMessage={setMsg} />
@@ -172,6 +178,56 @@ function Sauvegarde({ onMessage }: { onMessage: (m: string) => void }) {
         <button type="button" className="ui-btn ui-btn--outline" onClick={() => fichier.current?.click()}><Upload size={16} aria-hidden />Importer</button>
       </div>
       <input ref={fichier} type="file" accept=".braise,application/json,application/octet-stream" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void imp(f); e.target.value = ''; }} />
+    </div>
+  );
+}
+
+/** Spec 017 : les schémas retouchés, en clair (des dessins seulement), pour les reporter dans le dépôt et en tirer des vues par IA. */
+function SchemasRetouches() {
+  const etat = useEtat();
+  const [msg, setMsg] = useState('');
+  const [confirmer, setConfirmer] = useState(false);
+  const fichier = useRef<HTMLInputElement>(null);
+  const n = Object.keys(etat.perso.schemas).length;
+  const exp = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(fichierSchemas(etat), null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `braise-schemas-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMsg(`${n} schéma${n > 1 ? 's' : ''} exporté${n > 1 ? 's' : ''}.`);
+  };
+  const imp = async (f: File) => {
+    try {
+      const venus = lireFichierSchemas(await f.text(), Object.keys(POSES));
+      const k = Object.keys(venus).length;
+      modifier((e) => ({ ...e, perso: { ...e.perso, schemas: { ...e.perso.schemas, ...venus } } }));
+      setMsg(k ? `${k} schéma${k > 1 ? 's' : ''} importé${k > 1 ? 's' : ''}.` : 'Aucun schéma lisible dans ce fichier.');
+    } catch {
+      setMsg('Impossible de lire ce fichier : ce n’est pas un export de schémas de Braise.');
+    }
+  };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <p className="petit">{n === 0 ? 'Aucun schéma retouché. Sur la fiche d’une position, « Retoucher le schéma » ouvre l’éditeur.' : `${n} schéma${n > 1 ? 's' : ''} retouché${n > 1 ? 's' : ''}.`}</p>
+      <p className="tres-petit attenue">Le fichier est en clair : il ne contient que les dessins, ni prénom ni moment. Il sert à reporter les retouches dans l’appli et à en tirer des vues.</p>
+      <div className="rangee">
+        <button type="button" className="ui-btn ui-btn--outline" disabled={n === 0} onClick={exp}><Download size={16} aria-hidden />Exporter</button>
+        <button type="button" className="ui-btn ui-btn--outline" onClick={() => fichier.current?.click()}><Upload size={16} aria-hidden />Importer</button>
+        {n > 0 && !confirmer && <button type="button" className="ui-btn ui-btn--ghost" style={{ color: 'var(--destructive)' }} onClick={() => setConfirmer(true)}>Tout effacer</button>}
+      </div>
+      {confirmer && (
+        <div className="ui-alert ui-alert--destructive" role="alert">
+          <p className="ui-alert__title">Effacer les {n} schémas retouchés ?</p>
+          <p className="ui-alert__description">Chaque position retrouve son dessin d’origine.</p>
+          <div className="rangee" style={{ marginTop: 8 }}>
+            <button type="button" className="ui-btn ui-btn--ghost" onClick={() => setConfirmer(false)}>Annuler</button>
+            <button type="button" className="ui-btn ui-btn--destructive" onClick={() => { modifier((e) => ({ ...e, perso: { ...e.perso, schemas: {} } })); setConfirmer(false); setMsg('Schémas effacés.'); }}>Tout effacer</button>
+          </div>
+        </div>
+      )}
+      <input ref={fichier} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void imp(f); e.target.value = ''; }} />
+      {msg && <p className="tres-petit" role="status">{msg}</p>}
     </div>
   );
 }

@@ -20,5 +20,6 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 014 | Schémas dans un cadre carré, à la même échelle | 5 | codée (0.5.0) |
 | 015 | Silhouettes complètes : quatre membres, mains, pieds, nez | 5 | codée (version à venir) |
 | 016 | Bras à la bonne longueur, avec un coude | 5 | codée (0.5.2) |
+| 017 | Retoucher un schéma dans la fiche, calques, vue, équipements, export pour l’IA | 6 | codée (0.6.0) |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.

@@ -1,4 +1,5 @@
 // État personnel du couple : un seul document, chiffré quand un code est posé (ADR 0002).
+import type { Schema } from '@/domaine/schema';
 import type { Anatomie, Bonus, Chaleur, Lieu, Piece, Position, Theme } from '@/contenu/types';
 
 export type TypeElement = 'position' | 'piece' | 'lieu';
@@ -67,6 +68,14 @@ export interface Perso {
   supprimes: string[];
   /** Positions dont le couple a inversé les rôles à la main. */
   inverses: string[];
+  /** Schémas retouchés (spec 017), par dessin (pose). */
+  schemas: Record<string, SchemaRetouche>;
+}
+
+export interface SchemaRetouche {
+  schema: Schema;
+  /** Date de la retouche, ISO. */
+  date: string;
 }
 
 /** Parties en cours et acquis des jeux (spec 004) et des histoires (spec 006). */
@@ -187,5 +196,5 @@ export function jeuxVides(): Jeux {
 }
 
 export function persoVide(): Perso {
-  return { positions: [], pieces: [], lieux: [], bonus: [], modifs: {}, supprimes: [], inverses: [] };
+  return { positions: [], pieces: [], lieux: [], bonus: [], modifs: {}, supprimes: [], inverses: [], schemas: {} };
 }

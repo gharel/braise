@@ -108,6 +108,7 @@ export function fusionner(ici: Etat, venu: Etat): Etat {
       modifs: { ...venu.perso.modifs, ...ici.perso.modifs },
       supprimes: [...new Set([...ici.perso.supprimes, ...venu.perso.supprimes])],
       inverses: ici.perso.inverses,
+      schemas: { ...venu.perso.schemas, ...ici.perso.schemas },
     },
     jeux: {
       ...ici.jeux,

@@ -1,8 +1,9 @@
-import { ArrowLeftRight, Check, EyeOff, Pencil, Shuffle, Star, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, Check, EyeOff, PenLine, Pencil, Shuffle, Star, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { basculerStatut, supprimerMoment } from '@/app/actions';
 import { EcranPlein } from '@/app/Coque';
 import { DialogueFait } from '@/app/DialogueFait';
+import { EditeurSchema } from '@/app/EditeurSchema';
 import { Icone } from '@/app/Icone';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, useRoute } from '@/app/route';
@@ -11,6 +12,7 @@ import { catalogue, nomDe, trouver } from '@/contenu';
 import { FAMILLES, type Niveau3, type Position } from '@/contenu/types';
 import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
 import { echanger, inverse } from '@/domaine/roles';
+import { depuisPose, type Schema } from '@/domaine/schema';
 import { permisParProfil } from '@/domaine/tirage';
 import { Flammes } from './Explorer';
 
@@ -35,6 +37,7 @@ export function Fiche() {
   const id = chemin[2];
   const el = trouver(etat, type, id);
   const [fait, setFait] = useState(false);
+  const [retouche, setRetouche] = useState(false);
   if (!el) return <EcranPlein titre="Introuvable"><p className="vide">Cet élément n’existe plus.</p></EcranPlein>;
 
   const e = etatDe(etat, type, id);
@@ -58,7 +61,25 @@ export function Fiche() {
       <h1 className="sr-only">{el.item.nom}</h1>
       {el.type === 'position' ? (
         <>
-          <div className="dessin-grand"><Pictogramme pose={el.item.pose} nom={el.item.nom} inverse={inv} /></div>
+          {retouche ? (
+            <EditeurSchema
+              depart={etat.perso.schemas[el.item.pose]?.schema ?? depuisPose(el.item.pose)}
+              prenoms={{ A: inv ? p.b.prenom : p.a.prenom, B: inv ? p.a.prenom : p.b.prenom }}
+              inverse={inv}
+              retouche={!!etat.perso.schemas[el.item.pose]}
+              onEnregistrer={(s) => { enregistrerSchema(el.item.pose, s); setRetouche(false); }}
+              onAnnuler={() => setRetouche(false)}
+              onOrigine={() => { enregistrerSchema(el.item.pose, null); setRetouche(false); }}
+            />
+          ) : (
+            <>
+              <div className="dessin-grand"><Pictogramme pose={el.item.pose} nom={el.item.nom} inverse={inv} /></div>
+              <div className="ligne-flex petit attenue" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+                {etat.perso.schemas[el.item.pose] && <span className="ui-badge ui-badge--secondary">Schéma retouché</span>}
+                <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setRetouche(true)}><PenLine size={14} aria-hidden />Retoucher le schéma</button>
+              </div>
+            </>
+          )}
           <div className="ligne-flex petit attenue" style={{ flexWrap: 'wrap' }}>
             <span className="ligne-flex"><span className="initiale initiale--1">{p.a.prenom.charAt(0).toUpperCase()}</span>{p.a.prenom}</span>
             <span className="ligne-flex"><span className="initiale initiale--2">{p.b.prenom.charAt(0).toUpperCase()}</span>{p.b.prenom}</span>
@@ -124,6 +145,16 @@ export function Fiche() {
       <DialogueFait ouvert={fait} elements={[{ type, ref: id }]} onFerme={() => setFait(false)} />
     </EcranPlein>
   );
+}
+
+/** Garde un schéma retouché (spec 017), ou revient au dessin d’origine (null). */
+function enregistrerSchema(pose: string, schema: Schema | null) {
+  modifier((x) => {
+    const schemas = { ...x.perso.schemas };
+    if (schema) schemas[pose] = { schema, date: new Date().toISOString() };
+    else delete schemas[pose];
+    return { ...x, perso: { ...x.perso, schemas } };
+  });
 }
 
 function POSITIONS_AUTRES(etat: Etat, id: string) {

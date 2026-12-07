@@ -275,3 +275,25 @@ a.histoire:focus-visible, .lien-ligne:focus-visible { outline: 2px solid var(--r
 .bandeau-annulable .ui-btn { color: inherit; border-color: currentColor; background: transparent; }
 .plein .bandeau-annulable { bottom: calc(16px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .bandeau-annulable { bottom: 24px; } }
+
+/* Éditeur de schéma (spec 017) */
+.editeur { display: flex; flex-direction: column; gap: 12px; }
+.editeur__barre { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.editeur__barre .ui-tabs { margin-left: auto; }
+.editeur__dessin { width: 100%; max-width: 420px; aspect-ratio: 1; margin-inline: auto; border-radius: var(--radius-xl); background: var(--muted); overflow: hidden; }
+.editeur__dessin svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: inherit; }
+.editeur__dessin svg:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.editeur__point { fill: var(--background); stroke: var(--muted-foreground); stroke-width: .5; opacity: .6; }
+.editeur__point--choisi { stroke: var(--foreground); opacity: 1; }
+.editeur__choix { fill: none; stroke: var(--foreground); stroke-width: .9; }
+.editeur__hors { fill: none; stroke: var(--destructive); stroke-width: .9; stroke-dasharray: 1.5 1; }
+.editeur__objet rect { fill: none; stroke: var(--foreground); stroke-width: .6; stroke-dasharray: 2 1.5; }
+.editeur__objet .editeur__poignee { fill: var(--background); stroke-dasharray: none; }
+.editeur__alerte { color: var(--destructive); }
+.editeur__bloc { display: flex; flex-direction: column; gap: 8px; }
+.editeur__titre { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
+.editeur__calques { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.editeur__calque { display: flex; align-items: center; gap: 2px; border-radius: var(--radius-md); padding-left: 4px; }
+.editeur__calque--actif { background: var(--muted); }
+.editeur__calque-nom { flex: 1; min-width: 0; min-height: 36px; text-align: left; background: none; border: 0; color: inherit; font: inherit; font-size: var(--text-sm); cursor: pointer; overflow-wrap: anywhere; }
+.editeur__fin { padding-top: 4px; }
