@@ -14,6 +14,7 @@ Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge 
 index.html                Page unique (CSP, darkreader-lock, public/theme.js : thème et mode discret avant affichage)
 src/main.tsx              Démarrage : styles, thème, service worker, application
 src/app/                  Coque, navigation par ancre, verrou, premier lancement, réglages
+src/app/editeur-schema.ts  Code commun des éditeurs de schémas : copie identique de perso/socle/editeur-schema.ts, ne pas modifier ici (vérifier avec cmp)
 src/ecrans/               Accueil, Explorer, Fiche, Roue, Jeux (un dossier par jeu), Histoires, Carnet
 src/domaine/              Logique pure et testée : tirage pondéré, filtres, points et badges, accords des envies, chiffrement
 src/contenu/              Positions, poses des pictogrammes (poses.ts, et schemas-retouches.json qui prend le pas), pièces, lieux, bonus, défis, cartes, envies, histoires

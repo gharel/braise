@@ -54,6 +54,7 @@ import {
   type Vue,
 } from '@/domaine/schema';
 import { couleurs, traitSvg } from './Pictogramme';
+import { decalage, defaireGeste, historique, plusProche, poserEtat, refaireGeste, suiviButees, toleranceDessin, validerGeste, versDessin, vise, type Historique, type Point } from './editeur-schema';
 
 const NOM_ART: Record<Articulation, string> = {
   bassin: 'bassin', epaule: 'épaules', tete: 'tête', nez: 'regard',
@@ -61,6 +62,8 @@ const NOM_ART: Record<Articulation, string> = {
   genou1: 'genou éloigné', cheville1: 'cheville éloignée', pied1: 'pointe du pied éloigné',
   coude0: 'coude proche', main0: 'main proche', coude1: 'coude éloigné', main1: 'main éloignée',
 };
+/** Pt (lecture seule, domaine) vers Point (modifiable, module commun). */
+const enPoint = (p: Pt): Point => [p[0], p[1]];
 const maj = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Libellé de la liste, en casse de phrase ; le bassin dit ce qu’il fait. */
 const libelleArt = (a: Articulation) => (a === 'bassin' ? 'Bassin (déplace la personne)' : maj(NOM_ART[a]));
@@ -87,8 +90,7 @@ const ONGLETS: { id: Onglet; nom: string }[] = [
 
 /** Pas des flèches : 1 % du cadre de 128, 5 % avec Maj. */
 const PAS = 1.28;
-/** Toucher : rayon de tolérance et tailles minimales, en pixels d’écran. */
-const TOLERANCE = 22;
+/** Toucher : tailles minimales des points, en pixels d’écran (le rayon de tolérance vient d’editeur-schema). */
 const POINT_DOIGT = 6;
 const POINT_SOURIS = 4;
 const POIGNEE = 12;
@@ -116,15 +118,10 @@ function fleches<T>(valeurs: readonly T[], courante: T, choisir: (v: T) => void)
   };
 }
 
-interface Historique {
-  passe: Schema[];
-  present: Schema;
-  futur: Schema[];
-}
 interface Glisse {
   avant: Schema;
   /** Écart entre le doigt et le point visé, gardé pendant tout le geste : le point ne saute pas sous le doigt. */
-  ecart: Pt;
+  ecart: Point;
   q: Qui;
   a: Articulation;
   objet?: { i: number; depart: Pt; taille: boolean };
@@ -147,7 +144,7 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
   onOrigine: () => void;
 }) {
   const uid = useId();
-  const [h, setH] = useState<Historique>(() => (brouillon ? { passe: [depart], present: brouillon, futur: [] } : { passe: [], present: depart, futur: [] }));
+  const [h, setH] = useState<Historique<Schema>>(() => (brouillon ? historique(brouillon, [depart]) : historique(depart)));
   const [qui, setQui] = useState<Qui>('A');
   const [art, setArt] = useState<Articulation>('genou0');
   const [objet, setObjet] = useState<number | null>(null);
@@ -161,7 +158,8 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
   const svg = useRef<SVGSVGElement>(null);
   const plus = useRef<HTMLDetailsElement>(null);
   const glisse = useRef<Glisse | null>(null);
-  const annoncee = useRef('');
+  const [suivi] = useState(suiviButees);
+  const buteeGeste = useRef(false);
   const fini = useRef(false);
   const monte = useRef(false);
   const s = h.present;
@@ -211,17 +209,17 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
   const annoncer = (t: string) => setAnnonce(t);
   const valider = (avant: Schema, apres: Schema) => {
     if (apres === avant || memeSchema(apres, avant)) return;
-    setH((x) => ({ passe: [...x.passe.slice(-49), avant], present: apres, futur: [] }));
+    setH((x) => validerGeste(x, avant, apres));
   };
   const changer = (f: (x: Schema) => Schema) => valider(s, f(s));
   const defaire = () => {
     if (!h.passe.length) return;
-    setH((x) => (x.passe.length ? { passe: x.passe.slice(0, -1), present: x.passe[x.passe.length - 1], futur: [x.present, ...x.futur] } : x));
+    setH(defaireGeste);
     annoncer('Geste défait.');
   };
   const refaire = () => {
     if (!h.futur.length) return;
-    setH((x) => (x.futur.length ? { passe: [...x.passe, x.present], present: x.futur[0], futur: x.futur.slice(1) } : x));
+    setH(refaireGeste);
     annoncer('Geste refait.');
   };
   const avecPersonne = (x: Schema, q: Qui, p: Personne): Schema => ({ ...x, personnes: { ...x.personnes, [q]: p } });
@@ -233,8 +231,8 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
     if (b) {
       setButee((v) => (v && v.q === q && v.j === b.j ? (v.angle === b.angle ? v : { ...v, angle: b.angle }) : { q, ...b, n: (v?.n ?? 0) + 1 }));
       const t = `Amplitude atteinte : ${NOM_JOINTURE[b.j]} de ${prenoms[q]} (${deg(b.angle)})`;
-      if (annoncee.current !== t) annoncer(t);
-      annoncee.current = t;
+      if (suivi.signaler(t)) annoncer(t);
+      buteeGeste.current = true;
     }
     return avecPersonne(x, q, r);
   };
@@ -280,23 +278,16 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
   };
 
   // ───────────── Dessin : doigt, souris
-  const versPoint = (ev: PointerEvent): Pt | null => {
-    const m = svg.current?.getScreenCTM();
-    if (!m) return null;
-    const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
-    return [q.x, q.y];
-  };
   /** Personnes du dessous vers le dessus, d’après leur dernier calque. */
   const dessus = (): Qui[] => [...personnes].sort((a, b) => Math.max(...s.ordre.map((c, i) => (c.startsWith(a) ? i : -1))) - Math.max(...s.ordre.map((c, i) => (c.startsWith(b) ? i : -1))));
 
   const surAppui = (ev: PointerEvent<SVGSVGElement>) => {
-    const pt = versPoint(ev);
-    const m = svg.current?.getScreenCTM();
-    if (!pt || !m) return;
+    const pt = versDessin(svg.current, ev.clientX, ev.clientY);
+    if (!pt) return;
     svg.current?.focus({ preventScroll: true });
-    annoncee.current = '';
+    suivi.oublier();
     // Tolérance de 22 px à l’écran, quelle que soit la taille du dessin.
-    const tol = TOLERANCE / Math.hypot(m.a, m.b);
+    const tol = toleranceDessin(svg.current);
     const prendre = (g: Glisse) => {
       glisse.current = g;
       svg.current?.setPointerCapture(ev.pointerId);
@@ -304,30 +295,23 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
     };
     // La poignée de l’équipement choisi d’abord.
     const pg = sel && poignee(sel);
-    if (iSel !== null && pg && Math.hypot(pg[0] - pt[0], pg[1] - pt[1]) <= tol) {
-      prendre({ avant: s, ecart: [pg[0] - pt[0], pg[1] - pt[1]], q: qui, a: art, objet: { i: iSel, depart: pt, taille: true } });
+    if (iSel !== null && pg && plusProche([['poignee', enPoint(pg)]], pt, tol)) {
+      prendre({ avant: s, ecart: decalage(enPoint(pg), pt), q: qui, a: art, objet: { i: iSel, depart: pt, taille: true } });
       return;
     }
     // L’articulation la plus proche ; à distance égale, la personne du dessus, et chez une même personne le côté proche.
-    let mieux: { q: Qui; a: Articulation; p: Pt } | null = null;
-    let d = tol;
-    for (const q of dessus()) {
+    const candidats = [...dessus()].reverse().flatMap((q) => {
       const pts = placer(s.personnes[q]);
-      for (const a of articulations) {
-        const p = pointDe(pts, a);
-        const e = Math.hypot(p[0] - pt[0], p[1] - pt[1]);
-        if (mieux ? e < d - 1e-6 || (e < d + 1e-6 && mieux.q !== q) : e <= d) {
-          d = e;
-          mieux = { q, a, p };
-        }
-      }
-    }
+      return articulations.map((a): readonly [{ q: Qui; a: Articulation }, Point] => [{ q, a }, enPoint(pointDe(pts, a))]);
+    });
+    const mieux = plusProche(candidats, pt, tol);
     if (mieux) {
-      setQui(mieux.q);
-      setArt(mieux.a);
+      const { q, a } = mieux.cle;
+      setQui(q);
+      setArt(a);
       setObjet(null);
       if (onglet === 'equipements') setOnglet('personne');
-      prendre({ avant: s, ecart: [mieux.p[0] - pt[0], mieux.p[1] - pt[1]], q: mieux.q, a: mieux.a });
+      prendre({ avant: s, ecart: decalage(mieux.point, pt), q, a });
       return;
     }
     // Sinon l’équipement du dessus sous le doigt.
@@ -342,18 +326,18 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
   const surGlisse = (ev: PointerEvent<SVGSVGElement>) => {
     const g = glisse.current;
     if (!g) return;
-    const pt = versPoint(ev);
+    const pt = versDessin(svg.current, ev.clientX, ev.clientY);
     if (!pt) return;
-    const vise: Pt = [pt[0] + g.ecart[0], pt[1] + g.ecart[1]];
+    const cible = vise(pt, g.ecart);
     if (g.objet) {
       const { i, depart: d0, taille } = g.objet;
       const o0 = g.avant.objets[i];
-      const o = taille ? redimensionner(o0, vise) : deplacerObjet(o0, pt[0] - d0[0], pt[1] - d0[1]);
-      setH((x) => ({ ...x, present: remplacerObjet(x.present, i, o) }));
+      const o = taille ? redimensionner(o0, cible) : deplacerObjet(o0, pt[0] - d0[0], pt[1] - d0[1]);
+      setH((x) => poserEtat(x, remplacerObjet(x.present, i, o)));
       return;
     }
-    const apres = bouger(s, g.q, g.a, vise);
-    setH((x) => ({ ...x, present: apres }));
+    const apres = bouger(s, g.q, g.a, cible);
+    setH((x) => poserEtat(x, apres));
   };
   const surLache = () => {
     const g = glisse.current;
@@ -387,11 +371,12 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
     if (!d || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     ev.preventDefault();
     if (iSel !== null) { changer((x) => remplacerObjet(x, iSel, deplacerObjet(x.objets[iSel], d[0], d[1]))); return; }
-    annoncee.current = '';
+    suivi.oublier();
+    buteeGeste.current = false;
     const p = pointDe(placer(s.personnes[qui]), art);
     const apres = bouger(s, qui, art, [p[0] + d[0], p[1] + d[1]]);
     valider(s, apres);
-    if (!annoncee.current) annoncer(etatDe(apres, qui, art));
+    if (!buteeGeste.current) annoncer(etatDe(apres, qui, art));
   };
 
   // ───────────── Ligne d’état
