@@ -5,15 +5,17 @@ import { modifier, useEtat } from '@/app/store';
 import { catalogue, nomDe, LIEUX, PIECES, POSITIONS } from '@/contenu';
 import { choisirDefi, LIBELLE_DEFI, lundi } from '@/domaine/defi';
 import { etatDe, type Etat } from '@/domaine/etat';
+import { positionSansPenetration } from '@/domaine/penetration';
 import { bilan, NIVEAUX, synthese } from '@/domaine/progression';
 import { autorise, type Candidat } from '@/domaine/tirage';
 import { JEUX } from './Jeux';
+import { NotionDuJour } from './Savoir';
 
 export function poolDefis(etat: Etat): Candidat[] {
   return [
     ...catalogue(etat).pieces.map((p) => ({ type: 'piece' as const, id: p.id, themes: p.themes })),
     ...LIEUX.filter((l) => !l.horsPrive).map((l) => ({ type: 'lieu' as const, id: l.id, chaleur: l.chaleur, themes: l.themes })),
-    ...POSITIONS.map((p) => ({ type: 'position' as const, id: p.id, chaleur: p.chaleur, themes: p.themes })),
+    ...catalogue(etat).positions.map((p) => ({ type: 'position' as const, id: p.id, chaleur: p.chaleur, themes: p.themes, penetrant: !positionSansPenetration(p) })),
   ];
 }
 
@@ -72,6 +74,8 @@ export function Accueil() {
         </section>
       )}
 
+      <NotionDuJour />
+
       <a className="carte" href="#carnet" style={{ gap: 10, textDecoration: 'none' }}>
         <div className="carte__entete">
           <div><p className="carte__titre">Niveau {b.niveau + 1} · {NIVEAUX[b.niveau].nom}</p>
@@ -84,7 +88,7 @@ export function Accueil() {
       </a>
 
       <div className="stats">
-        <a className="stat" href="#explorer/positions" style={{ textDecoration: 'none' }}><span className="stat__val chiffres">{s.positions.size}<span className="petit attenue"> / {total(POSITIONS.map((x) => ({ type: 'position', id: x.id, chaleur: x.chaleur, themes: x.themes })))}</span></span><span className="stat__nom">Positions</span></a>
+        <a className="stat" href="#explorer/positions" style={{ textDecoration: 'none' }}><span className="stat__val chiffres">{s.positions.size}<span className="petit attenue"> / {total(POSITIONS.map((x) => ({ type: 'position', id: x.id, chaleur: x.chaleur, themes: x.themes, penetrant: !positionSansPenetration(x) })))}</span></span><span className="stat__nom">Positions</span></a>
         <a className="stat" href="#explorer/pieces" style={{ textDecoration: 'none' }}><span className="stat__val chiffres">{c.pieces.filter((x) => s.pieces.has(x.id)).length}<span className="petit attenue"> / {total(c.pieces.map((x) => ({ type: 'piece', id: x.id, themes: x.themes })))}</span></span><span className="stat__nom">Pièces</span></a>
         <a className="stat" href="#explorer/lieux" style={{ textDecoration: 'none' }}><span className="stat__val chiffres">{s.lieux.size}<span className="petit attenue"> / {total(c.lieux.map((x) => ({ type: 'lieu', id: x.id, chaleur: x.chaleur, themes: x.themes })))}</span></span><span className="stat__nom">Lieux</span></a>
       </div>

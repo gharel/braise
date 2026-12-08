@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
 import { Accueil } from '@/ecrans/Accueil';
 import { Carnet } from '@/ecrans/Carnet';
+import { Debrief } from '@/ecrans/Debrief';
+import { FicheNotion } from '@/ecrans/Savoir';
 import { Explorer } from '@/ecrans/Explorer';
 import { Editer } from '@/ecrans/Editer';
 import { Fiche } from '@/ecrans/Fiche';
 import { Histoires } from '@/ecrans/Histoires';
 import { Jeux } from '@/ecrans/Jeux';
 import { ActionVerite } from '@/ecrans/jeux/ActionVerite';
+import { Bilan } from '@/ecrans/jeux/Bilan';
 import { Bingo } from '@/ecrans/jeux/Bingo';
 import { Des } from '@/ecrans/jeux/Des';
 import { Envies } from '@/ecrans/jeux/Envies';
@@ -42,13 +45,15 @@ function Ecrans() {
   if (racine === 'editer') return <Editer key={chemin.join('/')} />;
   if (racine === 'reglages') return <Reglages />;
   if (racine === 'histoire') return <Lecture />;
+  if (racine === 'notion') return <FicheNotion />;
+  if (racine === 'debrief') return <Debrief />;
   if (racine === 'jeux' && sous && JEU[sous]) { const J = JEU[sous]; return <J />; }
   const onglet = (ONGLETS as readonly string[]).includes(racine) ? racine : 'accueil';
   const E = ECRAN[onglet];
   return <Coque onglet={onglet}><E /></Coque>;
 }
 
-const JEU: Record<string, () => React.JSX.Element> = { envies: Envies, des: Des, 'action-verite': ActionVerite, bingo: Bingo, sablier: Sablier, surprise: Surprise, quiz: Quiz };
+const JEU: Record<string, () => React.JSX.Element> = { envies: Envies, des: Des, 'action-verite': ActionVerite, bingo: Bingo, sablier: Sablier, surprise: Surprise, quiz: Quiz, bilan: Bilan };
 const ONGLETS = ['accueil', 'explorer', 'roue', 'jeux', 'histoires', 'carnet'] as const;
 const ECRAN: Record<string, () => React.JSX.Element> = { accueil: Accueil, explorer: Explorer, roue: Roue, jeux: Jeux, histoires: Histoires, carnet: Carnet };
 

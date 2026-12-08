@@ -1,4 +1,4 @@
-import { ChevronRight, CircleHelp, Dices, Gift, Grid3x3, Heart, Hourglass, MessagesSquare, type LucideIcon } from 'lucide-react';
+import { ChevronRight, CircleHelp, ClipboardList, Dices, Gift, Grid3x3, Heart, Hourglass, MessagesSquare, type LucideIcon } from 'lucide-react';
 import { useEtat } from '@/app/store';
 import type { Etat } from '@/domaine/etat';
 import { mois } from '@/domaine/jeux';
@@ -12,6 +12,7 @@ export const JEUX: Jeu[] = [
   { id: 'bingo', nom: 'Bingo du mois', sous: '9 ou 16 défis à cocher, une ligne = un badge', Icone: Grid3x3, enCours: (e) => { const b = e.jeux.bingo[mois()]; return b?.cochees.length ? `${b.cochees.length} sur ${b.cases.length} ce mois-ci` : null; } },
   { id: 'sablier', nom: 'Sablier', sous: 'Massage guidé, la consigne change toutes les 2 min', Icone: Hourglass, enCours: (e) => (e.jeux.sablier.partie ? 'Séance en cours' : null) },
   { id: 'surprise', nom: 'Surprise', sous: 'L’un prépare un défi caché, l’autre le découvre', Icone: Gift, enCours: (e) => (e.jeux.surprise && !e.jeux.surprise.ouverte ? 'Une surprise attend' : null) },
+  { id: 'bilan', nom: 'Bilan à deux', sous: 'Garder, améliorer, commencer, arrêter : le point à deux', Icone: ClipboardList, enCours: (e) => (e.jeux.bilan ? 'Bilan en cours' : null) },
   { id: 'quiz', nom: 'Vous me connaissez ?', sous: 'Devinez les goûts de l’autre', Icone: CircleHelp, enCours: (e) => (e.jeux.quiz ? 'Partie en cours' : null) },
 ];
 

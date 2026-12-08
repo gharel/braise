@@ -1,6 +1,6 @@
 # Journal
 
-## 0.7.0 (8 décembre 2026)
+## 0.7.1 (8 décembre 2026)
 
 - Éditeur de schéma revu d’après l’analyse commune aux éditeurs d’Acro, Braise et Fonte :
   - barre du haut : Défaire et Refaire (libellés visibles), vue, Défaut, Recadrer (dessin recentré dans le cadre) ;
@@ -13,6 +13,15 @@
   - clavier : flèches de 1 % du cadre (Maj : 5 %), [ et ], Échap, Suppr, R et Maj+R, Ctrl+Z, Ctrl+Maj+Z et Ctrl+Y, flèches dans les choix de personne et de vue ; « Raccourcis » dans Options ;
   - à l’ouverture, défilement et focus sur le dessin ; à la fermeture, focus rendu à « Retoucher le schéma ».
 - Passer d’une fiche à l’autre referme l’éditeur au lieu de le garder ouvert.
+- Nez plus discret : une petite bosse arrondie au lieu du triangle.
+
+## 0.7.0 (8 décembre 2026)
+
+- Notions (spec 018) : onglet « Savoir » dans Explorer, 8 fiches courtes en quatre thèmes (Désir, Pratiques, Après, Cadre), notion du jour sur l’Accueil, « lue » et « à relire » ; 5 défis ajoutés (charge mentale, lenteur, soirée sans pénétration, débrief), 155 au total. Textes à relire.
+- Sans pénétration (spec 019) : réglage et interrupteur dans la roue, filtre dans Explorer, pastille sur la fiche, case dans l’éditeur de positions ; les jeux, les défis et les bonus écartent aussi les textes qui en évoquent une.
+- Bilan à deux, méthode KISS (spec 020) : dans Jeux, chacun écrit ses quatre colonnes à son tour, puis les deux listes s’affichent ; « Garder l’idée » pour un « commencer » ; archivé dans le Carnet.
+- Débrief après coup (spec 021) : réponses facultatives de chacun, idées à refaire, archivé dans le Carnet ; accessible depuis la roue.
+- Carnet : idées à essayer, bilans et débriefs ; l’export et la fusion les gardent.
 
 ## 0.6.1 (8 décembre 2026)
 

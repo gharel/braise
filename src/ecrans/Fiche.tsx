@@ -12,6 +12,7 @@ import { lireMemoire, modifier, useEtat } from '@/app/store';
 import { catalogue, nomDe, trouver } from '@/contenu';
 import { FAMILLES, type Niveau3, type Position } from '@/contenu/types';
 import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
+import { positionSansPenetration } from '@/domaine/penetration';
 import { echanger, inverse } from '@/domaine/roles';
 import { depuisPose, memeSchema, type Schema } from '@/domaine/schema';
 import { permisParProfil } from '@/domaine/tirage';
@@ -112,6 +113,7 @@ export function Fiche() {
             <>
               <div className="dessin-grand"><Pictogramme pose={el.item.pose} nom={el.item.nom} inverse={inv} /></div>
               <div className="ligne-flex petit attenue" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+                {positionSansPenetration(el.item) && <span className="ui-badge ui-badge--secondary">Sans pénétration</span>}
                 {etat.perso.schemas[el.item.pose] && <span className="ui-badge ui-badge--secondary">Schéma retouché</span>}
                 <button ref={boutonRetoucher} type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setRetouche(true)}><PenLine size={14} aria-hidden />Retoucher le schéma</button>
               </div>

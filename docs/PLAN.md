@@ -100,6 +100,7 @@ Code PIN à 4 ou 6 chiffres (empreinte dérivée par PBKDF2, données chiffrées
 | **1** | Coque, premier lancement, bibliothèque (positions, pièces, lieux) et coches, roue, verrou et réglages, carnet et points | 001, 002, 003, 005, 007 |
 | **2** | Mini-jeux, défis de la semaine et badges | 004, 005 (suite) |
 | **3** | Histoires et lecture à voix haute | 006 |
+| **7** | Notions (savoir), sans pénétration, bilan KISS, débrief | 018, 019, 020, 021 |
 | Plus tard | Synchronisation entre deux téléphones par code QR (sans serveur), saisons, plus de contenus | 008 |
 
 ## 11. Pile (ADR 0001)

@@ -11,6 +11,8 @@ export interface Candidat {
   offre?: Support[];
   /** Supports dont une position a besoin (un seul suffit). */
   besoin?: Support[];
+  /** Comporte une pénétration (spec 019) : écarté quand le couple demande « sans pénétration ». */
+  penetrant?: boolean;
 }
 
 /** Un endroit qui offre « offre » convient-il à ce qui demande « besoin » ? Sans l'une des deux listes, oui. */
@@ -32,6 +34,7 @@ export function permisParProfil(etat: Etat, chaleur?: Chaleur, themes?: Theme[])
 /** Un élément peut-il apparaître (roue, défis, listes) ? */
 export function autorise(etat: Etat, c: Candidat): boolean {
   if (etat.statuts[cle(c.type, c.id)] === 'non') return false;
+  if (c.penetrant && etat.reglages.sansPenetration) return false;
   return permisParProfil(etat, c.chaleur, c.themes);
 }
 

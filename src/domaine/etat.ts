@@ -54,6 +54,8 @@ export interface Reglages {
   discret: boolean;
   /** La roue ne tire que dans les « à essayer ». */
   roueEssayerSeul: boolean;
+  /** Spec 019 : ne proposer que ce qui se passe sans pénétration (roue, jeux, défis, bibliothèque). */
+  sansPenetration?: boolean;
 }
 
 /** Ce que le couple a ajouté, modifié ou retiré du catalogue. */
@@ -114,6 +116,8 @@ export interface Jeux {
   surprise: Surprise | null;
   surprisesOuvertes: number;
   quiz: PartieQuiz | null;
+  bilan: PartieBilan | null;
+  debrief: PartieDebrief | null;
   /** Meilleur nombre de bonnes devinettes à deux sur une partie (sur 20). */
   quizMeilleur: number;
 }
@@ -134,6 +138,57 @@ export interface Histoires {
   voix2?: string; // seconde voix des histoires à deux voix
 }
 
+/** Bilan à deux, méthode KISS (spec 020) : ce qu'on garde, améliore, commence, arrête. */
+export interface Colonnes {
+  garder: string[];
+  ameliorer: string[];
+  commencer: string[];
+  arreter: string[];
+}
+export interface PartieBilan {
+  /** Colonne en cours de saisie (0 à 3). */
+  etape: number;
+  tour: Qui | 'revelation';
+  passage: boolean;
+  A: Colonnes;
+  B: Colonnes;
+}
+export interface BilanFait {
+  id: string;
+  date: string;
+  A: Colonnes;
+  B: Colonnes;
+}
+
+/** Débrief après coup (spec 021). */
+export interface ReponseDebrief {
+  /** Choix rapides (ids de CHOIX_DEBRIEF). */
+  plu: string[];
+  texte: string;
+  refaire: string;
+  autrement: string;
+}
+export interface PartieDebrief {
+  tour: Qui | 'revelation';
+  passage: boolean;
+  A: ReponseDebrief;
+  B: ReponseDebrief;
+}
+export interface DebriefFait {
+  id: string;
+  date: string;
+  A: ReponseDebrief;
+  B: ReponseDebrief;
+}
+
+/** Idée à essayer écrite par le couple (depuis un bilan ou un débrief). */
+export interface Idee {
+  id: string;
+  texte: string;
+  de: Qui;
+  date: string;
+}
+
 export interface Etat {
   version: 1;
   profil: Profil | null;
@@ -144,6 +199,11 @@ export interface Etat {
   reglages: Reglages;
   jeux: Jeux;
   histoires: Histoires;
+  /** Notions (spec 018) : lues, et marquées « à relire » par le couple. */
+  savoir: { lues: string[]; aRelire: string[] };
+  bilans: BilanFait[];
+  debriefs: DebriefFait[];
+  idees: Idee[];
 }
 
 export const cle = (type: TypeElement, id: string) => `${type}:${id}`;
@@ -159,6 +219,10 @@ export function etatVide(): Etat {
     reglages: { verrouDelai: 30, sortieRapide: false, discret: false, roueEssayerSeul: false },
     jeux: jeuxVides(),
     histoires: { lues: [], lectures: {}, taille: 17, vitesse: 0.9 },
+    savoir: { lues: [], aRelire: [] },
+    bilans: [],
+    debriefs: [],
+    idees: [],
   };
 }
 
@@ -186,12 +250,15 @@ export function nouvelId(): string {
   return crypto.randomUUID();
 }
 
+export const colonnesVides = (): Colonnes => ({ garder: [], ameliorer: [], commencer: [], arreter: [] });
+export const reponseDebriefVide = (): ReponseDebrief => ({ plu: [], texte: '', refaire: '', autrement: '' });
+
 export function jeuxVides(): Jeux {
   return {
     envies: null, accords: [], aDiscuter: [],
     des: { chaleur: 1, montee: false, lancers: 0, perso: { gestes: [], zones: [] } },
     aov: { chaleur: 1, tour: 'A', vus: [] },
-    bingo: {}, sablier: { fini: 0 }, surprise: null, surprisesOuvertes: 0, quiz: null, quizMeilleur: 0,
+    bingo: {}, sablier: { fini: 0 }, surprise: null, surprisesOuvertes: 0, quiz: null, quizMeilleur: 0, bilan: null, debrief: null,
   };
 }
 

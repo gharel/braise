@@ -83,6 +83,7 @@ export function Reglages() {
       )}
 
       <Section titre="Roue">
+        <Interrupteur libelle="Toujours sans pénétration" aide="La roue, les jeux, les défis et la bibliothèque n’affichent que ce qui se passe sans pénétration." valeur={Boolean(reg.sansPenetration)} onChange={(v) => majReglages({ sansPenetration: v })} />
         <Interrupteur libelle="Seulement les « à essayer »" aide="Sinon, tout sauf « pas pour nous »." valeur={reg.roueEssayerSeul} onChange={(v) => majReglages({ roueEssayerSeul: v })} />
       </Section>
 

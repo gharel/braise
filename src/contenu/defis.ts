@@ -152,4 +152,9 @@ export const DEFIS: Defi[] = [
   { id: 'convenez-ce-soir-un-reveil-demain', texte: 'Convenez ce soir d’un réveil, demain matin, avec la langue de l’autre sur votre sexe.', chaleur: 4, duree: 'journee', themes: ['bouche'] },
   { id: 'preparez-ensemble-une-valise-coquine-pour-2', texte: 'Préparez ensemble une valise coquine pour le prochain week-end : lubrifiant, jouets, tenues et une surprise cachée chacun.', chaleur: 4, duree: 'journee', themes: ['accessoires'] },
   { id: 'ecrivez-autre-midi-en-une-phrase', texte: 'Écrivez à l’autre à midi, en une phrase crue, comment vous voulez baiser ce soir, puis ne répondez plus jusqu’au soir.', chaleur: 4, duree: 'journee' },
+  { id: 'prenez-en-charge-une-tache-ce-soir', texte: 'Que l’un prenne en charge une tâche qui pèse sur l’autre ce soir (repas, enfants, vaisselle), sans qu’on ait à la demander.', chaleur: 1, duree: 'soiree' },
+  { id: 'faites-le-point-sur-la-charge-de-la-semaine', texte: 'Faites le point sur la charge de la semaine : qui porte quoi, et quel morceau l’autre peut reprendre pour libérer du temps pour vous.', chaleur: 1, duree: 'soiree' },
+  { id: 'ralentissez-un-quart-d-heure-et-sentez', texte: 'Pendant un quart d’heure, touchez-vous au ralenti, sans but, en revenant à la sensation chaque fois que la tête s’échappe.', chaleur: 2, duree: 'soiree' },
+  { id: 'passez-une-soiree-sans-penetration', texte: 'Passez une soirée entière sans pénétration : caresses, bouche, mains, frottements, jusqu’à l’orgasme si l’envie vient.', chaleur: 3, duree: 'soiree', themes: ['bouche'] },
+  { id: 'dites-chacun-ce-qui-vous-a-plu-apres', texte: 'Après votre prochain moment à deux, dites chacun une chose qui vous a plu, avant de dormir ou de reprendre le fil de la journée.', chaleur: 1, duree: 'soiree' },
 ];
