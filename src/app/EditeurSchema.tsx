@@ -1,6 +1,6 @@
 // Éditeur d’un schéma (spec 017) : pivoter chaque segment autour de son articulation, déplacer et tourner les personnes,
 // tourner la tête, régler l’ordre des calques, choisir la vue, ajouter, déplacer, redimensionner ou retirer les équipements.
-import { ChevronDown, ChevronUp, Plus, Redo2, RotateCcw, RotateCw, Trash2, Undo2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, PersonStanding, Plus, Redo2, RotateCcw, RotateCw, Trash2, Undo2 } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Pt } from '@/contenu/poses';
 import {
@@ -28,6 +28,7 @@ import {
   tournerPersonne,
   versTraits,
   changerVue,
+  deboutSchema,
   VUES,
   type Articulation,
   type Calque,
@@ -208,11 +209,14 @@ export function EditeurSchema({ depart, prenoms, inverse, retouche, onEnregistre
       <div className="editeur__barre" role="toolbar" aria-label="Retouche">
         <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Annuler le dernier geste" disabled={!h.passe.length} onClick={annuler}><Undo2 size={18} aria-hidden /></button>
         <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Rétablir" disabled={!h.futur.length} onClick={retablir}><Redo2 size={18} aria-hidden /></button>
+        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => { changer(deboutSchema); setObjet(null); }}><PersonStanding size={16} aria-hidden />Défaut</button>
         <div className="ui-tabs" role="radiogroup" aria-label="Vue du schéma">
           {VUES.map((v) => <button key={v} type="button" className="ui-tabs__trigger" role="radio" aria-checked={s.vue === v} onClick={() => { changer((x) => changerVue(x, v)); setObjet(null); }}>{NOM_VUE[v]}</button>)}
         </div>
       </div>
 
+      {/* Ordinateur : le dessin à gauche, toujours visible ; les réglages à droite. */}
+      <div className="editeur__gauche">
       <div className="editeur__dessin">
         <svg ref={svg} viewBox="0 0 128 128" tabIndex={0} role="application" aria-roledescription="éditeur de schéma" aria-describedby={`${uid}-aide`}
           aria-label={`Schéma à retoucher, ${prenoms[qui]}, ${sel ? nomObjet(sel) : NOM_ART[art]} choisi`}
@@ -242,7 +246,9 @@ export function EditeurSchema({ depart, prenoms, inverse, retouche, onEnregistre
       {hors.length > 0 && (
         <p className="editeur__alerte tres-petit">Au-delà de l’amplitude : {hors.map(({ q, j, angle }) => `${NOM_JOINTURE[j]} de ${prenoms[q]} (${angle}°)`).join(', ')}.</p>
       )}
+      </div>
 
+      <div className="editeur__droite">
       <section className="editeur__bloc" aria-labelledby={`${uid}-pers`}>
         <h3 id={`${uid}-pers`} className="editeur__titre">Personne</h3>
         <div className="ui-tabs" role="radiogroup" aria-label="Personne à retoucher">
@@ -298,6 +304,7 @@ export function EditeurSchema({ depart, prenoms, inverse, retouche, onEnregistre
         <button type="button" className="ui-btn" onClick={() => onEnregistrer(s)}>Enregistrer</button>
         <button type="button" className="ui-btn ui-btn--ghost" onClick={onAnnuler}>Annuler</button>
         {retouche && <button type="button" className="ui-btn ui-btn--ghost" onClick={onOrigine}>Revenir au schéma d’origine</button>}
+      </div>
       </div>
     </div>
   );

@@ -173,3 +173,20 @@ describe('fichier des schémas retouchés', () => {
     expect(lireFichierSchemas(JSON.stringify({ ...f, schemas: [{ pose: 'inconnue', schema: s }] }), IDS)).toEqual({});
   });
 });
+
+describe('deboutSchema (bouton « Défaut »)', () => {
+  it('met les deux personnes debout, de profil, sur le sol, sans toucher aux calques', async () => {
+    const { deboutSchema, depuisPose, placer, schemaValide, SOL } = await import('./schema');
+    const { POSES } = await import('@/contenu/poses');
+    const id = Object.keys(POSES)[0] as Parameters<typeof depuisPose>[0];
+    const d = deboutSchema({ ...depuisPose(id), vue: 'dessus' });
+    expect(d.vue).toBe('profil');
+    expect(schemaValide(d)).toBe(true);
+    for (const q of ['A', 'B'] as const) {
+      const pts = placer(d.personnes[q]);
+      expect(pts.chevilles[0][1]).toBeGreaterThan(SOL - 5);
+      expect(pts.chevilles[0][1]).toBeLessThan(SOL);
+      expect(pts.tete[1]).toBeGreaterThan(0);
+    }
+  });
+});
