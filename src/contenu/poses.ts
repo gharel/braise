@@ -321,12 +321,16 @@ function assembler({ A, B, d }: Def): Trait[] {
   return [...traits.slice(0, fond), ...loin, ...traits.slice(fond)];
 }
 
-/** Contour du nez (spec 015) : triangle dont la pointe est en (x, y), la base cachée dans la tête ; arrondi par le trait. */
+/**
+ * Contour du nez (spec 015, discret depuis la 0.6.2) : une petite bosse arrondie qui dépasse à peine de la tête,
+ * dans la direction de (x, y) ; la base est cachée dans la tête, le trait arrondit la pointe.
+ */
 export function cheminNez(t: { x: number; y: number; a: number }): string {
   const [ux, uy] = [cos(t.a), sin(t.a)];
-  const [cx, cy] = [t.x - 6.5 * ux, t.y - 6.5 * uy];
+  const [px, py] = [t.x - 3.4 * ux, t.y - 3.4 * uy];
+  const [cx, cy] = [t.x - 6 * ux, t.y - 6 * uy];
   const f = (v: number) => rd(v);
-  return `M${f(t.x)} ${f(t.y)}L${f(cx - 3.8 * uy)} ${f(cy + 3.8 * ux)}L${f(cx + 3.8 * uy)} ${f(cy - 3.8 * ux)}Z`;
+  return `M${f(px)} ${f(py)}L${f(cx - 2.2 * uy)} ${f(cy + 2.2 * ux)}L${f(cx + 2.2 * uy)} ${f(cy - 2.2 * ux)}Z`;
 }
 
 // ───────────── Décors (même échelle : chaise d’assise vers 50 cm, table vers 80, lit vers 45)

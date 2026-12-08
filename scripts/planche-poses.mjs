@@ -46,7 +46,7 @@ const svg = (pose, w) => `<svg viewBox="0 0 128 128" width="${w}" height="${w}">
     case 'trace': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${col[t.qui]}" stroke-width="2.6" stroke-dasharray="0.1 5" stroke-linecap="round"/>`;
     case 'habit': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${DECOR}" stroke-opacity=".7" stroke-width="${t.ep ?? 8}" stroke-linecap="round"/>`;
     case 'tete': return `<circle cx="${t.x}" cy="${t.y}" r="7" fill="${col[t.qui]}"/>`;
-    case 'nez': return `<path d="${t.d}" fill="${col[t.qui]}" stroke="${col[t.qui]}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    case 'nez': return `<path d="${t.d}" fill="${col[t.qui]}" stroke="${col[t.qui]}" stroke-width="1.2" stroke-linejoin="round"/>`;
     case 'corps': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${c(t)}" stroke-width="${t.ep ?? 12}" stroke-linecap="round"/>`;
     case 'main': return `<circle cx="${t.x}" cy="${t.y}" r="4.2" fill="${c(t)}"/>`;
     case 'pied': return `<line x1="${t.x1}" y1="${t.y1}" x2="${t.x2}" y2="${t.y2}" stroke="${c(t)}" stroke-width="5.5" stroke-linecap="round"/>`;
