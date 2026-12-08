@@ -1,5 +1,11 @@
 # Journal
 
+## 0.8.0 (8 décembre 2026)
+
+- Schémas retouchés reportés dans l’appli (spec 022) : `node scripts/appliquer-schemas.mjs <export>` range les schémas exportés depuis les Réglages dans `src/contenu/schemas-retouches.json`, qui devient le dessin de l’appli (vignette, fiche, éditeur, « schéma d’origine »). Le script dit ce qui est nouveau, remplacé ou inchangé, et signale une amplitude dépassée, un contact perdu ou une sortie du cadre ; `--retirer` rétablit le dessin de `poses.ts`.
+- Une retouche gardée sur l’appareil et devenue le dessin de l’appli est retirée à l’ouverture.
+- La planche de relecture et les références pour l’IA dessinent le schéma reporté.
+
 ## 0.7.1 (8 décembre 2026)
 
 - Éditeur de schéma revu d’après l’analyse commune aux éditeurs d’Acro, Braise et Fonte :

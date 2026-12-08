@@ -8,6 +8,7 @@ import {
   changerVue,
   deplacerCalque,
   deplacerObjet,
+  depuisDessin,
   depuisPose,
   horsLimites,
   LIMITES,
@@ -45,7 +46,7 @@ describe('conversion des 80 dessins', () => {
   it('compte 80 dessins', () => expect(IDS.length).toBe(80));
 
   it.each(IDS)('%s : dessin identique', (id) => {
-    const s = depuisPose(id);
+    const s = depuisDessin(id);
     const avant = visibles(POSES[id]);
     const apres = versTraits(s);
     expect(apres.length).toBe(avant.length);

@@ -14,7 +14,9 @@ for (const f of readdirSync(sortie)) if (/^planche-poses-\d+\.png$/.test(f)) rmS
 const entree = join(racine, 'src', '_planche.ts');
 writeFileSync(entree, `import { POSITIONS } from './contenu/positions';
 import { POSES, cheminNez } from './contenu/poses';
-const poses = Object.fromEntries(Object.entries(POSES).map(([k, v]) => [k, v.map((t) => (t.k === 'nez' ? { ...t, d: cheminNez(t) } : t))]));
+import { traitsPose } from './domaine/schema';
+// Dessin de base de chaque pose : schéma reporté (spec 022) ou dessin construit.
+const poses = Object.fromEntries(Object.keys(POSES).map((k) => [k, traitsPose(k as keyof typeof POSES)]).map(([k, v]) => [k, v.map((t) => (t.k === 'nez' ? { ...t, d: cheminNez(t) } : t))]));
 console.log(JSON.stringify({ positions: POSITIONS.map((p) => ({ nom: p.nom, pose: p.pose, femme: p.femme, comment: p.comment })), poses }));
 `);
 let d;

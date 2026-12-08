@@ -1,6 +1,6 @@
 // Schémas retouchés (spec 017) : liste ce que contient un export des Réglages et écrit, pour chaque dessin, la
-// référence PNG de 1024 px (A en orange, B en bleu, fond blanc) à donner à l’IA locale. Le report dans poses.ts se fait
-// à la main, dessin par dessin.
+// référence PNG de 1024 px (A en orange, B en bleu, fond blanc) à donner à l’IA locale. Le report dans l’appli se fait
+// par node scripts/appliquer-schemas.mjs (spec 022).
 // node scripts/schemas-retouches.mjs <braise-schemas-AAAA-MM-JJ.json> [dossier]  → <pose>.png (par défaut dans captures/schemas)
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -85,4 +85,4 @@ for (const s of d) {
   console.log(`${s.pose} (${s.noms.join(', ') || 'sans position'}) : vue ${s.vue}, ${s.objets} équipement${s.objets > 1 ? 's' : ''}${s.hors.length ? `, au-delà de l’amplitude : ${s.hors.join(', ')}` : ''}\n  → ${png}`);
 }
 await b.close();
-console.log(`\n${d.length} référence${d.length > 1 ? 's' : ''} dans ${sortie}. Reportez chaque schéma dans src/contenu/poses.ts, puis node scripts/planche-poses.mjs pour relire.`);
+console.log(`\n${d.length} référence${d.length > 1 ? 's' : ''} dans ${sortie}. Pour les reporter dans l’appli : node scripts/appliquer-schemas.mjs <fichier>, puis node scripts/planche-poses.mjs pour relire.`);

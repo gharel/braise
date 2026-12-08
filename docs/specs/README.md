@@ -18,12 +18,13 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 012 | Schémas des positions, deuxième passe (21 sur 80) | 5 | codée (0.4.2) |
 | 013 | Schémas physiquement faisables (10 à corriger, test de contact) | 5 | codée (0.4.3) |
 | 014 | Schémas dans un cadre carré, à la même échelle | 5 | codée (0.5.0) |
-| 015 | Silhouettes complètes : quatre membres, mains, pieds, nez | 5 | codée (version à venir) |
+| 015 | Silhouettes complètes : quatre membres, mains, pieds, nez | 5 | codée (0.5.1) |
 | 016 | Bras à la bonne longueur, avec un coude | 5 | codée (0.5.2) |
 | 017 | Retoucher un schéma dans la fiche, calques, vue, équipements, export pour l’IA | 6 | codée (0.6.0) |
 | 018 | Notions : fiches de savoir (Explorer > Savoir, notion du jour) | 7 | codée (0.7.0) |
 | 019 | Marqueur « sans pénétration » (Explorer, roue, jeux) | 7 | codée (0.7.0) |
 | 020 | Bilan à deux (méthode KISS) | 7 | codée (0.7.0) |
 | 021 | Débrief après coup | 7 | codée (0.7.0) |
+| 022 | Reporter les schémas retouchés dans l’appli (`scripts/appliquer-schemas.mjs`) | 8 | codée (0.8.0) |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.

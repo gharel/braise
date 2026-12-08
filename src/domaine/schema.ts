@@ -4,6 +4,7 @@
 // Les décors (lit, oreiller, table, mur…) deviennent des équipements qu’on déplace, redimensionne ou retire ; l’ordre
 // de dessin (calques) mêle parties des personnes et équipements.
 import { CLES, ECHELLE, POSES, pas, type Pt, type Trait } from '@/contenu/poses';
+import REPORTES from '@/contenu/schemas-retouches.json';
 import type { PoseId } from '@/contenu/types';
 
 export type Qui = 'A' | 'B';
@@ -157,8 +158,8 @@ export function memeTrait(x: Trait, y: Trait, e = 0.25): boolean {
   return true;
 }
 
-/** Schéma en angles d’un dessin de poses.ts. */
-export function depuisPose(id: PoseId): Schema {
+/** Schéma en angles du dessin construit par poses.ts (sans le report de la spec 022). */
+export function depuisDessin(id: PoseId): Schema {
   const cles = CLES[id];
   const traits = POSES[id];
   const personne = (qui: Qui): Personne => {
@@ -197,6 +198,34 @@ export function depuisPose(id: PoseId): Schema {
     ordre.push(x.c);
   }
   return { vue, personnes, objets, ordre };
+}
+
+// ───────────── Schémas reportés (spec 022)
+// Les retouches validées, reportées par scripts/appliquer-schemas.mjs dans src/contenu/schemas-retouches.json, prennent
+// le pas sur le dessin construit : c’est le dessin de base de l’appli (vignette, fiche, éditeur, « schéma d’origine »).
+
+/** Schémas reportés, par pose. */
+export const SCHEMAS_REPORTES = REPORTES as unknown as Partial<Record<PoseId, { schema: Schema; date: string }>>;
+
+/** Dessin de base d’une pose, en angles : le schéma reporté s’il y en a un, sinon le dessin construit. */
+export function depuisPose(id: PoseId): Schema {
+  return SCHEMAS_REPORTES[id]?.schema ?? depuisDessin(id);
+}
+
+const traitsDeBase = new Map<PoseId, Trait[]>();
+/** Traits du dessin de base d’une pose (schéma reporté ou dessin de poses.ts). */
+export function traitsPose(id: PoseId): Trait[] {
+  const r = SCHEMAS_REPORTES[id];
+  if (!r) return POSES[id];
+  let t = traitsDeBase.get(id);
+  if (!t) traitsDeBase.set(id, (t = versTraits(r.schema)));
+  return t;
+}
+
+/** Retire les retouches locales qui se dessinent comme le dessin de base (devenues inutiles après un report). */
+export function sansRetouchesInutiles<T extends { schema: Schema }>(schemas: Record<string, T>): Record<string, T> {
+  const garde = Object.entries(schemas).filter(([pose, r]) => !(pose in POSES && memeSchema(r.schema, depuisPose(pose as PoseId))));
+  return garde.length === Object.keys(schemas).length ? schemas : Object.fromEntries(garde);
 }
 
 // ───────────── Gestes

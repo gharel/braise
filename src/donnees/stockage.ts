@@ -4,6 +4,7 @@ import { chiffrer, dechiffrer, deriverCle, nouveauSel, type Paquet } from '@/dom
 import { RENOMMEES } from '@/contenu/positions';
 import { POSITION_VIDE } from '@/contenu/vide';
 import { etatVide, type Etat } from '@/domaine/etat';
+import { sansRetouchesInutiles } from '@/domaine/schema';
 
 interface Ligne {
   id: 'etat';
@@ -34,6 +35,8 @@ export function completer(e?: Partial<Etat>): Etat {
   const vide = etatVide();
   if (!e) return vide;
   const perso = { ...vide.perso, ...e.perso };
+  // 0.8.0 (spec 022) : une retouche locale devenue le dessin de l’appli est retirée.
+  perso.schemas = sansRetouchesInutiles(perso.schemas);
   // 0.1 et 0.2 : positions perso réduites à { id, nom, comment }.
   perso.positions = perso.positions.map((p) => ({ ...POSITION_VIDE, ...p, astuce: p.astuce ?? '', enchainer: p.enchainer ?? [] }));
   const reglages = { ...vide.reglages, ...e.reglages };

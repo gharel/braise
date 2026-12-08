@@ -21,7 +21,7 @@ Statut : validée par l’utilisateur le 6 décembre 2026 (même demande que la 
 - **Équipements** : sol, lit (de côté ou vu de dessus), oreiller, fauteuil (assise), dossier, table, mur, marches, baignoire, douche, miroir, drap. On les ajoute, les choisit, les fait glisser, règle leur taille par la poignée d’angle, les retire (bouton ou Suppr) ; leur place dans les calques dit s’ils sont devant ou derrière les personnes. Les traces de caresse d’origine restent des équipements qu’on peut déplacer ou retirer.
 - **Partout** : un schéma retouché remplace le dessin d’origine dans la fiche, Explorer et l’édition d’une position ; « Inverser » échange toujours les couleurs.
 - **Stockage** : dans l’état de l’appli (`perso.schemas`, par dessin), donc chiffré avec le verrou et compris dans la sauvegarde complète.
-- **Dans le dépôt** : `node scripts/schemas-retouches.mjs <fichier>` liste les schémas retouchés et écrit pour chacun la référence PNG (1024 px, A en orange, B en bleu) à donner à l’IA locale. Le report dans `poses.ts` se fait à la main, dessin par dessin.
+- **Dans le dépôt** : `node scripts/schemas-retouches.mjs <fichier>` liste les schémas retouchés et écrit pour chacun la référence PNG (1024 px, A en orange, B en bleu) à donner à l’IA locale. Le report dans l’appli se fait par `node scripts/appliquer-schemas.mjs <fichier>` (spec 022).
 
 ## Données
 

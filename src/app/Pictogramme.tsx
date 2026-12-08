@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useEtat } from '@/app/store';
-import { POSES, cheminNez, type Trait } from '@/contenu/poses';
+import { cheminNez, type Trait } from '@/contenu/poses';
 import type { PoseId } from '@/contenu/types';
-import { versTraits } from '@/domaine/schema';
+import { traitsPose, versTraits } from '@/domaine/schema';
 
 // Repère carré 128 × 128, sol à y = 120 (spec 014) ; même rendu que scripts/planche-poses.mjs.
 const COULEUR = { A: 'var(--p1)', B: 'var(--p2)' };
@@ -18,10 +18,10 @@ function marches(t: Extract<Trait, { k: 'marche' }>): string {
   return `${d}V${SOL}Z`;
 }
 
-/** inverse : A et B échangent leurs couleurs (rôles inversés pour ce couple). Un schéma retouché (spec 017) remplace le dessin d’origine. */
+/** inverse : A et B échangent leurs couleurs (rôles inversés pour ce couple). Un schéma retouché (spec 017) remplace le dessin de base (schéma reporté, spec 022, ou dessin de poses.ts). */
 export function Pictogramme({ pose, nom, inverse = false }: { pose: PoseId; nom?: string; inverse?: boolean }) {
   const r = useEtat().perso.schemas[pose];
-  return <Dessin traits={r ? versTraits(r.schema) : POSES[pose]} nom={nom} inverse={inverse} />;
+  return <Dessin traits={r ? versTraits(r.schema) : traitsPose(pose)} nom={nom} inverse={inverse} />;
 }
 
 export function traitSvg(t: Trait, i: number, coul: (q: 'A' | 'B', loin?: boolean) => string): ReactNode {
