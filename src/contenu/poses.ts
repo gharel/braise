@@ -31,13 +31,14 @@ export type Trait =
   | { k: 'pied'; x1: number; y1: number; x2: number; y2: number; qui: Qui; loin?: true }
   | { k: 'sol'; y?: number }
   | { k: 'mur'; x: number }
-  | { k: 'meuble'; x: number; y: number; l: number; h: number }
+  /** Meuble, lit, coussin, accoudoir et miroir : r, rotation en degrés autour du centre (équipement tourné dans l’éditeur). */
+  | { k: 'meuble'; x: number; y: number; l: number; h: number; r?: number }
   /** Lit vu de dessus (fond très pâle) : signale les dessins en vue de dessus. */
-  | { k: 'lit'; x: number; y: number; l: number; h: number }
+  | { k: 'lit'; x: number; y: number; l: number; h: number; r?: number }
   /** Oreiller ou coussin (pilule grise). */
-  | { k: 'coussin'; x: number; y: number; l: number; h: number }
+  | { k: 'coussin'; x: number; y: number; l: number; h: number; r?: number }
   /** Accoudoir, dossier ou tête de lit, en retrait : plus pâle que le meuble. */
-  | { k: 'accoudoir'; x: number; y: number; l: number; h: number }
+  | { k: 'accoudoir'; x: number; y: number; l: number; h: number; r?: number }
   /** Table : plateau à la hauteur y et deux pieds jusqu’au sol. */
   | { k: 'table'; x: number; y: number; l: number }
   /** Escalier de n marches (profondeur l, hauteur h) qui monte vers la droite depuis x. */
@@ -47,7 +48,7 @@ export type Trait =
   /** Pommeau de douche fixé au mur en x, à la hauteur y, et quelques gouttes. */
   | { k: 'douche'; x: number; y: number }
   /** Miroir : cadre et reflet. */
-  | { k: 'miroir'; x: number; y: number; l: number; h: number }
+  | { k: 'miroir'; x: number; y: number; l: number; h: number; r?: number }
   /** Trajet d’une caresse : pointillés dans la couleur de celui ou celle qui caresse. */
   | { k: 'trace'; x1: number; y1: number; x2: number; y2: number; qui: Qui }
   /** Vêtement ou drap : bande grise posée sur un corps. */

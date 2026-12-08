@@ -1,13 +1,13 @@
-// Bandeau « Annuler » après une action faite trop vite (par exemple « Fait » par erreur).
+// Bandeau « Annuler » après une action faite trop vite (par exemple « Fait » par erreur), ou « Rétablir » après un abandon.
 import { useEffect, useSyncExternalStore } from 'react';
 
-interface Annonce { id: number; texte: string; annuler: () => void }
+interface Annonce { id: number; texte: string; annuler: () => void; libelle: string }
 let courante: Annonce | null = null;
 const abonnes = new Set<() => void>();
 const publier = (a: Annonce | null) => { courante = a; abonnes.forEach((f) => f()); };
 
-export function annoncerAnnulable(texte: string, annuler: () => void): void {
-  publier({ id: Date.now(), texte, annuler });
+export function annoncerAnnulable(texte: string, annuler: () => void, libelle = 'Annuler'): void {
+  publier({ id: Date.now(), texte, annuler, libelle });
 }
 
 export function BandeauAnnulable() {
@@ -21,7 +21,7 @@ export function BandeauAnnulable() {
   return (
     <div className="bandeau-annulable" role="status">
       <span>{a.texte}</span>
-      <button type="button" className="ui-btn ui-btn--sm ui-btn--outline" onClick={() => { a.annuler(); publier(null); }}>Annuler</button>
+      <button type="button" className="ui-btn ui-btn--sm ui-btn--outline" onClick={() => { a.annuler(); publier(null); }}>{a.libelle}</button>
     </div>
   );
 }

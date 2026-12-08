@@ -46,6 +46,8 @@ const loin = { A: '#fdba74', B: '#93c5fd' };
 const c = (t) => (t.loin ? loin : col)[t.qui];
 const marches = (t) => { let p = `M${t.x} ${SOL}`; for (let i = 1; i <= t.n; i++) p += `V${SOL - i * t.h}H${t.x + i * t.l}`; return `${p}V${SOL}Z`; };
 const trait = (t) => {
+  // Meuble tourné dans l’éditeur : rotation autour de son centre.
+  if (t.r && ['meuble', 'lit', 'coussin', 'accoudoir', 'miroir'].includes(t.k)) return `<g transform="rotate(${t.r} ${t.x + t.l / 2} ${t.y + t.h / 2})">${trait({ ...t, r: 0 })}</g>`;
   switch (t.k) {
     case 'sol': return `<line x1="6" y1="${t.y ?? SOL}" x2="122" y2="${t.y ?? SOL}" stroke="${DECOR}" stroke-width="2" stroke-linecap="round"/>`;
     case 'mur': return `<line x1="${t.x}" y1="4" x2="${t.x}" y2="${SOL}" stroke="${DECOR}" stroke-width="3"/>`;

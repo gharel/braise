@@ -25,6 +25,8 @@ export function Pictogramme({ pose, nom, inverse = false }: { pose: PoseId; nom?
 }
 
 export function traitSvg(t: Trait, i: number, coul: (q: 'A' | 'B', loin?: boolean) => string): ReactNode {
+  // Meuble tourné dans l’éditeur (spec 017) : rotation autour de son centre.
+  if ('r' in t && t.r) return <g key={i} transform={`rotate(${t.r} ${t.x + t.l / 2} ${t.y + t.h / 2})`}>{traitSvg({ ...t, r: 0 }, i, coul)}</g>;
   switch (t.k) {
     case 'sol': return <line key={i} x1="6" y1={t.y ?? SOL} x2="122" y2={t.y ?? SOL} stroke={DECOR} strokeWidth="2" strokeLinecap="round" />;
     case 'mur': return <line key={i} x1={t.x} y1="4" x2={t.x} y2={SOL} stroke={DECOR} strokeWidth="3" />;

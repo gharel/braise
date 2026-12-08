@@ -290,48 +290,141 @@ test('personnaliser, rôles selon les pronoms, roue cohérente', async ({ page }
   }
 });
 
-test('retoucher un schéma : pivot, tête, calques, vue, équipements, export (spec 017)', async ({ page }) => {
+/** Téléphone et tablette : réglages de l’éditeur en onglets ; ordinateur (1100 px et plus) : tous visibles. */
+async function onglet(page: Page, nom: string) {
+  const t = page.getByRole('tab', { name: nom });
+  if (await t.count()) await t.click();
+}
+
+/** « Revenir au schéma d’origine » : dans le menu « Plus d’actions » de la barre du bas sur téléphone. */
+async function revenirOrigine(page: Page) {
+  const plus = page.getByLabel('Plus d’actions');
+  if (await plus.count()) await plus.click();
+  await page.getByRole('button', { name: 'Revenir au schéma d’origine' }).click();
+}
+
+/** Fait glisser un point du dessin vers (fx, fy), en fractions du cadre. */
+async function glisser(page: Page, point: { x: number; y: number; width: number; height: number }, fx: number, fy: number) {
+  const b = (await page.getByRole('application').boundingBox())!;
+  await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * fx, b.y + b.height * fy, { steps: 6 });
+  await page.mouse.up();
+}
+
+test('retoucher un schéma : pivot, butées, calques, vue, équipements, export (spec 017)', async ({ page }) => {
   await premierLancement(page);
   await page.goto('./#fiche/position/chandelle');
   await page.getByRole('button', { name: 'Retoucher le schéma' }).click();
   const dessin = page.getByRole('application');
-  await expect(dessin).toBeVisible();
+  const etat = page.locator('.editeur__etat');
+  const enregistrer = page.getByRole('button', { name: 'Enregistrer' });
+  const articulation = page.getByLabel('Articulation');
+  // Ouverture : le dessin a le focus ; rien à enregistrer tant que rien ne change.
+  await expect(dessin).toBeFocused();
+  await expect(enregistrer).toBeDisabled();
   await sansDebordement(page, 'éditeur');
   await axe(page, 'éditeur');
 
-  // Au clavier : l’articulation choisie pivote, la mention se met à jour.
-  await page.getByLabel('Articulation').selectOption('main0');
+  // Au clavier : l’articulation choisie pivote et s’annonce ; [ et ] changent d’articulation ; défaire, refaire.
+  await articulation.selectOption('main0');
   await dessin.focus();
   await page.keyboard.press('Shift+ArrowUp');
   await page.keyboard.press('Shift+ArrowUp');
   await expect(page.getByRole('status').filter({ hasText: 'main proche' })).toHaveCount(1);
+  await expect(enregistrer).toBeEnabled();
+  await page.keyboard.press(']');
+  await expect(articulation).toHaveValue('coude1');
+  await page.keyboard.press('[');
+  await expect(articulation).toHaveValue('main0');
   await page.keyboard.press('r');
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('button', { name: 'Refaire' })).toBeEnabled();
+  await page.keyboard.press('Control+Shift+Z');
+  await expect(page.getByRole('button', { name: 'Refaire' })).toBeDisabled();
   await page.getByRole('button', { name: /Tourner la tête vers/ }).click();
 
-  // Au doigt ou à la souris : faire glisser le genou de la personne choisie.
-  const boite = (await dessin.boundingBox())!;
-  const genou = await page.locator('.editeur__point--choisi').nth(4).boundingBox();
-  if (genou) {
-    await page.mouse.move(genou.x + genou.width / 2, genou.y + genou.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(boite.x + boite.width * 0.2, boite.y + boite.height * 0.2, { steps: 5 });
-    await page.mouse.up();
-  }
+  // Butée : la cheville poussée vers l’avant, le genou s’arrête à son amplitude, dit dans la ligne d’état et annoncé.
+  await page.getByRole('button', { name: 'Défaut' }).click();
+  await glisser(page, (await page.locator('.editeur__point--choisi').nth(5).boundingBox())!, 0.95, 0.98);
+  await expect(etat).toHaveText(/^Amplitude atteinte : genou proche de (Léa|Sam) \(−5°\)$/);
+  await expect(page.getByRole('status').filter({ hasText: 'Amplitude atteinte' })).toHaveCount(1);
 
-  // Équipement : ajouter une table, la monter dans les calques, puis changer de vue.
-  await page.getByRole('combobox', { name: 'Ajouter' }).selectOption('table');
-  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  // Le genou suit le doigt sans sauter dessous : l’écart pris à l’appui est gardé.
+  await page.getByRole('button', { name: 'Défaut' }).click();
+  const genou = page.locator('.editeur__point--choisi').nth(4);
+  const g0 = (await genou.boundingBox())!;
+  const [x, y] = [g0.x + g0.width / 2 + 5, g0.y + g0.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 0.5, y + 0.5);
+  const g1 = (await genou.boundingBox())!;
+  expect(Math.hypot(g1.x - g0.x, g1.y - g0.y)).toBeLessThan(2);
+  const b = (await dessin.boundingBox())!;
+  await page.mouse.move(x + b.width * 0.15, y - b.height * 0.1, { steps: 5 });
+  await page.mouse.up();
+  await expect(articulation).toHaveValue('genou0');
+
+  // De face, pas d’amplitude : le genou passe la limite ; de retour de profil (aux flèches), l’alerte le dit et se corrige.
+  await page.getByRole('button', { name: 'Défaut' }).click();
+  await page.getByRole('radio', { name: 'Face' }).click();
+  await expect(page.getByText('Amplitudes non mesurées dans cette vue.')).toBeVisible();
+  await glisser(page, (await page.locator('.editeur__point--choisi').nth(4).boundingBox())!, 0.95, 0.98);
+  await page.getByRole('radio', { name: 'Face' }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('radio', { name: 'Profil' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Profil' })).toBeFocused();
+  const hors = page.getByRole('button', { name: /^Genou proche de (Léa|Sam)/ });
+  await hors.click();
+  await expect(articulation).toHaveValue('cheville0');
+  await page.getByRole('button', { name: 'Ramener dans l’amplitude' }).click();
+  await expect(hors).toHaveCount(0);
+
+  // Équipements : un bouton par type, l’ajouté est choisi ; il tourne (boutons, R, Maj+R), Suppr le retire, Échap le lâche.
+  await onglet(page, 'Équipements');
+  await page.getByRole('button', { name: 'Ajouter : Lit' }).click();
+  await expect(etat).toHaveText('Équipement : Lit');
+  await page.getByRole('button', { name: 'Tourner l’équipement de 15° à droite' }).click();
+  await expect(etat).toHaveText('Équipement : Lit · 15°');
+  await dessin.focus();
+  await page.keyboard.press('r');
+  await expect(etat).toHaveText('Équipement : Lit · 30°');
+  await page.keyboard.press('Shift+R');
+  await expect(etat).toHaveText('Équipement : Lit · 15°');
+  await page.getByRole('button', { name: 'Ajouter : Table' }).click();
+  await expect(etat).toHaveText('Équipement : Table');
+  await dessin.focus();
+  await page.keyboard.press('Delete');
+  await onglet(page, 'Calques');
+  await expect(page.getByRole('button', { name: 'Retirer : Table' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Retirer : Lit' })).toBeVisible();
+  await onglet(page, 'Équipements');
+  await page.getByRole('button', { name: 'Ajouter : Table' }).click();
+  await dessin.focus();
+  await page.keyboard.press('Escape');
+  await expect(etat).not.toContainText('Équipement');
+
+  // Calques : une pastille par personne ; un clic choisit la personne et l’articulation.
+  await onglet(page, 'Calques');
   await page.getByRole('button', { name: 'Monter : Table' }).click();
   await expect(page.getByRole('button', { name: 'Retirer : Table' })).toBeVisible();
+  await page.getByRole('button', { name: /^(Léa|Sam) : jambe éloignée$/ }).first().click();
+  await expect(etat).toContainText('genou éloigné');
+
+  // Vue de dessus : sans sol ; puis retour de profil.
   await page.getByRole('radio', { name: 'Dessus' }).click();
   await expect(page.getByRole('button', { name: 'Retirer : Sol' })).toHaveCount(0);
   await page.getByRole('radio', { name: 'Profil' }).click();
   await sansDebordement(page, 'éditeur modifié');
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
+
+  // Enregistrer : message, focus rendu au bouton « Retoucher le schéma ».
+  await enregistrer.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Schéma enregistré.' })).toBeVisible();
   await expect(page.getByText('Schéma retouché')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retoucher le schéma' })).toBeFocused();
   await axe(page, 'fiche retouchée');
 
-  // Réglages : export en clair, sans prénom.
+  // Réglages : export en clair, sans prénom, avec le lit tourné.
   await page.goto('./#reglages');
   await expect(page.getByText('1 schéma retouché.')).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter' }).first().click()]);
@@ -340,13 +433,51 @@ test('retoucher un schéma : pivot, tête, calques, vue, équipements, export (s
   const f = JSON.parse(texte);
   expect(f).toMatchObject({ app: 'braise', type: 'schemas-retouches', version: 1 });
   expect(f.schemas[0].schema.objets.some((o: { k: string }) => o.k === 'table')).toBe(true);
+  expect(f.schemas[0].schema.objets.some((o: { nom?: string; r?: number }) => o.nom === 'Lit' && o.r === 15)).toBe(true);
   expect(texte).not.toContain('Léa');
   await sansDebordement(page, 'réglages');
   await axe(page, 'réglages');
 
-  // Revenir au schéma d’origine.
+  // Revenir au schéma d’origine (menu « Plus d’actions » sur téléphone).
   await page.goto('./#fiche/position/chandelle');
   await page.getByRole('button', { name: 'Retoucher le schéma' }).click();
-  await page.getByRole('button', { name: 'Revenir au schéma d’origine' }).click();
+  await revenirOrigine(page);
+  await expect(page.getByRole('status').filter({ hasText: 'Schéma d’origine rétabli.' })).toBeVisible();
   await expect(page.getByText('Schéma retouché')).toHaveCount(0);
+});
+
+test('éditeur de schéma : quitter avec des changements, rétablir, retour à l’origine (spec 017)', async ({ page }) => {
+  await premierLancement(page);
+  await page.goto('./#fiche/position/missionnaire');
+  const retoucher = page.getByRole('button', { name: 'Retoucher le schéma' });
+  const enregistrer = page.getByRole('button', { name: 'Enregistrer' });
+  const abandon = page.getByRole('status').filter({ hasText: 'Retouche abandonnée.' });
+  await retoucher.click();
+  await expect(page.getByRole('application')).toBeFocused();
+  await page.keyboard.press('r');
+
+  // « Annuler » avec des changements : l’éditeur se ferme, le bandeau propose de rétablir.
+  await page.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(retoucher).toBeFocused();
+  await abandon.getByRole('button', { name: 'Rétablir' }).click();
+  await expect(enregistrer).toBeEnabled();
+  await enregistrer.click();
+  await expect(page.getByText('Schéma retouché')).toBeVisible();
+
+  // Revenu à la main au dessin d’origine : la retouche est retirée à l’enregistrement.
+  await retoucher.click();
+  await expect(enregistrer).toBeDisabled();
+  await page.getByRole('application').press('Shift+R');
+  await enregistrer.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Schéma d’origine rétabli.' })).toBeVisible();
+  await expect(page.getByText('Schéma retouché')).toHaveCount(0);
+
+  // Quitter la fiche avec des changements : « Rétablir » y ramène, l’éditeur ouvert sur le dessin laissé.
+  await retoucher.click();
+  await page.getByRole('application').press('r');
+  await page.evaluate(() => { location.hash = '#explorer/positions'; });
+  await abandon.getByRole('button', { name: 'Rétablir' }).click();
+  await expect(page).toHaveURL(/#fiche\/position\/missionnaire$/);
+  await expect(enregistrer).toBeEnabled();
+  await sansDebordement(page, 'éditeur rétabli');
 });

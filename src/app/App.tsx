@@ -37,7 +37,8 @@ export function App() {
 function Ecrans() {
   const { chemin } = useRoute();
   const [racine, sous] = chemin;
-  if (racine === 'fiche') return <Fiche />;
+  // Une fiche par adresse : passer d’une fiche à l’autre referme l’éditeur de schéma au lieu de le garder ouvert.
+  if (racine === 'fiche') return <Fiche key={chemin.join('/')} />;
   if (racine === 'editer') return <Editer key={chemin.join('/')} />;
   if (racine === 'reglages') return <Reglages />;
   if (racine === 'histoire') return <Lecture />;

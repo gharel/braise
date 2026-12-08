@@ -317,15 +317,33 @@ export function bornerJointure(p: Personne, j: Jointure, vue: Vue = 'profil'): P
   return r;
 }
 
-/** Après un geste : seules les jointures que le geste a changées sont ramenées dans leurs bornes. */
-export function borner(avant: Personne, apres: Personne, vue: Vue = 'profil'): Personne {
+/** Jointure que mesure le segment qui finit à chaque articulation de l’éditeur (l’inverse de BOUT). */
+export const JOINTURE_DE = Object.fromEntries(Object.entries(BOUT).map(([j, a]) => [a, j])) as Partial<Record<Articulation, Jointure>>;
+/** Articulation de l’éditeur où se trouve chaque jointure (le halo d’une butée s’y affiche). */
+export const LIEU: Record<Jointure, Articulation> = { hanche0: 'bassin', hanche1: 'bassin', genou0: 'genou0', genou1: 'genou1', cheville0: 'cheville0', cheville1: 'cheville1', epaule0: 'epaule', epaule1: 'epaule', coude0: 'coude0', coude1: 'coude1', cou: 'epaule' };
+
+/** Après un geste : seules les jointures que le geste a changées sont ramenées dans leurs bornes ; butee dit la première
+ * jointure arrêtée à sa limite, et à quel angle, pour l’annoncer. */
+export function bornerGeste(avant: Personne, apres: Personne, vue: Vue = 'profil'): { p: Personne; butee: { j: Jointure; angle: number } | null } {
   let q = apres;
+  let butee: { j: Jointure; angle: number } | null = null;
   for (const j of JOINTURES) {
     const v0 = angleDe(avant, j, vue);
     const v1 = angleDe(q, j, vue);
     if (v1 === null || (v0 !== null && Math.abs(norm(v1 - v0)) < 0.01)) continue;
-    q = bornerJointure(q, j, vue);
+    const r = bornerJointure(q, j, vue);
+    if (r !== q && !butee) butee = { j, angle: Math.round(angleDe(r, j, vue) ?? v1) };
+    q = r;
   }
+  return { p: q, butee };
+}
+
+export const borner = (avant: Personne, apres: Personne, vue: Vue = 'profil'): Personne => bornerGeste(avant, apres, vue).p;
+
+/** Ramène dans leurs bornes toutes les jointures qui en sortent (bouton « Ramener dans l’amplitude »). */
+export function ramener(p: Personne, vue: Vue = 'profil'): Personne {
+  let q = p;
+  for (let n = 0; n < 3 && horsLimites(q, vue).length; n++) for (const { j } of horsLimites(q, vue)) q = bornerJointure(q, j, vue);
   return q;
 }
 
@@ -374,6 +392,38 @@ export function deboutSchema(s: Schema): Schema {
     bras: [{ a: 90, b: 90 }, { a: 90, b: 90 }],
   });
   return { ...r, personnes: { A: debout(46, true), B: debout(82, false) } };
+}
+
+/** Bouton « Recadrer » : le dessin (personnes et équipements, sauf le sol) centré dans le cadre, à la même échelle ;
+ * de profil et de face, seulement de gauche à droite, pour garder les appuis au sol. */
+export function recadrer(s: Schema): Schema {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const voir = (p: Pt, m = 0) => { xs.push(p[0] - m, p[0] + m); ys.push(p[1] - m, p[1] + m); };
+  for (const q of ['A', 'B'] as Qui[]) {
+    const pts = placer(s.personnes[q]);
+    voir(pts.tete, ECHELLE.tete);
+    for (const p of [pts.bassin, pts.epaule, pts.nez, ...pts.genoux, ...pts.chevilles, ...pts.pieds, ...pts.coudes, ...pts.mains]) voir(p, EP.cuisse / 2);
+  }
+  for (const o of s.objets) if (o.k !== 'sol') coins(o).forEach((p) => voir(p));
+  const dx = r2(64 - (Math.min(...xs) + Math.max(...xs)) / 2);
+  const dy = s.vue === 'dessus' ? r2(64 - (Math.min(...ys) + Math.max(...ys)) / 2) : 0;
+  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return s;
+  const bouge = (p: Personne): Personne => ({ ...p, b: [r2(p.b[0] + dx), r2(p.b[1] + dy)] });
+  return { ...s, personnes: { A: bouge(s.personnes.A), B: bouge(s.personnes.B) }, objets: s.objets.map((o) => (o.k === 'sol' ? o : deplacerObjet(o, dx, dy))) };
+}
+
+/** Deux schémas qui se dessinent pareil : mêmes valeurs au centième près, quel que soit l’ordre des clés. */
+export function memeSchema(a: unknown, b: unknown): boolean {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 0.011;
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => memeSchema(x, b[i]));
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    const x = a as Record<string, unknown>;
+    const y = b as Record<string, unknown>;
+    const cles = new Set([...Object.keys(x), ...Object.keys(y)].filter((k) => x[k] !== undefined || y[k] !== undefined));
+    return [...cles].every((k) => memeSchema(x[k], y[k]));
+  }
+  return a === b;
 }
 
 // ───────────── Équipements
@@ -472,13 +522,59 @@ export function boite(o: Objet): [number, number, number, number] {
   }
 }
 
+// Rotation : les meubles posés à plat portent un angle r autour de leur centre ; le drap et la caresse tournent par leurs
+// deux bouts. Ce qui tient au sol ou au mur (table, marches, baignoire, douche, mur, sol) ne tourne pas.
+const A_PLAT = new Set<Objet['k']>(['meuble', 'lit', 'coussin', 'accoudoir', 'miroir']);
+export const tournable = (o: Objet) => A_PLAT.has(o.k) || o.k === 'habit' || o.k === 'trace';
+/** Rotation d’un équipement, en degrés (0 sans rotation). */
+export const rotationDe = (o: Objet): number => ('r' in o && typeof o.r === 'number' ? o.r : 0);
+
+export function centreDe(o: Objet): Pt {
+  const [x0, y0, x1, y1] = boite(o);
+  return [(x0 + x1) / 2, (y0 + y1) / 2];
+}
+
+/** Point p tourné de d degrés autour de c. */
+export function tournerPoint(p: Pt, c: Pt, d: number): Pt {
+  const a = d * RAD;
+  const [x, y] = [p[0] - c[0], p[1] - c[1]];
+  return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)];
+}
+
+/** Quatre coins d’un équipement à l’écran, rotation comprise. */
+export function coins(o: Objet): Pt[] {
+  const [x0, y0, x1, y1] = boite(o);
+  const c = centreDe(o);
+  return ([[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as Pt[]).map((p) => tournerPoint(p, c, rotationDe(o)));
+}
+
+/** Tourne un équipement de d degrés autour de son centre (sans effet sur ce qui ne tourne pas). */
+export function tournerObjet(o: Objet, d: number): Objet {
+  if (o.k === 'habit' || o.k === 'trace') {
+    const c = centreDe(o);
+    const [a, b] = [tournerPoint([o.x1, o.y1], c, d), tournerPoint([o.x2, o.y2], c, d)];
+    return { ...o, x1: r2(a[0]), y1: r2(a[1]), x2: r2(b[0]), y2: r2(b[1]) };
+  }
+  if (!A_PLAT.has(o.k)) return o;
+  const r = r2(norm(rotationDe(o) + d));
+  const n = { ...o, r } as Objet & { r?: number };
+  if (Math.abs(r) < 0.01) delete n.r;
+  return n;
+}
+
 export function contient(o: Objet, p: Pt, marge = 3): boolean {
   const [x0, y0, x1, y1] = boite(o);
-  return p[0] >= x0 - marge && p[0] <= x1 + marge && p[1] >= y0 - marge && p[1] <= y1 + marge;
+  const q = rotationDe(o) ? tournerPoint(p, centreDe(o), -rotationDe(o)) : p;
+  return q[0] >= x0 - marge && q[0] <= x1 + marge && q[1] >= y0 - marge && q[1] <= y1 + marge;
 }
 
 /** Poignée de taille (coin bas droit, bout d’un drap), ou null quand la taille ne se règle pas. */
 export function poignee(o: Objet): Pt | null {
+  const p = poigneeDroite(o);
+  return p && rotationDe(o) ? tournerPoint(p, centreDe(o), rotationDe(o)) : p;
+}
+
+function poigneeDroite(o: Objet): Pt | null {
   switch (o.k) {
     case 'sol':
     case 'mur':
@@ -535,8 +631,17 @@ export function redimensionner(o: Objet, p: Pt): Objet {
     case 'lit':
     case 'coussin':
     case 'accoudoir':
-    case 'miroir':
-      return { ...o, l: min(p[0] - o.x), h: min(p[1] - o.y) };
+    case 'miroir': {
+      const r = rotationDe(o);
+      if (!r) return { ...o, l: min(p[0] - o.x), h: min(p[1] - o.y) };
+      // Tourné : le coin opposé à la poignée reste en place à l’écran.
+      const coin = tournerPoint([o.x, o.y], centreDe(o), r);
+      const v = tournerPoint(p, coin, -r);
+      const l = min(v[0] - coin[0]);
+      const h = min(v[1] - coin[1]);
+      const c = tournerPoint([coin[0] + l / 2, coin[1] + h / 2], coin, r);
+      return { ...o, x: r2(c[0] - l / 2), y: r2(c[1] - h / 2), l, h };
+    }
     default:
       return o;
   }
@@ -565,6 +670,7 @@ export function schemaValide(x: unknown): x is Schema {
     if (!o || typeof o !== 'object' || !KS.has(o.k)) return false;
     for (const [k, v] of Object.entries(o)) if (k !== 'k' && k !== 'qui' && k !== 'nom' && !fini(v)) return false;
     if ('qui' in o && o.qui !== 'A' && o.qui !== 'B') return false;
+    if ('r' in o && !A_PLAT.has(o.k)) return false;
     if (o.nom !== undefined && (typeof o.nom !== 'string' || o.nom.length > 40)) return false;
   }
   if (!Array.isArray(s.ordre)) return false;

@@ -1,5 +1,19 @@
 # Journal
 
+## Non publiée
+
+- Éditeur de schéma revu d’après l’analyse commune aux éditeurs d’Acro, Braise et Fonte :
+  - barre du haut : Défaire et Refaire (libellés visibles), vue, Défaut, Recadrer (dessin recentré dans le cadre) ;
+  - sur téléphone et tablette : dessin fixé en haut (42 % de la hauteur) avec une ligne d’état (« Sam · genou proche · hanche 35° »), onglets Personne, Calques, Équipements et Options, barre Enregistrer et Annuler en bas ; sur ordinateur, barre d’actions fixée sous les réglages ;
+  - au doigt : tolérance de 22 px, points d’au moins 6 px, poignée d’au moins 12 px, le point ne saute plus sous le doigt ;
+  - butées visibles : « Amplitude atteinte » dans la ligne d’état, halo rouge et annonce ; alerte d’amplitude cliquable et bouton « Ramener dans l’amplitude » ; « Amplitudes non mesurées dans cette vue » de face et de dessus ;
+  - calques avec la pastille et l’initiale de chaque personne ; un clic choisit la personne et l’articulation ;
+  - équipements : un bouton par type, l’équipement ajouté est choisi ; meubles, lit, oreiller, dossier, miroir et drap tournent de 15° ; R tourne ce qui est choisi ;
+  - Enregistrer actif seulement après un changement, message avec Annuler ; la retouche est retirée si le dessin redevient l’original ; quitter avec des changements propose « Rétablir » ;
+  - clavier : flèches de 1 % du cadre (Maj : 5 %), [ et ], Échap, Suppr, R et Maj+R, Ctrl+Z, Ctrl+Maj+Z et Ctrl+Y, flèches dans les choix de personne et de vue ; « Raccourcis » dans Options ;
+  - à l’ouverture, défilement et focus sur le dessin ; à la fermeture, focus rendu à « Retoucher le schéma ».
+- Passer d’une fiche à l’autre referme l’éditeur au lieu de le garder ouvert.
+
 ## 0.6.1 (8 décembre 2026)
 
 - Schéma de la fiche plus grand (jusqu’à 560 px, toute la largeur sur téléphone).

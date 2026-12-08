@@ -190,3 +190,95 @@ describe('deboutSchema (bouton « Défaut »)', () => {
     }
   });
 });
+
+describe('éditeur : butées, rotation des équipements, recadrage (interface commune)', () => {
+  const debout: Personne = { b: [64, 70], t: -90, tete: -90, nez: 0, sg: -1, jambes: [{ a: 90, b: 90, c: 0 }, { a: 90, b: 90, c: 0 }], bras: [{ a: 90, b: 90 }, { a: 90, b: 90 }] };
+
+  it('dit quelle jointure s’arrête à sa limite, et à quel angle', async () => {
+    const { bornerGeste } = await import('./schema');
+    const g = bornerGeste(debout, pivoter(debout, 'cheville0', [108, 140])); // genou plié vers l’avant
+    expect(g.butee?.j).toBe('genou0');
+    expect(g.butee?.angle).toBe(LIMITES.genou[0]);
+    expect(bornerGeste(debout, pivoter(debout, 'cheville0', [60, 110])).butee).toBeNull();
+  });
+
+  it('relie chaque point à la jointure que son geste règle', async () => {
+    const { BOUT, JOINTURE_DE } = await import('./schema');
+    for (const [j, a] of Object.entries(BOUT)) expect(JOINTURE_DE[a]).toBe(j);
+    expect(JOINTURE_DE.bassin).toBeUndefined();
+  });
+
+  it('ramène toutes les jointures dans leur amplitude', async () => {
+    const { ramener } = await import('./schema');
+    const tordu: Personne = { ...debout, jambes: [{ a: 90, b: 30, c: -40 }, debout.jambes[1]] };
+    expect(horsLimites(tordu).length).toBeGreaterThan(0);
+    expect(horsLimites(ramener(tordu))).toEqual([]);
+  });
+
+  it('tourne un meuble autour de son centre, un drap par ses bouts, jamais une table', async () => {
+    const { centreDe, contient, poignee, rotationDe, tournerObjet } = await import('./schema');
+    const lit = nouvelEquipement('lit', 'dessus');
+    const t = tournerObjet(lit, 90);
+    expect(rotationDe(t)).toBe(90);
+    expect(centreDe(t)).toEqual(centreDe(lit));
+    expect(rotationDe(tournerObjet(t, -90))).toBe(0);
+    expect('r' in tournerObjet(t, -90)).toBe(false);
+    const oreiller = nouvelEquipement('oreiller', 'dessus'); // 16 × 40 en (8, 44)
+    const o = tournerObjet(oreiller, 90);
+    expect(contient(o, [16, 64], 0)).toBe(true);
+    expect(contient(o, [30, 64], 0)).toBe(true); // couché : plus large que haut
+    expect(contient(oreiller, [30, 64], 0)).toBe(false);
+    const pg = poignee(o)!;
+    expect(pg[0]).toBeCloseTo(-4, 1);
+    expect(pg[1]).toBeCloseTo(72, 1);
+    const drap = nouvelEquipement('drap', 'profil');
+    const d = tournerObjet(drap, 90);
+    expect(centreDe(d)).toEqual(centreDe(drap));
+    expect(d).toMatchObject({ x1: 64, x2: 64 });
+    const table = nouvelEquipement('table', 'profil');
+    expect(tournerObjet(table, 15)).toBe(table);
+  });
+
+  it('redimensionne un meuble tourné sans bouger son coin opposé', async () => {
+    const { coins, redimensionner, tournerObjet } = await import('./schema');
+    const o = tournerObjet(nouvelEquipement('fauteuil', 'profil'), 30);
+    const avant = coins(o)[0];
+    const r = redimensionner(o, [100, 120]);
+    const apres = coins(r)[0];
+    expect(apres[0]).toBeCloseTo(avant[0], 1);
+    expect(apres[1]).toBeCloseTo(avant[1], 1);
+  });
+
+  it('accepte une rotation sur un meuble, la refuse ailleurs', async () => {
+    const { tournerObjet } = await import('./schema');
+    const s = depuisPose(IDS[0]);
+    const a = ajouterObjet(s, tournerObjet(nouvelEquipement('lit', 'profil'), 15));
+    expect(schemaValide(a)).toBe(true);
+    expect(schemaValide(ajouterObjet(s, { ...nouvelEquipement('table', 'profil'), r: 15 } as never))).toBe(false);
+  });
+
+  it('recadre : centré de gauche à droite de profil, dans les deux sens de dessus', async () => {
+    const { recadrer } = await import('./schema');
+    const s = depuisPose(IDS[0]);
+    const decale = { ...s, personnes: { A: pivoter(s.personnes.A, 'bassin', [s.personnes.A.b[0] - 30, s.personnes.A.b[1]]), B: pivoter(s.personnes.B, 'bassin', [s.personnes.B.b[0] - 30, s.personnes.B.b[1]]) } };
+    const r = recadrer(decale);
+    expect(r.personnes.A.b[1]).toBe(decale.personnes.A.b[1]);
+    expect(r.personnes.A.b[0]).toBeGreaterThan(decale.personnes.A.b[0]);
+    expect(recadrer(r)).toBe(r);
+    expect(schemaValide(r)).toBe(true);
+    const d = changerVue(s, 'dessus');
+    const haut = { ...d, personnes: { A: pivoter(d.personnes.A, 'bassin', [d.personnes.A.b[0], d.personnes.A.b[1] - 20]), B: pivoter(d.personnes.B, 'bassin', [d.personnes.B.b[0], d.personnes.B.b[1] - 20]) } };
+    expect(recadrer(haut).personnes.A.b[1]).not.toBe(haut.personnes.A.b[1]);
+  });
+
+  it('reconnaît un schéma revenu à l’origine, quel que soit l’ordre des clés', async () => {
+    const { memeSchema } = await import('./schema');
+    const s = depuisPose(IDS[0]);
+    const aller = { ...s, personnes: { ...s.personnes, A: tournerPersonne(tournerPersonne(s.personnes.A, 15), -15) } };
+    expect(memeSchema(aller, s)).toBe(true);
+    const renverse = Object.fromEntries(Object.entries(s.personnes.A).reverse()) as unknown as Personne;
+    expect(memeSchema({ ...s, personnes: { ...s.personnes, A: renverse } }, s)).toBe(true);
+    expect(memeSchema({ ...s, personnes: { ...s.personnes, A: tournerPersonne(s.personnes.A, 15) } }, s)).toBe(false);
+    expect(memeSchema({ b: 1, a: [1, 2] }, { a: [1, 2.004], b: 1, c: undefined })).toBe(true);
+  });
+});

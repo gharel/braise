@@ -276,33 +276,75 @@ a.histoire:focus-visible, .lien-ligne:focus-visible { outline: 2px solid var(--r
 .plein .bandeau-annulable { bottom: calc(16px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .bandeau-annulable { bottom: 24px; } }
 
-/* Éditeur de schéma (spec 017) */
-.editeur { display: flex; flex-direction: column; gap: 12px; }
+/* Éditeur de schéma (spec 017), interface commune aux éditeurs (perso/docs/editeurs-schemas-ux.md) */
+.editeur { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 8px; }
 .editeur__barre { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.editeur__barre .ui-tabs { margin-left: auto; }
-.editeur__dessin { width: 100%; aspect-ratio: 1; border-radius: var(--radius-xl); background: var(--muted); overflow: hidden; }
+.editeur__vues { flex: 1 1 160px; max-width: 360px; }
+@media (max-width: 359px) {
+  .editeur__libelle { display: none; }
+  .editeur__outil { width: var(--control-h); min-width: var(--control-h); padding: 0; }
+}
+/* Téléphone et tablette : le dessin et sa ligne d’état restent en haut de l’écran, limités à 42 % de la hauteur. */
+.editeur__gauche { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-inline: -16px; padding: 4px 16px 6px; background: var(--background); border-bottom: 1px solid var(--border); }
+.editeur__dessin { width: min(100%, 42dvh); aspect-ratio: 1; margin-inline: auto; border-radius: var(--radius-xl); background: var(--muted); overflow: hidden; }
 .editeur__dessin svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: inherit; }
 .editeur__dessin svg:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .editeur__point { fill: var(--background); stroke: var(--muted-foreground); stroke-width: .5; opacity: .6; }
 .editeur__point--choisi { stroke: var(--foreground); opacity: 1; }
 .editeur__choix { fill: none; stroke: var(--foreground); stroke-width: .9; }
 .editeur__hors { fill: none; stroke: var(--destructive); stroke-width: .9; stroke-dasharray: 1.5 1; }
+.editeur__halo { fill: color-mix(in oklab, var(--destructive) 22%, transparent); stroke: var(--destructive); stroke-width: 1; pointer-events: none; animation: editeur-halo 900ms ease-out forwards; }
+@keyframes editeur-halo { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 .editeur__objet rect { fill: none; stroke: var(--foreground); stroke-width: .6; stroke-dasharray: 2 1.5; }
 .editeur__objet .editeur__poignee { fill: var(--background); stroke-dasharray: none; }
-.editeur__alerte { color: var(--destructive); }
-.editeur__bloc { display: flex; flex-direction: column; gap: 8px; }
+.editeur__etat { min-height: 1.45em; text-align: center; font-size: var(--text-sm); line-height: 1.45; color: var(--muted-foreground); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.editeur__etat--butee { color: var(--destructive); font-weight: 500; }
+.editeur__alerte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--destructive); }
+.editeur__hors-liste { list-style: none; display: flex; flex-direction: column; }
+.editeur__lien-hors { min-height: 32px; padding: 2px 0; border: 0; background: none; color: var(--destructive); font: inherit; font-size: var(--text-sm); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.editeur__bloc { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .editeur__titre { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
+.editeur__onglets .ui-tabs__trigger { padding-inline: 6px; }
+@media (max-width: 359px) { .editeur__onglets .ui-tabs__trigger { padding-inline: 2px; font-size: 13px; } }
 .editeur__calques { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .editeur__calque { display: flex; align-items: center; gap: 2px; border-radius: var(--radius-md); padding-left: 4px; }
 .editeur__calque--actif { background: var(--muted); }
-.editeur__calque-nom { flex: 1; min-width: 0; min-height: 36px; text-align: left; background: none; border: 0; color: inherit; font: inherit; font-size: var(--text-sm); cursor: pointer; overflow-wrap: anywhere; }
-.editeur__fin { padding-top: 4px; }
-.editeur__gauche, .editeur__droite { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.editeur__calque-nom { flex: 1; min-width: 0; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; font-size: var(--text-sm); cursor: pointer; overflow-wrap: anywhere; }
+.initiale--objet { background: var(--background); color: var(--muted-foreground); box-shadow: inset 0 0 0 1px var(--border); }
+.editeur__ajouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.editeur__ajouts .ui-btn { min-width: 0; padding-inline: 6px; gap: 4px; }
+.editeur__ajouts .ui-btn svg { width: 14px; height: 14px; }
+.editeur__choisi { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.editeur__raccourcis > summary { display: flex; align-items: center; min-height: 36px; font: 500 var(--text-sm) / 1.3 var(--font-sans); cursor: pointer; }
+.editeur__raccourcis dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 12px; margin: 4px 0 0; font-size: var(--text-xs); }
+.editeur__raccourcis dd { margin: 0 0 6px; color: var(--muted-foreground); }
+@media (min-width: 400px) {
+  .editeur__raccourcis dl { grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
+  .editeur__raccourcis dd { margin: 0; }
+}
+.editeur kbd { display: inline-block; min-width: 1.6em; padding: 1px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--muted); font: 500 11px / 1.4 var(--font-sans); text-align: center; }
+/* Barre d’actions : en bas de l’écran tant que l’éditeur est visible ; elle ne cache que les réglages qui défilent dessous. */
+.editeur__fin { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 4px -16px 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: var(--background); border-top: 1px solid var(--border); }
+.editeur__fin > .ui-btn:first-child { flex: 1 1 auto; }
+.editeur__plus { position: relative; }
+.editeur__plus > summary { list-style: none; }
+.editeur__plus > summary::-webkit-details-marker { display: none; }
+.editeur__menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 4; width: max-content; max-width: calc(100vw - 32px); padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg); }
+.editeur__gauche, .editeur__droite { min-width: 0; }
+/* Pendant la retouche, le bandeau « Annuler » flotte au-dessus de la barre d’actions au lieu de la cacher. */
+body:has(.editeur) .bandeau-annulable { bottom: calc(80px + env(safe-area-inset-bottom)); }
+.editeur__droite { display: flex; flex-direction: column; gap: 12px; }
+@media (pointer: coarse) {
+  .editeur__calque-nom, .editeur__lien-hors, .editeur__raccourcis > summary, .editeur .ui-tabs__trigger { min-height: 44px; }
+}
 /* Ordinateur : la page s’élargit pendant la retouche, le dessin reste visible à gauche des réglages. */
 @media (min-width: 1100px) {
   .app .contenu:has(.editeur) { max-width: 1100px; }
   .contenu:has(.editeur) { --contenu-max: 1100px; }
   .editeur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; align-items: start; }
   .editeur__barre { grid-column: 1 / -1; }
-  .editeur__gauche { position: sticky; top: 16px; }
+  .editeur__gauche { top: 16px; margin: 0; padding: 0; border: 0; }
+  .editeur__dessin { width: 100%; }
+  .editeur__droite { gap: 20px; }
+  .editeur__fin { margin-inline: 0; padding-inline: 0; }
 }

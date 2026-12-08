@@ -1,18 +1,19 @@
 import { ArrowLeftRight, Check, EyeOff, PenLine, Pencil, Shuffle, Star, Trash2, Undo2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { basculerStatut, supprimerMoment } from '@/app/actions';
+import { annoncerAnnulable } from '@/app/Annulable';
 import { EcranPlein } from '@/app/Coque';
 import { DialogueFait } from '@/app/DialogueFait';
 import { EditeurSchema } from '@/app/EditeurSchema';
 import { Icone } from '@/app/Icone';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, useRoute } from '@/app/route';
-import { modifier, useEtat } from '@/app/store';
+import { lireMemoire, modifier, useEtat } from '@/app/store';
 import { catalogue, nomDe, trouver } from '@/contenu';
 import { FAMILLES, type Niveau3, type Position } from '@/contenu/types';
 import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
 import { echanger, inverse } from '@/domaine/roles';
-import { depuisPose, type Schema } from '@/domaine/schema';
+import { depuisPose, memeSchema, type Schema } from '@/domaine/schema';
 import { permisParProfil } from '@/domaine/tirage';
 import { Flammes } from './Explorer';
 
@@ -37,7 +38,18 @@ export function Fiche() {
   const id = chemin[2];
   const el = trouver(etat, type, id);
   const [fait, setFait] = useState(false);
-  const [retouche, setRetouche] = useState(false);
+  // Retouche du schéma (spec 017) ; brouillon : une retouche abandonnée puis rétablie depuis le bandeau.
+  const [retouche, setRetouche] = useState(() => aRouvrir?.id === id);
+  const [brouillon, setBrouillon] = useState<Schema | null>(() => (aRouvrir?.id === id ? aRouvrir.schema : null));
+  const boutonRetoucher = useRef<HTMLButtonElement>(null);
+  const etaitOuvert = useRef(retouche);
+  useEffect(() => oublierRouverture(id), [id]);
+  useEffect(() => inscrireFiche(id, (b) => { setBrouillon(b); setRetouche(true); }), [id]);
+  // À la fermeture de l’éditeur, le focus revient au bouton « Retoucher le schéma ».
+  useEffect(() => {
+    if (etaitOuvert.current && !retouche) boutonRetoucher.current?.focus();
+    etaitOuvert.current = retouche;
+  }, [retouche]);
   if (!el) return <EcranPlein titre="Introuvable"><p className="vide">Cet élément n’existe plus.</p></EcranPlein>;
 
   const e = etatDe(etat, type, id);
@@ -64,19 +76,44 @@ export function Fiche() {
           {retouche ? (
             <EditeurSchema
               depart={etat.perso.schemas[el.item.pose]?.schema ?? depuisPose(el.item.pose)}
+              brouillon={brouillon}
               prenoms={{ A: inv ? p.b.prenom : p.a.prenom, B: inv ? p.a.prenom : p.b.prenom }}
               inverse={inv}
               retouche={!!etat.perso.schemas[el.item.pose]}
-              onEnregistrer={(s) => { enregistrerSchema(el.item.pose, s); setRetouche(false); }}
-              onAnnuler={() => setRetouche(false)}
-              onOrigine={() => { enregistrerSchema(el.item.pose, null); setRetouche(false); }}
+              onEnregistrer={(s) => {
+                const pose = el.item.pose;
+                const avant = etat.perso.schemas[pose] ?? null;
+                // Revenu au dessin d’origine : la retouche est retirée.
+                const origine = memeSchema(s, depuisPose(pose));
+                enregistrerSchema(pose, origine ? null : s);
+                setRetouche(false);
+                setBrouillon(null);
+                annoncerAnnulable(origine ? 'Schéma d’origine rétabli.' : 'Schéma enregistré.', () => remettreSchema(pose, avant));
+              }}
+              onQuitter={(b) => {
+                setRetouche(false);
+                setBrouillon(null);
+                if (b) annoncerAnnulable('Retouche abandonnée.', () => rouvrir(id, b), 'Rétablir');
+              }}
+              onAbandon={(b) => {
+                // Verrou ou écran leurre : rien à proposer.
+                if (lireMemoire().phase === 'pret') annoncerAnnulable('Retouche abandonnée.', () => rouvrir(id, b), 'Rétablir');
+              }}
+              onOrigine={() => {
+                const pose = el.item.pose;
+                const avant = etat.perso.schemas[pose] ?? null;
+                enregistrerSchema(pose, null);
+                setRetouche(false);
+                setBrouillon(null);
+                annoncerAnnulable('Schéma d’origine rétabli.', () => remettreSchema(pose, avant));
+              }}
             />
           ) : (
             <>
               <div className="dessin-grand"><Pictogramme pose={el.item.pose} nom={el.item.nom} inverse={inv} /></div>
               <div className="ligne-flex petit attenue" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
                 {etat.perso.schemas[el.item.pose] && <span className="ui-badge ui-badge--secondary">Schéma retouché</span>}
-                <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setRetouche(true)}><PenLine size={14} aria-hidden />Retoucher le schéma</button>
+                <button ref={boutonRetoucher} type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setRetouche(true)}><PenLine size={14} aria-hidden />Retoucher le schéma</button>
               </div>
             </>
           )}
@@ -149,12 +186,36 @@ export function Fiche() {
 
 /** Garde un schéma retouché (spec 017), ou revient au dessin d’origine (null). */
 function enregistrerSchema(pose: string, schema: Schema | null) {
+  remettreSchema(pose, schema ? { schema, date: new Date().toISOString() } : null);
+}
+
+/** Remet une retouche telle qu’elle était (bouton « Annuler » du bandeau), ou aucune. */
+function remettreSchema(pose: string, r: Etat['perso']['schemas'][string] | null) {
   modifier((x) => {
     const schemas = { ...x.perso.schemas };
-    if (schema) schemas[pose] = { schema, date: new Date().toISOString() };
+    if (r) schemas[pose] = r;
     else delete schemas[pose];
     return { ...x, perso: { ...x.perso, schemas } };
   });
+}
+
+/** Retouche abandonnée : « Rétablir » rouvre l’éditeur avec le dessin laissé, sur la fiche affichée ou en y revenant. */
+let aRouvrir: { id: string; schema: Schema } | null = null;
+const fichesAffichees = new Map<string, (schema: Schema) => void>();
+function inscrireFiche(id: string, rouvrirIci: (schema: Schema) => void) {
+  fichesAffichees.set(id, rouvrirIci);
+  return () => {
+    if (fichesAffichees.get(id) === rouvrirIci) fichesAffichees.delete(id);
+  };
+}
+function rouvrir(id: string, schema: Schema) {
+  const ici = fichesAffichees.get(id);
+  if (ici) return ici(schema);
+  aRouvrir = { id, schema };
+  aller(`fiche/position/${id}`);
+}
+function oublierRouverture(id: string) {
+  if (aRouvrir?.id === id) aRouvrir = null;
 }
 
 function POSITIONS_AUTRES(etat: Etat, id: string) {
