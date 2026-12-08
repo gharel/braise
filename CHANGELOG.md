@@ -1,6 +1,6 @@
 # Journal
 
-## Non publiée
+## 0.6.1 (8 décembre 2026)
 
 - Schéma de la fiche plus grand (jusqu’à 560 px, toute la largeur sur téléphone).
 - Éditeur sur deux colonnes sur ordinateur : la page s’élargit, le dessin reste visible à gauche des réglages.
