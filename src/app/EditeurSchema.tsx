@@ -54,7 +54,7 @@ import {
   type Vue,
 } from '@/domaine/schema';
 import { couleurs, traitSvg } from './Pictogramme';
-import { decalage, defaireGeste, historique, plusProche, poserEtat, refaireGeste, suiviButees, toleranceDessin, validerGeste, versDessin, vise, type Historique, type Point } from './editeur-schema';
+import { decalage, defaireGeste, historique, plusProche, poserEtat, refaireGeste, suiviButees, toleranceDessin, validerGeste, versDessin, vise, type Historique, type Point, type PointLu } from './editeur-schema';
 
 const NOM_ART: Record<Articulation, string> = {
   bassin: 'bassin', epaule: 'épaules', tete: 'tête', nez: 'regard',
@@ -62,8 +62,6 @@ const NOM_ART: Record<Articulation, string> = {
   genou1: 'genou éloigné', cheville1: 'cheville éloignée', pied1: 'pointe du pied éloigné',
   coude0: 'coude proche', main0: 'main proche', coude1: 'coude éloigné', main1: 'main éloignée',
 };
-/** Pt (lecture seule, domaine) vers Point (modifiable, module commun). */
-const enPoint = (p: Pt): Point => [p[0], p[1]];
 const maj = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Libellé de la liste, en casse de phrase ; le bassin dit ce qu’il fait. */
 const libelleArt = (a: Articulation) => (a === 'bassin' ? 'Bassin (déplace la personne)' : maj(NOM_ART[a]));
@@ -295,14 +293,14 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
     };
     // La poignée de l’équipement choisi d’abord.
     const pg = sel && poignee(sel);
-    if (iSel !== null && pg && plusProche([['poignee', enPoint(pg)]], pt, tol)) {
-      prendre({ avant: s, ecart: decalage(enPoint(pg), pt), q: qui, a: art, objet: { i: iSel, depart: pt, taille: true } });
+    if (iSel !== null && pg && plusProche([['poignee', pg]], pt, tol)) {
+      prendre({ avant: s, ecart: decalage(pg, pt), q: qui, a: art, objet: { i: iSel, depart: pt, taille: true } });
       return;
     }
     // L’articulation la plus proche ; à distance égale, la personne du dessus, et chez une même personne le côté proche.
     const candidats = [...dessus()].reverse().flatMap((q) => {
       const pts = placer(s.personnes[q]);
-      return articulations.map((a): readonly [{ q: Qui; a: Articulation }, Point] => [{ q, a }, enPoint(pointDe(pts, a))]);
+      return articulations.map((a): readonly [{ q: Qui; a: Articulation }, PointLu] => [{ q, a }, pointDe(pts, a)]);
     });
     const mieux = plusProche(candidats, pt, tol);
     if (mieux) {
