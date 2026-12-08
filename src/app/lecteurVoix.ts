@@ -52,7 +52,9 @@ export function lireSegments(segments: Segment[], o: OptionsVoix, onFin: () => v
     u.pitch = o.hauteur;
     u.onend = () => { if (mien === jeton) minuteur = window.setTimeout(() => suivant(i + 1), seg.pause); };
     u.onerror = () => { if (mien === jeton) { jeton++; onFin(); } };
-    s.speak(u);
+    // Navigateur piloté par un robot (tests) : la voix de Windows passe outre --mute-audio, on simule la fin.
+    if (navigator.webdriver) window.setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 0);
+    else s.speak(u);
   };
   suivant(0);
 }
