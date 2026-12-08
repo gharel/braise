@@ -85,7 +85,7 @@ export function EcranPlein({ titre, actions, children }: { titre: string; action
   return (
     <div className="coque" style={{ minHeight: '100dvh', height: 'auto', overflow: 'visible' }}>
       <EnteteRetour titre={titre} actions={actions} />
-      <main className="contenu" style={{ overflow: 'visible', maxWidth: 720, width: '100%', margin: '0 auto', paddingBottom: 'calc(32px + env(safe-area-inset-bottom))' }}>{children}</main>
+      <main className="contenu" style={{ overflow: 'visible', maxWidth: 'var(--contenu-max, 720px)', width: '100%', margin: '0 auto', paddingBottom: 'calc(32px + env(safe-area-inset-bottom))' }}>{children}</main>
       <div className="plein"><BandeauAnnulable /></div>
     </div>
   );

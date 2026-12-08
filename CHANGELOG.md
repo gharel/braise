@@ -1,5 +1,11 @@
 # Journal
 
+## Non publiée
+
+- Schéma de la fiche plus grand (jusqu’à 560 px, toute la largeur sur téléphone).
+- Éditeur sur deux colonnes sur ordinateur : la page s’élargit, le dessin reste visible à gauche des réglages.
+- Bouton « Défaut » : les deux personnes debout, de profil, face à face ; les équipements restent.
+
 ## 0.6.0 (8 décembre 2026)
 
 - Retoucher un schéma depuis sa fiche (spec 017) : chaque segment pivote autour de son articulation (hanche, genou, cheville, pied, épaule, coude, main, tête), le bassin déplace la personne, rotation par 15°, tête tournée vers l’avant ou l’arrière, amplitudes maximales des articulations, ordre des calques (parties de chaque personne et équipements), vue de profil, de face ou de dessus, équipements à ajouter, déplacer, redimensionner ou retirer (lit, oreiller, fauteuil, dossier, table, mur, marches, baignoire, douche, miroir, drap, sol).

@@ -360,6 +360,22 @@ export function changerVue(s: Schema, vue: Vue): Schema {
   return r;
 }
 
+/** Bouton « Défaut » de l’éditeur : les deux personnes debout, de profil, face à face sur le sol ; les équipements restent. */
+export function deboutSchema(s: Schema): Schema {
+  const r = changerVue(s, 'profil');
+  const y = SOL - CUISSE - TIBIA - EP.pied / 2;
+  const debout = (x: number, droite: boolean): Personne => ({
+    b: [x, y],
+    t: -90,
+    tete: -90,
+    nez: droite ? 0 : 180,
+    sg: droite ? -1 : 1,
+    jambes: [{ a: 90, b: 90, c: droite ? 0 : 180 }, { a: 90, b: 90, c: droite ? 0 : 180 }],
+    bras: [{ a: 90, b: 90 }, { a: 90, b: 90 }],
+  });
+  return { ...r, personnes: { A: debout(46, true), B: debout(82, false) } };
+}
+
 // ───────────── Équipements
 
 export type TypeEquipement = 'lit' | 'oreiller' | 'fauteuil' | 'dossier' | 'table' | 'mur' | 'marches' | 'baignoire' | 'douche' | 'miroir' | 'drap' | 'sol';
