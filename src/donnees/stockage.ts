@@ -47,7 +47,7 @@ export function completer(e?: Partial<Etat>): Etat {
   }));
   const statuts = Object.fromEntries(Object.entries(e.statuts ?? {}).map(([k, v]) => (k.startsWith('position:') ? [`position:${nv(k.slice(9))}`, v] : [k, v])));
   const defi = e.defi?.type === 'position' ? { ...e.defi, ref: nv(e.defi.ref) } : (e.defi ?? null);
-  return { ...vide, ...e, moments, statuts, defi, perso, reglages, jeux: { ...vide.jeux, ...e.jeux }, histoires: { ...vide.histoires, ...e.histoires } };
+  return { ...vide, ...e, moments, statuts, defi, perso, reglages, jeux: { ...vide.jeux, ...e.jeux }, histoires: { ...vide.histoires, ...e.histoires }, savoir: { ...vide.savoir, ...e.savoir } };
 }
 
 export async function ouvrir(paquet: Paquet, code: string): Promise<{ etat: Etat; cle: CryptoKey; sel: string }> {
@@ -119,6 +119,10 @@ export function fusionner(ici: Etat, venu: Etat): Etat {
       surprisesOuvertes: Math.max(ici.jeux.surprisesOuvertes, venu.jeux.surprisesOuvertes),
       quizMeilleur: Math.max(ici.jeux.quizMeilleur, venu.jeux.quizMeilleur),
     },
+    savoir: { lues: [...new Set([...ici.savoir.lues, ...venu.savoir.lues])], aRelire: [...new Set([...ici.savoir.aRelire, ...venu.savoir.aRelire])] },
+    bilans: parId(ici.bilans, venu.bilans),
+    debriefs: parId(ici.debriefs, venu.debriefs),
+    idees: parId(ici.idees, venu.idees),
     histoires: { ...ici.histoires, lues: [...new Set([...ici.histoires.lues, ...venu.histoires.lues])], lectures: { ...venu.histoires.lectures, ...ici.histoires.lectures } },
   };
 }

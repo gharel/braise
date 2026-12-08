@@ -17,7 +17,7 @@ describe('contenus des lots 2 et 3', () => {
   it('volumes', () => {
     expect(ENVIES).toHaveLength(120);
     expect(CARTES).toHaveLength(320);
-    expect(DEFIS).toHaveLength(150);
+    expect(DEFIS).toHaveLength(155);
     expect(SABLIER).toHaveLength(40);
     expect(QUESTIONS).toHaveLength(40);
     expect(NOUVELLES).toHaveLength(6);

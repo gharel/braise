@@ -1,5 +1,13 @@
 # Journal
 
+## 0.7.0 (8 décembre 2026)
+
+- Notions (spec 018) : onglet « Savoir » dans Explorer, 8 fiches courtes en quatre thèmes (Désir, Pratiques, Après, Cadre), notion du jour sur l’Accueil, « lue » et « à relire » ; 5 défis ajoutés (charge mentale, lenteur, soirée sans pénétration, débrief), 155 au total. Textes à relire.
+- Sans pénétration (spec 019) : réglage et interrupteur dans la roue, filtre dans Explorer, pastille sur la fiche, case dans l’éditeur de positions ; les jeux, les défis et les bonus écartent aussi les textes qui en évoquent une.
+- Bilan à deux, méthode KISS (spec 020) : dans Jeux, chacun écrit ses quatre colonnes à son tour, puis les deux listes s’affichent ; « Garder l’idée » pour un « commencer » ; archivé dans le Carnet.
+- Débrief après coup (spec 021) : réponses facultatives de chacun, idées à refaire, archivé dans le Carnet ; accessible depuis la roue.
+- Carnet : idées à essayer, bilans et débriefs ; l’export et la fusion les gardent.
+
 ## 0.6.0 (8 décembre 2026)
 
 - Retoucher un schéma depuis sa fiche (spec 017) : chaque segment pivote autour de son articulation (hanche, genou, cheville, pied, épaule, coude, main, tête), le bassin déplace la personne, rotation par 15°, tête tournée vers l’avant ou l’arrière, amplitudes maximales des articulations, ordre des calques (parties de chaque personne et équipements), vue de profil, de face ou de dessus, équipements à ajouter, déplacer, redimensionner ou retirer (lit, oreiller, fauteuil, dossier, table, mur, marches, baignoire, douche, miroir, drap, sol).

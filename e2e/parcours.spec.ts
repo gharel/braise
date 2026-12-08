@@ -350,3 +350,74 @@ test('retoucher un schéma : pivot, tête, calques, vue, équipements, export (s
   await page.getByRole('button', { name: 'Revenir au schéma d’origine' }).click();
   await expect(page.getByText('Schéma retouché')).toHaveCount(0);
 });
+
+test('notions, sans pénétration, bilan à deux, débrief (specs 018 à 021)', async ({ page }) => {
+  await premierLancement(page);
+
+  // Savoir : liste, fiche, marquée lue.
+  await page.goto('./#explorer/savoir');
+  await expect(page.getByRole('link', { name: /Le cerveau, premier organe/ })).toBeVisible();
+  await sansDebordement(page, 'savoir');
+  await axe(page, 'savoir');
+  await page.getByRole('link', { name: /Le cerveau, premier organe/ }).click();
+  await expect(page.getByRole('heading', { name: 'Le cerveau, premier organe' })).toBeVisible();
+  await page.getByRole('button', { name: 'Marquer comme lue' }).click();
+  await expect(page.getByRole('button', { name: 'Lue', exact: true })).toBeVisible();
+  await sansDebordement(page, 'notion');
+  await axe(page, 'notion');
+
+  // Accueil : notion du jour.
+  await page.goto('./#accueil');
+  await expect(page.getByText('Notion du jour')).toBeVisible();
+
+  // Sans pénétration : filtre d'Explorer et roue.
+  await page.goto('./#explorer/positions?sans=1');
+  await expect(page.getByRole('link', { name: 'Le massage du dos' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Le missionnaire' })).toHaveCount(0);
+  await page.goto('./#roue');
+  await page.getByRole('switch', { name: /Sans pénétration/ }).check();
+  await axe(page, 'roue sans pénétration');
+
+  // Bilan : A puis B, révélation, idée gardée, enregistrement dans le carnet.
+  await page.goto('./#jeux/bilan');
+  await page.getByRole('button', { name: 'Nouveau bilan' }).click();
+  await page.getByRole('button', { name: /C’est Léa, je commence/ }).click();
+  await page.getByRole('textbox').fill('Les massages du dimanche');
+  await page.getByRole('button', { name: 'Ajouter' }).click();
+  await expect(page.getByText('Les massages du dimanche')).toBeVisible();
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Colonne suivante' }).click();
+  await page.getByRole('textbox').fill('Un week-end sans écran');
+  await page.getByRole('button', { name: 'Ajouter' }).click();
+  await page.getByRole('button', { name: 'Colonne suivante' }).click();
+  await page.getByRole('button', { name: 'J’ai fini' }).click();
+  await expect(page.getByText(/Rendez le téléphone à Sam/)).toBeVisible();
+  await page.getByRole('button', { name: /C’est Sam, je commence/ }).click();
+  await expect(page.getByText('Les massages du dimanche')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Colonne suivante' }).click();
+  await page.getByRole('button', { name: 'J’ai fini' }).click();
+  await page.getByRole('button', { name: /Nous regardons ensemble/ }).click();
+  await expect(page.getByText('Les massages du dimanche')).toBeVisible();
+  await sansDebordement(page, 'bilan');
+  await axe(page, 'bilan');
+  await page.getByRole('button', { name: 'Garder l’idée' }).click();
+  await page.getByRole('button', { name: 'Enregistrer dans le Carnet' }).click();
+  await page.goto('./#carnet');
+  await expect(page.getByRole('heading', { name: 'Idées à essayer' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bilans et débriefs' })).toBeVisible();
+  await axe(page, 'carnet');
+
+  // Débrief : réponses facultatives, plus tard sans trace.
+  await page.goto('./#debrief');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: /C’est Léa, je commence/ }).click();
+  await page.getByRole('button', { name: 'Un geste' }).click();
+  await page.getByRole('button', { name: 'J’ai fini' }).click();
+  await page.getByRole('button', { name: /C’est Sam, je commence/ }).click();
+  await page.getByRole('button', { name: 'Voir nos réponses' }).click();
+  await page.getByRole('button', { name: /Nous regardons ensemble/ }).click();
+  await expect(page.getByText('Un geste')).toBeVisible();
+  await sansDebordement(page, 'débrief');
+  await axe(page, 'débrief');
+  await page.getByRole('button', { name: 'Enregistrer dans le Carnet' }).click();
+  await expect(page.getByText('Enregistré dans le Carnet.')).toBeVisible();
+});

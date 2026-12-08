@@ -194,6 +194,8 @@ export interface Position {
   besoin?: Support[];
   /** Rôle que prend d'habitude la femme dans un couple femme-homme (celui qui est pénétré) ; absent si symétrique. */
   femme?: 'A' | 'B';
+  /** Sans pénétration (spec 019) : absent, déduit de la famille (préliminaires = oui). */
+  sansPenetration?: boolean;
 }
 
 export interface Piece {

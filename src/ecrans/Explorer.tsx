@@ -10,13 +10,16 @@ import { useEtat } from '@/app/store';
 import { catalogue } from '@/contenu';
 import { FAMILLES, FAMILLES_LIEUX, NOMS_CHALEUR, type Chaleur, type Lieu, type Piece, type Position } from '@/contenu/types';
 import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
+import { positionSansPenetration } from '@/domaine/penetration';
 import { permisParProfil } from '@/domaine/tirage';
+import { Savoir } from './Savoir';
 
-const ONGLETS: { id: 'positions' | 'pieces' | 'lieux' | 'bonus'; nom: string }[] = [
+const ONGLETS: { id: 'positions' | 'pieces' | 'lieux' | 'bonus' | 'savoir'; nom: string }[] = [
   { id: 'positions', nom: 'Positions' },
   { id: 'pieces', nom: 'Pièces' },
   { id: 'lieux', nom: 'Lieux' },
   { id: 'bonus', nom: 'Bonus' },
+  { id: 'savoir', nom: 'Savoir' },
 ];
 
 export function Explorer() {
@@ -30,7 +33,7 @@ export function Explorer() {
           <button key={o.id} type="button" role="tab" className="ui-tabs__trigger" aria-selected={o.id === onglet} onClick={() => aller(`explorer/${o.id}`)}>{o.nom}</button>
         ))}
       </div>
-      {onglet === 'positions' ? <Positions params={params} /> : onglet === 'pieces' ? <Pieces /> : onglet === 'lieux' ? <Lieux /> : <Bonus />}
+      {onglet === 'positions' ? <Positions params={params} /> : onglet === 'pieces' ? <Pieces /> : onglet === 'lieux' ? <Lieux /> : onglet === 'savoir' ? <Savoir /> : <Bonus />}
     </>
   );
 }
@@ -109,13 +112,14 @@ function Positions({ params }: { params: URLSearchParams }) {
       if (params.get('difficulte') && String(x.difficulte) !== params.get('difficulte')) return false;
       if (params.get('mene') && x.mene !== params.get('mene')) return false;
       if (famille && x.famille !== famille) return false;
+      if (params.get('sans') && !positionSansPenetration(x)) return false;
       if (q && !norm(`${x.nom} ${x.autresNoms?.join(' ') ?? ''}`).includes(norm(q))) return false;
       return true;
     });
     return { liste, masquees, faites, total: visibles.length };
   }, [etat, params, famille, q]);
 
-  const actifs = (Object.keys(FILTRES) as CleFiltre[]).filter((k) => params.get(k)).length + (famille ? 1 : 0);
+  const actifs = (Object.keys(FILTRES) as CleFiltre[]).filter((k) => params.get(k)).length + (famille ? 1 : 0) + (params.get('sans') ? 1 : 0);
 
   return (
     <>
@@ -137,6 +141,7 @@ function Positions({ params }: { params: URLSearchParams }) {
               {FILTRES[k].map(([v, n]) => <button key={v} type="button" className="puce" aria-pressed={params.get(k) === v} onClick={() => changer(k, v)}>{k === 'mene' ? n.replace('A ', `${nomA} `).replace('B ', `${nomB} `) : n}</button>)}
             </div>
           ))}
+          <div className="puces"><button type="button" className="puce" aria-pressed={params.get('sans') === '1'} onClick={() => changer('sans', '1')}>Sans pénétration</button></div>
           <label className="champ"><span>Famille</span>
             <select className="ui-select" value={famille} onChange={(e) => changer('famille', e.target.value)}>
               <option value="">Toutes</option>
@@ -158,7 +163,7 @@ function Positions({ params }: { params: URLSearchParams }) {
 }
 
 function POSITIONS_PERMISES(etat: Etat): Position[] {
-  return catalogue(etat).positions.filter((x) => permisParProfil(etat, x.chaleur, x.themes));
+  return catalogue(etat).positions.filter((x) => permisParProfil(etat, x.chaleur, x.themes) && (!etat.reglages.sansPenetration || positionSansPenetration(x)));
 }
 
 function Tuile({ etat, x }: { etat: Etat; x: Position }) {

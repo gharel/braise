@@ -3,14 +3,16 @@ import type { Anatomie, Chaleur, Theme } from '@/contenu/types';
 import type { Carte, Envie, FaceDe, Question } from '@/contenu/types-jeux';
 import { graine } from './defi';
 import type { Etat, PartieEnvies, PartieQuiz, Qui, Reponse } from './etat';
+import { texteSansPenetration } from './penetration';
 import { anatomieOk } from './roles';
 import { permisParProfil } from './tirage';
 
-type AvecChaleur = { chaleur: Chaleur; themes?: Theme[]; joueur?: Anatomie; cible?: Anatomie; couple?: Anatomie[] };
+type AvecChaleur = { chaleur: Chaleur; themes?: Theme[]; joueur?: Anatomie; cible?: Anatomie; couple?: Anatomie[]; texte?: string };
 
 /** Ce que le profil permet (chaleur, thèmes, anatomie du couple), et au plus la chaleur choisie pour la partie. */
 export function permis<T extends AvecChaleur>(etat: Etat, liste: T[], chaleur?: Chaleur, joueur?: Qui): T[] {
-  return liste.filter((x) => permisParProfil(etat, x.chaleur, x.themes) && (!chaleur || x.chaleur <= chaleur) && anatomieOk(etat, x, joueur));
+  const sans = etat.reglages.sansPenetration;
+  return liste.filter((x) => (!sans || !x.texte || texteSansPenetration(x.texte)) && permisParProfil(etat, x.chaleur, x.themes) && (!chaleur || x.chaleur <= chaleur) && anatomieOk(etat, x, joueur));
 }
 
 export function melanger<T>(liste: T[], hasard = Math.random): T[] {

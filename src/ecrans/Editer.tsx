@@ -11,6 +11,7 @@ import { POSES } from '@/contenu/poses';
 import { FAMILLES, FAMILLES_LIEUX, NOMS_CHALEUR, SUPPORTS, type Bonus, type Chaleur, type Lieu, type Piece, type PoseId, type Position, type Support } from '@/contenu/types';
 import { BONUS_VIDE, LIEU_VIDE, PIECE_VIDE, POSITION_VIDE } from '@/contenu/vide';
 import { nouvelId, type Etat, type Perso } from '@/domaine/etat';
+import { positionSansPenetration } from '@/domaine/penetration';
 
 type Item = Position | Piece | Lieu | Bonus;
 const LISTE: Record<TypeEditable, 'positions' | 'pieces' | 'lieux' | 'bonus'> = { position: 'positions', piece: 'pieces', lieu: 'lieux', bonus: 'bonus' };
@@ -201,6 +202,10 @@ function ChampsPosition({ d, maj }: { d: Position; maj: (x: Partial<Position>) =
       <div className="dessin-grand" style={{ maxWidth: 160 }}><Pictogramme pose={d.pose} /></div>
       <Champ nom="Comment faire (A et B désignent les partenaires)"><textarea className="ui-textarea" rows={5} value={d.comment} onChange={(e) => maj({ comment: e.target.value })} /></Champ>
       <Champ nom="Astuce"><textarea className="ui-textarea" rows={2} value={d.astuce} onChange={(e) => maj({ astuce: e.target.value })} /></Champ>
+      <label className="reglage" style={{ borderBottom: 0, padding: 0 }}>
+        <div>Sans pénétration<br /><span className="tres-petit attenue">Pour le filtre « sans pénétration ».</span></div>
+        <input type="checkbox" role="switch" className="ui-switch" checked={positionSansPenetration(d)} onChange={(e) => maj({ sansPenetration: e.target.checked })} />
+      </label>
       <Supports nom="Il faut" aide="Un seul suffit. Rien de coché : possible partout (debout, par exemple)." valeur={d.besoin} onChange={(v) => maj({ besoin: v })} />
     </>
   );

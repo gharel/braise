@@ -2,10 +2,11 @@ import { FerrisWheel, Lock, LockOpen } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { DialogueFait } from '@/app/DialogueFait';
 import { aller, remplacerParams, useRoute } from '@/app/route';
-import { useEtat } from '@/app/store';
+import { modifier, useEtat } from '@/app/store';
 import { catalogue, nomDe } from '@/contenu';
 import type { Bonus } from '@/contenu/types';
 import { cle, type Etat, type TypeElement } from '@/domaine/etat';
+import { positionSansPenetration, texteSansPenetration } from '@/domaine/penetration';
 import { candidatsAutorises, compatible, permisParProfil, segments, tirer, type Candidat } from '@/domaine/tirage';
 
 type Mode = 'tout' | 'position' | 'piece' | 'lieu';
@@ -19,7 +20,7 @@ const MODES: { id: Mode; nom: string }[] = [
 function candidats(etat: Etat, type: TypeElement): Candidat[] {
   const c = catalogue(etat);
   const liste: Candidat[] = type === 'position'
-    ? c.positions.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes, besoin: x.besoin }))
+    ? c.positions.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes, besoin: x.besoin, penetrant: !positionSansPenetration(x) }))
     : type === 'piece'
       ? c.pieces.map((x) => ({ type, id: x.id, themes: x.themes, offre: x.offre }))
       : c.lieux.map((x) => ({ type, id: x.id, chaleur: x.chaleur, themes: x.themes, offre: x.offre }));
@@ -49,7 +50,7 @@ export function Roue() {
   const [fait, setFait] = useState(false);
   const minuteur = useRef<number | undefined>(undefined);
 
-  const bonusPermis = useMemo(() => catalogue(etat).bonus.filter((b) => permisParProfil(etat, b.chaleur, b.themes)), [etat]);
+  const bonusPermis = useMemo(() => catalogue(etat).bonus.filter((b) => permisParProfil(etat, b.chaleur, b.themes) && (!etat.reglages.sansPenetration || texteSansPenetration(b.texte))), [etat]);
   const typeRoue: TypeElement = mode === 'tout' ? 'position' : mode;
 
   const lancer = () => {
@@ -109,6 +110,11 @@ export function Roue() {
         {MODES.map((m) => <button key={m.id} type="button" role="tab" className="ui-tabs__trigger" aria-selected={m.id === mode} onClick={() => { remplacerParams('roue', new URLSearchParams(m.id === 'tout' ? '' : `mode=${m.id}`)); setTirage({ endroit: null, position: null, bonus: null }); setRoue({ segs: [], angle: roue.angle }); }}>{m.nom}</button>)}
       </div>
 
+      <label className="reglage" style={{ borderBottom: 0, padding: 0 }}>
+        <div>Sans pénétration<br /><span className="tres-petit attenue">La roue et les jeux écartent ce qui en comporte.</span></div>
+        <input type="checkbox" role="switch" className="ui-switch" checked={Boolean(etat.reglages.sansPenetration)} onChange={(e) => modifier((x) => ({ ...x, reglages: { ...x.reglages, sansPenetration: e.target.checked } }))} />
+      </label>
+
       <div className="roue-zone">
         <svg className="pointeur" viewBox="0 0 22 20" aria-hidden><path d="M0 0h22L11 20z" /></svg>
         <DessinRoue etat={etat} segs={roue.segs} angle={roue.angle} type={typeRoue} />
@@ -127,12 +133,13 @@ export function Roue() {
       {pret && (
         <div className="rangee">
           <button type="button" className="ui-btn ui-btn--outline" onClick={() => setFait(true)}>C’est fait</button>
+          <a className="ui-btn ui-btn--ghost" href="#debrief">Débrief</a>
           {elements.map((x) => <button key={x.ref} type="button" className="ui-btn ui-btn--ghost" onClick={() => aller(`fiche/${x.type}/${x.ref}`)}>Voir : {nomDe(etat, x.type, x.ref)}</button>)}
         </div>
       )}
       <p className="tres-petit attenue" style={{ textAlign: 'center' }}>
         {mode === 'tout' ? 'Touchez un rouleau pour le garder au prochain lancer. ' : ''}
-        Jamais de « pas pour nous » ; ce que vous avez fait ces deux dernières semaines sort moins souvent.
+        Jamais de « pas pour nous » ; ce que vous avez fait ces deux dernières semaines sort moins souvent. Un mot d’arrêt ou un « on ralentit » vaut à tout moment, et aucun orgasme n’est obligatoire.
       </p>
       <DialogueFait ouvert={fait} elements={elements} onFerme={() => setFait(false)} />
     </>
