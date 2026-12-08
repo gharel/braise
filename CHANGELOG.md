@@ -1,6 +1,6 @@
 # Journal
 
-## Non publiée
+## 0.7.0 (8 décembre 2026)
 
 - Éditeur de schéma revu d’après l’analyse commune aux éditeurs d’Acro, Braise et Fonte :
   - barre du haut : Défaire et Refaire (libellés visibles), vue, Défaut, Recadrer (dessin recentré dans le cadre) ;
