@@ -6,12 +6,12 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État du projet
 
-Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge braise (teinte 22), specs 001 à 008 (`docs/PLAN.md` § 3 et § 12). Dépôt public `gharel/braise` (MIT), publié sur https://gharel.github.io/braise/ par GitHub Actions depuis `main`. Version 0.8.0 du 8 décembre 2026 : lots 1 à 3 codés, puis specs 009 à 022 : rôles, roue cohérente, personnalisation, ton cru au Brûlant selon `docs/ton-des-contenus.md` (009) ; schémas carrés à échelle unique, quatre membres, coudes, testés (010 à 016) ; schémas retouchables dans la fiche, exportés depuis les Réglages, éditeur commun avec Acro et Fonte en 0.7.1 (017) ; notions, sans pénétration, bilan KISS, débrief (018 à 021) ; retouches reportées dans l’appli par script (022). Non codés : saisons de la spec 005, spec 008. Contenus écrits pour l’appli et **à relire** par l’utilisateur : 80 positions, 12 pièces, 40 lieux, 40 bonus, 120 envies, 320 cartes, 155 défis, dés, 40 consignes de massage, 40 questions, 12 histoires, 4 gabarits et 8 notions. Pas encore vérifié : un vrai iPhone.
+Validé le 5 décembre 2026 : nom **Braise**, icône n° 2 « flammes », rouge braise (teinte 22), specs 001 à 008 (`docs/PLAN.md` § 3 et § 12). Dépôt public `gharel/braise` (MIT), publié sur https://gharel.github.io/braise/ par GitHub Actions depuis `main`. Version 0.8.1 du 12 décembre 2026 (écran de lancement) : lots 1 à 3 codés, puis specs 009 à 022 : rôles, roue cohérente, personnalisation, ton cru au Brûlant selon `docs/ton-des-contenus.md` (009) ; schémas carrés à échelle unique, quatre membres, coudes, testés (010 à 016) ; schémas retouchables dans la fiche, exportés depuis les Réglages, éditeur commun avec Acro et Fonte en 0.7.1 (017) ; notions, sans pénétration, bilan KISS, débrief (018 à 021) ; retouches reportées dans l’appli par script (022). Non codés : saisons de la spec 005, spec 008. Contenus écrits pour l’appli et **à relire** par l’utilisateur : 80 positions, 12 pièces, 40 lieux, 40 bonus, 120 envies, 320 cartes, 155 défis, dés, 40 consignes de massage, 40 questions, 12 histoires, 4 gabarits et 8 notions. Pas encore vérifié : un vrai iPhone.
 
 ## Organisation prévue
 
 ```
-index.html                Page unique (CSP, darkreader-lock, public/theme.js : thème et mode discret avant affichage)
+index.html                Page unique (CSP, darkreader-lock, écran de lancement #lancement retiré par main.tsx, public/theme.js : thème et mode discret avant affichage)
 src/main.tsx              Démarrage : styles, thème, service worker, application
 src/app/                  Coque, navigation par ancre, verrou, premier lancement, réglages
 src/app/editeur-schema.ts  Code commun des éditeurs de schémas : copie identique de perso/socle/editeur-schema.ts, ne pas modifier ici (vérifier avec cmp)

@@ -20,6 +20,8 @@ try {
   f.href = base + (discret ? 'discret.svg' : 'favicon.svg');
   document.head.appendChild(f);
   if (discret) {
+    // Écran de lancement neutre (index.html).
+    document.documentElement.dataset.discret = '1';
     document.title = 'Carnet';
     var t = document.createElement('meta');
     t.name = 'apple-mobile-web-app-title';

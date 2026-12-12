@@ -1,5 +1,9 @@
 # Journal
 
+## 0.8.1 (12 décembre 2026)
+
+- Écran de lancement, comme Hometastic : icône, nom et barre d’avancement dès l’ouverture, retirés en fondu une fois les données lues (écran du code ou accueil). En mode discret, il affiche l’icône grise et « Carnet », jamais « Braise ».
+
 ## 0.8.0 (8 décembre 2026)
 
 - Schémas retouchés reportés dans l’appli (spec 022) : `node scripts/appliquer-schemas.mjs <export>` range les schémas exportés depuis les Réglages dans `src/contenu/schemas-retouches.json`, qui devient le dessin de l’appli (vignette, fiche, éditeur, « schéma d’origine »). Le script dit ce qui est nouveau, remplacé ou inchangé, et signale une amplitude dépassée, un contact perdu ou une sortie du cadre ; `--retirer` rétablit le dessin de `poses.ts`.

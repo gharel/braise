@@ -23,6 +23,11 @@ export function useMemoire(): Memoire {
 }
 export const useEtat = () => useMemoire().etat;
 export const lireMemoire = () => m;
+/** Abonnement hors React (écran de lancement) ; renvoie la fonction qui l’arrête. */
+export function surChangement(f: () => void): () => void {
+  abonnes.add(f);
+  return () => abonnes.delete(f);
+}
 
 export async function demarrer(): Promise<void> {
   const l = await lire();

@@ -552,3 +552,21 @@ test('notions, sans pénétration, bilan à deux, débrief (specs 018 à 021)', 
   await page.getByRole('button', { name: 'Enregistrer dans le Carnet' }).click();
   await expect(page.getByText('Enregistré dans le Carnet.')).toBeVisible();
 });
+
+test('écran de lancement : Braise, puis Carnet en mode discret, retiré une fois les données lues', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Bienvenue à vous deux' })).toBeVisible();
+  await expect(page.locator('#lancement')).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem('braise:discret', '1'));
+  // Écran figé : le code de l’appli n’est pas chargé, l’écran de lancement reste visible.
+  await page.route('**/assets/*.js', (r) => r.abort());
+  await page.reload();
+  const l = page.locator('#lancement');
+  await expect(l.getByText('Carnet')).toBeVisible();
+  await expect(l.getByText('Braise')).toBeHidden();
+  await expect(l.locator('img.lancement-discret')).toBeVisible();
+  await page.evaluate(() => localStorage.removeItem('braise:discret'));
+  await page.reload();
+  await expect(l.getByText('Braise')).toBeVisible();
+  await expect(l.getByText('Carnet')).toBeHidden();
+});
