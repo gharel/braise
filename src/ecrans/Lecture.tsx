@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Minus, Play, Plus, Settings2, Square, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EcranPlein } from '@/app/Coque';
+import { NumeroElement } from '@/app/NumeroElement';
 import { arreterVoix, lireSegments, useVoixFr } from '@/app/lecteurVoix';
 import { aller, useRoute } from '@/app/route';
 import { modifier, useEtat } from '@/app/store';
@@ -82,6 +83,7 @@ export function Lecture() {
           {l && <button type="button" className="ui-btn ui-btn--lg" onClick={() => commencer(true)}>Reprendre</button>}
           <button type="button" className={`ui-btn ui-btn--lg${l ? ' ui-btn--outline' : ''}`} onClick={() => commencer(false)}>{l ? 'Recommencer' : lue ? 'Relire' : 'Commencer'}</button>
         </div>
+        <NumeroElement type="histoire" num={h.num} id={h.id} />
       </EcranPlein>
     );
   }

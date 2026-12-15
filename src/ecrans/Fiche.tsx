@@ -6,6 +6,7 @@ import { EcranPlein } from '@/app/Coque';
 import { DialogueFait } from '@/app/DialogueFait';
 import { EditeurSchema } from '@/app/EditeurSchema';
 import { Icone } from '@/app/Icone';
+import { NumeroElement } from '@/app/NumeroElement';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, useRoute } from '@/app/route';
 import { lireMemoire, modifier, useEtat } from '@/app/store';
@@ -181,6 +182,7 @@ export function Fiche() {
           </ul>
         </section>
       )}
+      <NumeroElement type={type} num={el.item.num} id={id} />
       <DialogueFait ouvert={fait} elements={[{ type, ref: id }]} onFerme={() => setFait(false)} />
     </EcranPlein>
   );

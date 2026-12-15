@@ -1,6 +1,7 @@
 import { BookOpen, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { EcranPlein } from '@/app/Coque';
+import { NumeroElement } from '@/app/NumeroElement';
 import { aller, remplacerParams, useRoute } from '@/app/route';
 import { modifier, useEtat } from '@/app/store';
 import { NOTIONS, THEMES_NOTIONS, type Notion } from '@/contenu/notions';
@@ -24,7 +25,7 @@ export function Savoir() {
     if (!valeur || n.get(cle) === valeur) n.delete(cle); else n.set(cle, valeur);
     remplacerParams('explorer/savoir', n);
   };
-  const liste = notionsPermises(etat).filter((n) => (!theme || n.theme === theme) && (!q || norm(`${n.titre} ${n.texte.join(' ')}`).includes(norm(q))));
+  const liste = notionsPermises(etat).filter((n) => (!theme || n.theme === theme) && (!q || norm(`${n.titre} ${n.texte.join(' ')}`).includes(norm(q)) || q.trim().replace(/^n°\s*/i, '') === String(n.num)));
   return (
     <>
       <p className="petit attenue">Des repères courts pour parler, essayer et se sentir bien ensemble. Rien n’est une norme.</p>
@@ -79,6 +80,7 @@ export function FicheNotion() {
         <button type="button" className="ui-btn ui-btn--ghost" aria-pressed={aRelire} onClick={() => maj((s) => ({ ...s, aRelire: basculer(s.aRelire, n.id) }))}>{aRelire ? 'À relire (retirer)' : 'À relire'}</button>
       </div>
       <p className="tres-petit attenue">Texte écrit pour Braise, en cours de relecture. Ces repères ne remplacent pas un avis médical.</p>
+      <NumeroElement type="notion" num={n.num} id={n.id} />
     </EcranPlein>
   );
 }

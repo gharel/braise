@@ -4,6 +4,7 @@ import type { Nouvelle } from './types-histoires';
 export const NOUVELLES: Nouvelle[] = [
   {
     id: 'la-valise-dans-l-entree',
+    num: 1,
     format: 'nouvelle',
     titre: 'La valise dans l’entrée',
     resume: 'Après un an passé de l’autre côté de l’océan, Gaspard rentre un soir de novembre, et Elias réapprend une peau qu’il croyait connaître par cœur.',
@@ -26,6 +27,7 @@ export const NOUVELLES: Nouvelle[] = [
   },
   {
     id: 'entre-paris-et-la-mer',
+    num: 2,
     format: 'nouvelle',
     titre: 'Entre Paris et la mer',
     resume: 'Dans un compartiment de train de nuit réservé pour eux seuls, Anaïs et Mathéo découvrent que les rails ont un rythme et que les caresses ont un autre goût quand il faut les taire.',
@@ -52,6 +54,7 @@ export const NOUVELLES: Nouvelle[] = [
   },
   {
     id: 'cinq-heures-sur-le-toit',
+    num: 3,
     format: 'nouvelle',
     titre: 'Cinq heures, sur le toit',
     resume: 'Une nuit de juillet sans sommeil, un couple monte sur sa petite terrasse au sommet de l’immeuble pour attendre ensemble le premier rayon du jour, et jouir avant lui.',
@@ -81,6 +84,7 @@ export const NOUVELLES: Nouvelle[] = [
   },
   {
     id: 'etude-en-ocre',
+    num: 4,
     format: 'nouvelle',
     titre: 'Étude en ocre',
     resume: 'Après six ans de refus, Bastien accepte enfin de poser nu pour Nour dans son atelier, et la séance change de sujet quand le pinceau quitte la toile pour sa peau.',
@@ -111,6 +115,7 @@ export const NOUVELLES: Nouvelle[] = [
   },
   {
     id: 'le-grenier-sous-l-orage',
+    num: 5,
     format: 'nouvelle',
     titre: 'Le grenier sous l’orage',
     resume: 'Un soir d’été, dans une vieille maison de campagne, Romane et Léa montent fermer les volets du grenier au moment où l’orage éclate, et ne redescendent que bien après la dernière goutte.',
@@ -142,6 +147,7 @@ export const NOUVELLES: Nouvelle[] = [
   },
   {
     id: 'le-mot-de-neige',
+    num: 6,
     format: 'nouvelle',
     titre: 'Le mot de neige',
     resume: 'Bloqués par la tempête dans un chalet d’altitude, Raphaël et Idris choisissent un mot pour tout arrêter, puis une écharpe de laine pour ne plus rien voir, et Raphaël ose enfin demander ce qu’il veut.',

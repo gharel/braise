@@ -9,6 +9,13 @@ import type { Bonus, Lieu, Piece, Position } from './types';
 
 export { BONUS, LIEUX, PIECES, POSITIONS };
 
+/** Prochain numéro d'un type : max + 1 sur les éléments de l'appli et ceux du couple (les suppressions gardent leur numéro). */
+export function prochainNum(type: TypeEditable, perso: Etat['perso']): number {
+  const base: { num: number }[] = type === 'position' ? POSITIONS : type === 'piece' ? PIECES : type === 'lieu' ? LIEUX : BONUS;
+  const ajouts: { num?: number }[] = type === 'position' ? perso.positions : type === 'piece' ? perso.pieces : type === 'lieu' ? perso.lieux : perso.bonus;
+  return Math.max(0, ...base.map((x) => x.num), ...ajouts.map((x) => x.num ?? 0)) + 1;
+}
+
 export type TypeEditable = TypeElement | 'bonus';
 
 /** Éléments de l'appli d'un type, modifications du couple appliquées, suppressions retirées, ajouts à la fin. */

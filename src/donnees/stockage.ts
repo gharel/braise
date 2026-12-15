@@ -1,6 +1,7 @@
 // Stockage local (ADR 0002) : un document dans IndexedDB, en clair ou chiffré par le code.
 import Dexie, { type Table } from 'dexie';
 import { chiffrer, dechiffrer, deriverCle, nouveauSel, type Paquet } from '@/domaine/crypto';
+import { prochainNum } from '@/contenu';
 import { RENOMMEES } from '@/contenu/positions';
 import { POSITION_VIDE } from '@/contenu/vide';
 import { etatVide, type Etat } from '@/domaine/etat';
@@ -39,6 +40,11 @@ export function completer(e?: Partial<Etat>): Etat {
   perso.schemas = sansRetouchesInutiles(perso.schemas);
   // 0.1 et 0.2 : positions perso réduites à { id, nom, comment }.
   perso.positions = perso.positions.map((p) => ({ ...POSITION_VIDE, ...p, astuce: p.astuce ?? '', enchainer: p.enchainer ?? [] }));
+  // 0.8.2 : numéro d’identification (num) des éléments du couple, max + 1 par type pour ceux qui n’en ont pas.
+  for (const [cle, type] of [['positions', 'position'], ['pieces', 'piece'], ['lieux', 'lieu'], ['bonus', 'bonus']] as const) {
+    const liste = perso[cle] as { num?: number }[];
+    perso[cle] = liste.map((x) => (x.num ? x : { ...x, num: prochainNum(type, perso) })) as never;
+  }
   const reglages = { ...vide.reglages, ...e.reglages };
   if (!reglages.sortieRapideChoisie) reglages.sortieRapide = false;
   // 0.3.0 : positions fusionnées ou retirées, leurs moments et statuts suivent le nouvel id.

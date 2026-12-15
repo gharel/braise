@@ -42,6 +42,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Face à face (7)
   {
     id: 'missionnaire',
+    num: 1,
     nom: 'Le missionnaire',
     famille: 'face-a-face',
     pose: 'face-a-face',
@@ -59,6 +60,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'alignement',
+    num: 2,
     nom: 'L’alignement',
     autresNoms: ['CAT', 'technique d’alignement coïtal'],
     famille: 'face-a-face',
@@ -77,6 +79,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'ancre',
+    num: 3,
     nom: 'L’ancre',
     famille: 'face-a-face',
     pose: 'ancre',
@@ -94,6 +97,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'etau',
+    num: 4,
     nom: 'L’étau',
     famille: 'face-a-face',
     pose: 'etau',
@@ -111,6 +115,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'missionnaire-inverse',
+    num: 5,
     nom: 'Le missionnaire inversé',
     famille: 'face-a-face',
     pose: 'missionnaire-inverse',
@@ -128,6 +133,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'livre-ouvert',
+    num: 6,
     nom: 'Le livre ouvert',
     famille: 'face-a-face',
     pose: 'livre-ouvert',
@@ -145,6 +151,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'diamant',
+    num: 7,
     nom: 'Le diamant',
     famille: 'face-a-face',
     pose: 'diamant',
@@ -165,6 +172,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Cuillère (5)
   {
     id: 'cuillere',
+    num: 8,
     nom: 'La cuillère',
     famille: 'cuillere',
     pose: 'cuillere',
@@ -182,6 +190,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'cuillere-genou-leve',
+    num: 9,
     nom: 'La cuillère genou levé',
     famille: 'cuillere',
     pose: 'cuillere-genou-leve',
@@ -199,6 +208,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'cuillere-bascule',
+    num: 10,
     nom: 'La bascule',
     autresNoms: ['la cuillère pliée'],
     famille: 'cuillere',
@@ -217,6 +227,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'cuillere-au-reveil',
+    num: 11,
     nom: 'La cuillère au réveil',
     famille: 'cuillere',
     pose: 'cuillere-au-reveil',
@@ -234,6 +245,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'cuillere-anale',
+    num: 12,
     nom: 'La cuillère anale',
     famille: 'cuillere',
     pose: 'cuillere-anale',
@@ -255,6 +267,7 @@ export const POSITIONS: Position[] = [
   // ───────────── À califourchon (8)
   {
     id: 'amazone',
+    num: 13,
     nom: 'L’amazone',
     autresNoms: ['l’Andromaque', 'la cavalière'],
     famille: 'califourchon',
@@ -273,6 +286,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'amazone-inversee',
+    num: 14,
     nom: 'L’amazone inversée',
     autresNoms: ['l’Andromaque inversée', 'la cavalière à l’envers'],
     famille: 'califourchon',
@@ -292,6 +306,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'amazone-accroupie',
+    num: 15,
     nom: 'L’amazone accroupie',
     autresNoms: ['la grenouille'],
     famille: 'califourchon',
@@ -311,6 +326,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'amazone-penchee',
+    num: 16,
     nom: 'L’amazone penchée',
     famille: 'califourchon',
     pose: 'amazone-penchee',
@@ -328,6 +344,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'arc',
+    num: 17,
     nom: 'L’arc',
     famille: 'califourchon',
     pose: 'arc',
@@ -346,6 +363,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'amazone-de-cote',
+    num: 18,
     nom: 'L’amazone de côté',
     autresNoms: ['la selle d’amazone'],
     famille: 'califourchon',
@@ -364,6 +382,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'transat',
+    num: 19,
     nom: 'Le transat',
     famille: 'califourchon',
     pose: 'transat',
@@ -381,6 +400,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'descente',
+    num: 20,
     nom: 'La descente',
     famille: 'califourchon',
     pose: 'descente',
@@ -402,6 +422,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Par-derrière (7)
   {
     id: 'levrette',
+    num: 21,
     nom: 'La levrette',
     famille: 'par-derriere',
     pose: 'par-derriere',
@@ -420,6 +441,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'reverence',
+    num: 22,
     nom: 'La révérence',
     autresNoms: ['la levrette cambrée'],
     famille: 'par-derriere',
@@ -439,6 +461,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'redresse',
+    num: 23,
     nom: 'Le redressé',
     autresNoms: ['la levrette à genoux'],
     famille: 'par-derriere',
@@ -458,6 +481,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'genou-leve',
+    num: 24,
     nom: 'Le genou levé',
     famille: 'par-derriere',
     pose: 'genou-leve',
@@ -475,6 +499,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'surplomb',
+    num: 25,
     nom: 'Le surplomb',
     famille: 'par-derriere',
     pose: 'surplomb',
@@ -493,6 +518,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'renes',
+    num: 26,
     nom: 'Les rênes',
     famille: 'par-derriere',
     pose: 'renes',
@@ -511,6 +537,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'saut-de-grenouille',
+    num: 27,
     nom: 'Le saut de grenouille',
     autresNoms: ['la levrette accroupie'],
     famille: 'par-derriere',
@@ -532,6 +559,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Assis (6)
   {
     id: 'lotus',
+    num: 28,
     nom: 'Le lotus',
     autresNoms: ['le yab-yum'],
     famille: 'assis',
@@ -551,6 +579,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'trone',
+    num: 29,
     nom: 'Le trône',
     autresNoms: ['la chaise'],
     famille: 'assis',
@@ -569,6 +598,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'trone-inverse',
+    num: 30,
     nom: 'Le trône inversé',
     famille: 'assis',
     pose: 'trone-inverse',
@@ -586,6 +616,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'araignee',
+    num: 31,
     nom: 'L’araignée',
     famille: 'assis',
     pose: 'araignee',
@@ -603,6 +634,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'coin-du-canape',
+    num: 32,
     nom: 'Le coin du canapé',
     famille: 'assis',
     pose: 'coin-du-canape',
@@ -620,6 +652,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'balancoire',
+    num: 33,
     nom: 'La balançoire',
     famille: 'assis',
     pose: 'balancoire',
@@ -641,6 +674,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Debout (7)
   {
     id: 'mur-porteur',
+    num: 34,
     nom: 'Le mur porteur',
     famille: 'debout',
     pose: 'debout',
@@ -658,6 +692,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'mains-au-mur',
+    num: 35,
     nom: 'Les mains au mur',
     famille: 'debout',
     pose: 'debout-dos',
@@ -675,6 +710,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'plie-en-deux',
+    num: 36,
     nom: 'Le plié en deux',
     autresNoms: ['la levrette debout'],
     famille: 'debout',
@@ -693,6 +729,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'escalier',
+    num: 37,
     nom: 'L’escalier',
     famille: 'debout',
     pose: 'escalier',
@@ -711,6 +748,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'sous-la-douche',
+    num: 38,
     nom: 'Sous la douche',
     famille: 'debout',
     pose: 'sous-la-douche',
@@ -730,6 +768,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'face-au-miroir',
+    num: 39,
     nom: 'Face au miroir',
     famille: 'debout',
     pose: 'face-au-miroir',
@@ -747,6 +786,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'valse',
+    num: 40,
     nom: 'La valse',
     famille: 'debout',
     pose: 'valse',
@@ -765,6 +805,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Sur le côté (5)
   {
     id: 'ciseaux',
+    num: 41,
     nom: 'Les ciseaux',
     autresNoms: ['le tribadisme'],
     famille: 'cote',
@@ -782,6 +823,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'le-t',
+    num: 42,
     nom: 'Le T',
     famille: 'cote',
     pose: 'le-t',
@@ -799,6 +841,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'jambe-par-dessus',
+    num: 43,
     nom: 'La jambe par-dessus',
     famille: 'cote',
     pose: 'cote-face',
@@ -816,6 +859,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'croix',
+    num: 44,
     nom: 'La croix',
     autresNoms: ['le X'],
     famille: 'cote',
@@ -835,6 +879,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'vague-couchee',
+    num: 45,
     nom: 'La vague couchée',
     famille: 'cote',
     pose: 'vague-couchee',
@@ -854,6 +899,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Jambes relevées (5)
   {
     id: 'jambes-aux-epaules',
+    num: 46,
     nom: 'Les jambes aux épaules',
     famille: 'jambes-relevees',
     pose: 'jambes-relevees',
@@ -872,6 +918,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'genou-au-coeur',
+    num: 47,
     nom: 'Le genou au cœur',
     autresNoms: ['les pieds sur le torse'],
     famille: 'jambes-relevees',
@@ -890,6 +937,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'enclume',
+    num: 48,
     nom: 'L’enclume',
     autresNoms: ['le marteau-pilon'],
     famille: 'jambes-relevees',
@@ -909,6 +957,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'pied-sur-l-epaule',
+    num: 49,
     nom: 'Le pied sur l’épaule',
     famille: 'jambes-relevees',
     pose: 'pied-sur-l-epaule',
@@ -926,6 +975,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'v-ouvert',
+    num: 50,
     nom: 'Le V',
     famille: 'jambes-relevees',
     pose: 'v-ouvert',
@@ -946,6 +996,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Au bord (5)
   {
     id: 'bord-du-lit',
+    num: 51,
     nom: 'Le bord du lit',
     famille: 'au-bord',
     pose: 'au-bord',
@@ -963,6 +1014,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'papillon',
+    num: 52,
     nom: 'Le papillon',
     famille: 'au-bord',
     pose: 'papillon',
@@ -981,6 +1033,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'table-de-cuisine',
+    num: 53,
     nom: 'La table de cuisine',
     famille: 'au-bord',
     pose: 'table-de-cuisine',
@@ -999,6 +1052,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'accoudoir',
+    num: 54,
     nom: 'L’accoudoir',
     famille: 'au-bord',
     pose: 'accoudoir',
@@ -1016,6 +1070,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'pied-du-lit',
+    num: 55,
     nom: 'Au pied du lit',
     autresNoms: ['la levrette au bord du lit'],
     famille: 'au-bord',
@@ -1036,6 +1091,7 @@ export const POSITIONS: Position[] = [
   // ───────────── À plat ventre (4)
   {
     id: 'plat-ventre',
+    num: 56,
     nom: 'À plat ventre',
     autresNoms: ['la levrette allongée'],
     famille: 'allonges-ventre',
@@ -1054,6 +1110,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'sphinx',
+    num: 57,
     nom: 'Le sphinx',
     famille: 'allonges-ventre',
     pose: 'sphinx',
@@ -1071,6 +1128,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'nage-lente',
+    num: 58,
     nom: 'La nage lente',
     autresNoms: ['la brasse'],
     famille: 'allonges-ventre',
@@ -1089,6 +1147,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'porte-derobee',
+    num: 59,
     nom: 'La porte dérobée',
     famille: 'allonges-ventre',
     pose: 'porte-derobee',
@@ -1110,6 +1169,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Acrobatiques (8)
   {
     id: 'brouette',
+    num: 60,
     nom: 'La brouette',
     famille: 'acrobatique',
     pose: 'brouette',
@@ -1128,6 +1188,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'pont',
+    num: 61,
     nom: 'Le pont',
     famille: 'acrobatique',
     pose: 'pont',
@@ -1147,6 +1208,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'chandelle',
+    num: 62,
     nom: 'La chandelle',
     famille: 'acrobatique',
     pose: 'chandelle',
@@ -1166,6 +1228,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'equerre',
+    num: 63,
     nom: 'L’équerre',
     famille: 'acrobatique',
     pose: 'equerre',
@@ -1185,6 +1248,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'portage-au-mur',
+    num: 64,
     nom: 'Le portage au mur',
     famille: 'acrobatique',
     pose: 'portage-au-mur',
@@ -1204,6 +1268,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'portage-libre',
+    num: 65,
     nom: 'Le portage libre',
     autresNoms: ['le koala', 'la grue'],
     famille: 'acrobatique',
@@ -1223,6 +1288,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'demi-lune',
+    num: 66,
     nom: 'La demi-lune',
     famille: 'acrobatique',
     pose: 'demi-lune',
@@ -1242,6 +1308,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'danseuse',
+    num: 67,
     nom: 'La danseuse',
     autresNoms: ['le grand écart debout'],
     famille: 'acrobatique',
@@ -1263,6 +1330,7 @@ export const POSITIONS: Position[] = [
   // ───────────── Préliminaires (13)
   {
     id: 'massage-du-dos',
+    num: 68,
     nom: 'Le massage du dos',
     famille: 'preliminaires',
     pose: 'massage',
@@ -1280,6 +1348,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'baiser-lent',
+    num: 69,
     nom: 'Le baiser lent',
     famille: 'preliminaires',
     pose: 'baiser-lent',
@@ -1295,6 +1364,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'caresse-du-bout-des-doigts',
+    num: 70,
     nom: 'Le bout des doigts',
     famille: 'preliminaires',
     pose: 'caresse',
@@ -1312,6 +1382,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'chemin-des-baisers',
+    num: 71,
     nom: 'Le chemin des baisers',
     famille: 'preliminaires',
     pose: 'chemin-des-baisers',
@@ -1330,6 +1401,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'frottement-habille',
+    num: 72,
     nom: 'Par-dessus les vêtements',
     famille: 'preliminaires',
     pose: 'habilles',
@@ -1347,6 +1419,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'cunnilingus',
+    num: 73,
     nom: 'Le cunnilingus',
     famille: 'preliminaires',
     pose: 'cunnilingus',
@@ -1365,6 +1438,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'fellation',
+    num: 74,
     nom: 'La fellation',
     famille: 'preliminaires',
     pose: 'fellation',
@@ -1383,6 +1457,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'soixante-neuf',
+    num: 75,
     nom: 'Le 69',
     autresNoms: ['soixante-neuf'],
     famille: 'preliminaires',
@@ -1401,6 +1476,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'doigts',
+    num: 76,
     nom: 'Entre les doigts',
     famille: 'preliminaires',
     pose: 'doigts',
@@ -1418,6 +1494,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'mains-croisees',
+    num: 77,
     nom: 'Les mains croisées',
     famille: 'preliminaires',
     pose: 'mains-croisees',
@@ -1434,6 +1511,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'regarde-moi',
+    num: 78,
     nom: 'Regarde-moi',
     famille: 'preliminaires',
     pose: 'regarde-moi',
@@ -1450,6 +1528,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'face-sitting',
+    num: 79,
     nom: 'Assis sur le visage',
     autresNoms: ['face-sitting'],
     famille: 'preliminaires',
@@ -1470,6 +1549,7 @@ export const POSITIONS: Position[] = [
   },
   {
     id: 'a-genoux-devant',
+    num: 80,
     nom: 'À genoux devant',
     famille: 'preliminaires',
     pose: 'a-genoux-devant',

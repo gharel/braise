@@ -4,6 +4,7 @@ import type { DeuxVoix } from './types-histoires';
 export const DEUX_VOIX: DeuxVoix[] = [
   {
     id: 'soir-de-la-panne',
+    num: 7,
     titre: 'Le soir de la panne',
     resume: 'Un orage coupe le courant, et deux bougies suffisent à rallumer quelque chose d’autre.',
     format: 'deux-voix',
@@ -73,6 +74,7 @@ export const DEUX_VOIX: DeuxVoix[] = [
   },
   {
     id: 'devine',
+    num: 8,
     titre: 'Devine',
     resume: 'Des lettres tracées du bout des doigts sur un dos nu, et un jeu de devinettes qui glisse vers tout autre chose.',
     format: 'deux-voix',
@@ -143,6 +145,7 @@ export const DEUX_VOIX: DeuxVoix[] = [
   },
   {
     id: 'deux-papiers',
+    num: 9,
     titre: 'Deux papiers pliés',
     resume: 'Deux envies jamais dites, écrites crûment sur deux papiers, lues à voix haute puis réalisées sans rien en retrancher.',
     format: 'deux-voix',

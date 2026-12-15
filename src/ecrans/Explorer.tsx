@@ -113,7 +113,7 @@ function Positions({ params }: { params: URLSearchParams }) {
       if (params.get('mene') && x.mene !== params.get('mene')) return false;
       if (famille && x.famille !== famille) return false;
       if (params.get('sans') && !positionSansPenetration(x)) return false;
-      if (q && !norm(`${x.nom} ${x.autresNoms?.join(' ') ?? ''}`).includes(norm(q))) return false;
+      if (q && !norm(`${x.nom} ${x.autresNoms?.join(' ') ?? ''}`).includes(norm(q)) && q.trim().replace(/^n°\s*/i, '') !== String(x.num)) return false;
       return true;
     });
     return { liste, masquees, faites, total: visibles.length };

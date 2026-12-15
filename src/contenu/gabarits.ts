@@ -7,6 +7,7 @@ import type { Gabarit } from './types-histoires';
 export const GABARITS: Gabarit[] = [
   {
     id: 'le-temps-d-un-soir',
+    num: 13,
     format: 'sur-mesure',
     titre: 'Le temps d’un soir',
     resume: 'Après une semaine où l’on ne fait que se croiser, une soirée préparée en secret pour se retrouver sans rien presser.',
@@ -28,6 +29,7 @@ export const GABARITS: Gabarit[] = [
   },
   {
     id: 'dix-minutes-chacun',
+    num: 14,
     format: 'sur-mesure',
     titre: 'Dix minutes chacun',
     resume: 'Un minuteur, une seule règle et deux tours de dix minutes pour dire enfin ce qui fait du bien, jusqu’au dernier vêtement ou presque.',
@@ -50,6 +52,7 @@ export const GABARITS: Gabarit[] = [
   },
   {
     id: 'le-message-de-midi',
+    num: 15,
     format: 'sur-mesure',
     titre: 'Le message de midi',
     resume: 'Un message de trois mots envoyé à midi, tout un après-midi à attendre, et un soir où personne ne fait semblant d’être sage.',
@@ -75,6 +78,7 @@ export const GABARITS: Gabarit[] = [
   },
   {
     id: 'deux-papiers-plies',
+    num: 16,
     format: 'sur-mesure',
     titre: 'Deux papiers pliés',
     resume: 'Deux envies écrites en secret avec les vrais mots, deux papiers qui disent presque la même chose, et une nuit à les réaliser sans rien retrancher.',

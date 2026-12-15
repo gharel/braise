@@ -6,7 +6,7 @@ import { EcranPlein } from '@/app/Coque';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, useRoute } from '@/app/route';
 import { modifier, useEtat } from '@/app/store';
-import { catalogue, original, type TypeEditable } from '@/contenu';
+import { catalogue, original, prochainNum, type TypeEditable } from '@/contenu';
 import { POSES } from '@/contenu/poses';
 import { FAMILLES, FAMILLES_LIEUX, NOMS_CHALEUR, SUPPORTS, type Bonus, type Chaleur, type Lieu, type Piece, type PoseId, type Position, type Support } from '@/contenu/types';
 import { BONUS_VIDE, LIEU_VIDE, PIECE_VIDE, POSITION_VIDE } from '@/contenu/vide';
@@ -24,10 +24,10 @@ function trouverItem(etat: Etat, type: TypeEditable, id: string): Item | undefin
 }
 
 function vide(type: TypeEditable): Item {
-  if (type === 'position') return { id: '', nom: '', ...POSITION_VIDE };
-  if (type === 'piece') return { id: '', nom: '', ...PIECE_VIDE };
-  if (type === 'lieu') return { id: '', nom: '', ...LIEU_VIDE };
-  return { id: '', texte: '', ...BONUS_VIDE };
+  if (type === 'position') return { id: '', num: 0, nom: '', ...POSITION_VIDE };
+  if (type === 'piece') return { id: '', num: 0, nom: '', ...PIECE_VIDE };
+  if (type === 'lieu') return { id: '', num: 0, nom: '', ...LIEU_VIDE };
+  return { id: '', num: 0, texte: '', ...BONUS_VIDE };
 }
 
 export function Editer() {
@@ -58,10 +58,11 @@ export function Editer() {
       const cle = LISTE[type];
       if (nouveau) {
         const nid = `perso-${nouvelId().slice(0, 8)}`;
-        perso[cle] = [...perso[cle], { ...propre, id: nid }] as never;
+        perso[cle] = [...perso[cle], { ...propre, id: nid, num: prochainNum(type, e.perso) }] as never;
       } else if (origine) {
-        const { id: _i, ...champs } = propre;
+        const { id: _i, num: _n, ...champs } = propre;
         void _i;
+        void _n;
         perso.modifs = { ...perso.modifs, [cleItem]: champs };
       } else {
         perso[cle] = (perso[cle] as Item[]).map((x) => (x.id === id ? propre : x)) as never;

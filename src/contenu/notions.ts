@@ -12,6 +12,8 @@ export const THEMES_NOTIONS: { id: ThemeNotion; nom: string }[] = [
 
 export interface Notion {
   id: string;
+  /** Numéro d’identification stable (1..N). */
+  num: number;
   theme: ThemeNotion;
   titre: string;
   /** Un paragraphe par entrée, 3 à 6 lignes en tout. S’adresse aux deux partenaires, sans supposer genre ni anatomie. */
@@ -25,6 +27,7 @@ export interface Notion {
 export const NOTIONS: Notion[] = [
   {
     id: 'le-cerveau',
+    num: 1,
     theme: 'desir',
     titre: 'Le cerveau, premier organe',
     texte: [
@@ -37,6 +40,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'charge-mentale',
+    num: 2,
     theme: 'desir',
     titre: 'Stress et charge mentale',
     texte: [
@@ -49,6 +53,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'sans-penetration',
+    num: 3,
     theme: 'pratiques',
     titre: 'La sexualité sans pénétration',
     texte: [
@@ -61,6 +66,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'slow-sex',
+    num: 4,
     theme: 'pratiques',
     titre: 'Slow sex et pleine conscience',
     texte: [
@@ -73,6 +79,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'plaisir-en-solo',
+    num: 5,
     theme: 'pratiques',
     titre: 'Masturbation et stimulation en solo',
     texte: [
@@ -84,6 +91,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'debrief',
+    num: 6,
     theme: 'apres',
     titre: 'Le débrief après coup',
     texte: [
@@ -95,6 +103,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'bilan-kiss',
+    num: 7,
     theme: 'apres',
     titre: 'Le bilan à deux, méthode KISS',
     texte: [
@@ -106,6 +115,7 @@ export const NOTIONS: Notion[] = [
   },
   {
     id: 'securiser',
+    num: 8,
     theme: 'cadre',
     titre: 'Sécuriser avant ou pendant',
     texte: [

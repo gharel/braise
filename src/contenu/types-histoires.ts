@@ -3,6 +3,8 @@ import type { Chaleur, Theme } from './types';
 
 export interface HistoireBase {
   id: string;
+  /** Numéro d’identification stable (1..N, toutes histoires confondues). */
+  num: number;
   titre: string;
   resume: string; // une phrase
   chaleur: Chaleur;

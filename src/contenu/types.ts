@@ -171,6 +171,8 @@ export type Anatomie = 'penis' | 'vulve';
 
 export interface Position {
   id: string; // kebab-case, stable
+  /** Numéro d’identification stable (1..N par type), écrit dans les données, pour les retours rapides. */
+  num: number;
   nom: string;
   autresNoms?: string[];
   famille: Famille;
@@ -200,6 +202,8 @@ export interface Position {
 
 export interface Piece {
   id: string;
+  /** Numéro d’identification stable (1..N par type). */
+  num: number;
   nom: string;
   /** Nom d'une icône Lucide (voir src/app/Icone.tsx). */
   icone: string;
@@ -221,6 +225,8 @@ export const FAMILLES_LIEUX: { id: FamilleLieu; nom: string }[] = [
 
 export interface Lieu {
   id: string;
+  /** Numéro d’identification stable (1..N par type). */
+  num: number;
   nom: string;
   famille: FamilleLieu;
   icone: string;
@@ -235,6 +241,8 @@ export interface Lieu {
 
 export interface Bonus {
   id: string;
+  /** Numéro d’identification stable (1..N par type). */
+  num: number;
   texte: string;
   type: 'accessoire' | 'ambiance' | 'contrainte';
   chaleur: Chaleur;

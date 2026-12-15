@@ -5,6 +5,7 @@ import type { Interactive } from './types-histoires';
 export const INTERACTIVES: Interactive[] = [
   {
     id: 'chambre-214',
+    num: 10,
     titre: 'La chambre 214',
     resume: 'Un mot glissé dans une enveloppe à la réception d’un hôtel, une chambre aux bougies, et une soirée où l’on se déshabille du regard avant de se déshabiller tout court.',
     format: 'interactive',
@@ -175,6 +176,7 @@ export const INTERACTIVES: Interactive[] = [
   },
   {
     id: 'bal-masque',
+    num: 11,
     titre: 'Le bal masqué',
     resume: 'Un bal masqué dans une villa sur la mer, un pacte entre vous deux : se retrouver parmi la foule, se séduire comme des inconnus, et se faire jouir avant la fin de la fête.',
     format: 'interactive',
@@ -331,6 +333,7 @@ export const INTERACTIVES: Interactive[] = [
   },
   {
     id: 'cabane-sous-la-neige',
+    num: 12,
     titre: 'La cabane sous la neige',
     resume: 'Trois jours de neige, une cabane louée au bord de la forêt, un bain chaud sous les flocons, et toute la place du monde pour vous baiser sans retenue.',
     format: 'interactive',

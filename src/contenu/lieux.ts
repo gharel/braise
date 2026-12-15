@@ -7,6 +7,7 @@ export const LIEUX: Lieu[] = [
   // Chez soi, autrement
   {
     id: 'devant-la-cheminee',
+    num: 1,
     nom: 'Devant la cheminée',
     famille: 'chez-soi',
     icone: 'flame',
@@ -22,6 +23,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'sur-le-tapis',
+    num: 2,
     nom: 'Sur le tapis du salon',
     famille: 'chez-soi',
     icone: 'layers',
@@ -37,6 +39,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'noir-complet',
+    num: 3,
     nom: 'Dans le noir complet',
     famille: 'chez-soi',
     icone: 'moon',
@@ -52,6 +55,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'lueur-des-bougies',
+    num: 4,
     nom: 'À la lueur des bougies',
     famille: 'chez-soi',
     icone: 'sparkles',
@@ -67,6 +71,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'couette-apres-midi',
+    num: 5,
     nom: 'Sous la couette en plein après-midi',
     famille: 'chez-soi',
     icone: 'home',
@@ -82,6 +87,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'voiture-garage',
+    num: 6,
     nom: 'La voiture au garage',
     famille: 'chez-soi',
     icone: 'car',
@@ -97,6 +103,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'petit-matin-cafe',
+    num: 7,
     nom: 'Au petit matin, avec le café',
     famille: 'chez-soi',
     icone: 'coffee',
@@ -112,6 +119,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'pendant-l-orage',
+    num: 8,
     nom: 'Pendant l’orage, volets mi-clos',
     famille: 'chez-soi',
     icone: 'cloud-rain',
@@ -129,6 +137,7 @@ export const LIEUX: Lieu[] = [
   // En vacances
   {
     id: 'chambre-d-hotel',
+    num: 9,
     nom: 'Chambre d’hôtel',
     famille: 'vacances',
     icone: 'hotel',
@@ -145,6 +154,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'gite-campagne',
+    num: 10,
     nom: 'Gîte à la campagne',
     famille: 'vacances',
     icone: 'home',
@@ -161,6 +171,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'jacuzzi-privatif',
+    num: 11,
     nom: 'Jacuzzi privatif',
     famille: 'vacances',
     icone: 'bath',
@@ -177,6 +188,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'cabane-arbres',
+    num: 12,
     nom: 'Cabane dans les arbres',
     famille: 'vacances',
     icone: 'trees',
@@ -193,6 +205,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'tente-camping',
+    num: 13,
     nom: 'Sous la tente',
     famille: 'vacances',
     icone: 'tent',
@@ -209,6 +222,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'bateau-loue',
+    num: 14,
     nom: 'Bateau loué',
     famille: 'vacances',
     icone: 'sailboat',
@@ -225,6 +239,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'chalet-montagne',
+    num: 15,
     nom: 'Chalet à la montagne',
     famille: 'vacances',
     icone: 'mountain',
@@ -241,6 +256,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'spa-privatise',
+    num: 16,
     nom: 'Sauna ou spa privatisé',
     famille: 'vacances',
     icone: 'waves',
@@ -259,6 +275,7 @@ export const LIEUX: Lieu[] = [
   // Dans la nature
   {
     id: 'prairie-isolee',
+    num: 17,
     nom: 'Prairie isolée',
     famille: 'nature',
     icone: 'sunset',
@@ -275,6 +292,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'foret',
+    num: 18,
     nom: 'Forêt',
     famille: 'nature',
     icone: 'trees',
@@ -291,6 +309,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'plage-deserte-nuit',
+    num: 19,
     nom: 'Plage déserte, la nuit',
     famille: 'nature',
     icone: 'waves',
@@ -307,6 +326,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'pluie-d-ete',
+    num: 20,
     nom: 'Sous la pluie d’été',
     famille: 'nature',
     icone: 'cloud-rain',
@@ -323,6 +343,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'bord-de-lac',
+    num: 21,
     nom: 'Au bord d’un lac isolé',
     famille: 'nature',
     icone: 'umbrella',
@@ -339,6 +360,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'sous-les-etoiles',
+    num: 22,
     nom: 'Sous les étoiles, à la campagne',
     famille: 'nature',
     icone: 'star',
@@ -355,6 +377,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'belvedere-aube',
+    num: 23,
     nom: 'Belvédère à l’aube',
     famille: 'nature',
     icone: 'mountain',
@@ -371,6 +394,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'clairiere-pique-nique',
+    num: 24,
     nom: 'Clairière et pique-nique',
     famille: 'nature',
     icone: 'tree-pine',
@@ -388,6 +412,7 @@ export const LIEUX: Lieu[] = [
   // En voyage
   {
     id: 'train-couchettes',
+    num: 25,
     nom: 'Train de nuit, compartiment privatif',
     famille: 'voyage',
     icone: 'train-front',
@@ -403,6 +428,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'cabine-bateau',
+    num: 26,
     nom: 'Cabine de ferry ou de bateau',
     famille: 'voyage',
     icone: 'ship',
@@ -419,6 +445,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'motel-route',
+    num: 27,
     nom: 'Motel au bord de la route',
     famille: 'voyage',
     icone: 'hotel',
@@ -435,6 +462,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'aire-camping-car',
+    num: 28,
     nom: 'Aire de camping-car',
     famille: 'voyage',
     icone: 'caravan',
@@ -450,6 +478,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'chambre-d-hotes',
+    num: 29,
     nom: 'Chambre d’hôtes',
     famille: 'voyage',
     icone: 'home',
@@ -466,6 +495,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'vue-sur-la-ville',
+    num: 30,
     nom: 'Chambre avec vue sur la ville',
     famille: 'voyage',
     icone: 'building',
@@ -482,6 +512,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'baignoire-hotel',
+    num: 31,
     nom: 'Baignoire d’hôtel',
     famille: 'voyage',
     icone: 'bath',
@@ -498,6 +529,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'hotel-escale',
+    num: 32,
     nom: 'Hôtel d’aéroport, en escale',
     famille: 'voyage',
     icone: 'building',
@@ -516,6 +548,7 @@ export const LIEUX: Lieu[] = [
   // En sortie
   {
     id: 'cabine-essayage',
+    num: 33,
     nom: 'Cabine d’essayage',
     famille: 'sortie',
     icone: 'shirt',
@@ -532,6 +565,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'voiture-ecart',
+    num: 34,
     nom: 'Voiture garée à l’écart',
     famille: 'sortie',
     icone: 'car',
@@ -548,6 +582,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'ascenseur',
+    num: 35,
     nom: 'Ascenseur',
     famille: 'sortie',
     icone: 'building',
@@ -563,6 +598,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'cinema-derniere-rangee',
+    num: 36,
     nom: 'Cinéma, dernière rangée',
     famille: 'sortie',
     icone: 'star',
@@ -578,6 +614,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'table-restaurant',
+    num: 37,
     nom: 'Table de restaurant',
     famille: 'sortie',
     icone: 'coffee',
@@ -593,6 +630,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'slow-bal',
+    num: 38,
     nom: 'Slow sur la piste de danse',
     famille: 'sortie',
     icone: 'sparkles',
@@ -608,6 +646,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'banc-nuit',
+    num: 39,
     nom: 'Banc au bord de l’eau, de nuit',
     famille: 'sortie',
     icone: 'moon',
@@ -623,6 +662,7 @@ export const LIEUX: Lieu[] = [
   },
   {
     id: 'hotel-une-nuit',
+    num: 40,
     nom: 'Hôtel d’une nuit, près de chez vous',
     famille: 'sortie',
     icone: 'hotel',

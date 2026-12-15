@@ -5,6 +5,7 @@ import type { Piece } from './types';
 export const PIECES: Piece[] = [
   {
     id: 'chambre',
+    num: 1,
     nom: 'Chambre',
     icone: 'bed',
     idees: [
@@ -17,6 +18,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'salle-de-bain',
+    num: 2,
     nom: 'Salle de bains',
     icone: 'bath',
     idees: [
@@ -31,6 +33,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'douche',
+    num: 3,
     nom: 'Douche',
     icone: 'shower-head',
     idees: [
@@ -45,6 +48,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'cuisine',
+    num: 4,
     nom: 'Cuisine',
     icone: 'utensils',
     idees: [
@@ -58,6 +62,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'salon',
+    num: 5,
     nom: 'Salon',
     icone: 'sofa',
     idees: [
@@ -70,6 +75,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'bureau',
+    num: 6,
     nom: 'Bureau',
     icone: 'briefcase',
     idees: [
@@ -83,6 +89,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'entree',
+    num: 7,
     nom: 'Entrée',
     icone: 'door-open',
     idees: [
@@ -96,6 +103,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'dressing',
+    num: 8,
     nom: 'Dressing',
     icone: 'shirt',
     idees: [
@@ -108,6 +116,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'buanderie',
+    num: 9,
     nom: 'Buanderie',
     icone: 'washing-machine',
     idees: [
@@ -120,6 +129,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'escalier',
+    num: 10,
     nom: 'Escalier',
     icone: 'footprints',
     idees: [
@@ -133,6 +143,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'terrasse',
+    num: 11,
     nom: 'Terrasse, balcon, jardin',
     icone: 'sun',
     idees: [
@@ -147,6 +158,7 @@ export const PIECES: Piece[] = [
   },
   {
     id: 'chambre-amis',
+    num: 12,
     nom: 'Chambre d’amis',
     icone: 'bed-single',
     idees: [
