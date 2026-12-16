@@ -2,6 +2,7 @@ import { Download, Upload } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { basculerStatut } from '@/app/actions';
 import { EcranPlein } from '@/app/Coque';
+import { RechercheMaj } from '@/app/MiseAJour';
 import { aUnCode, modifier, poserCode, remplacer, useEtat } from '@/app/store';
 import { nomDe } from '@/contenu';
 import { NOMS_CHALEUR, THEMES, type Chaleur, type Theme } from '@/contenu/types';
@@ -109,6 +110,10 @@ export function Reglages() {
         <Sauvegarde onMessage={setMsg} />
         {msg && <p className="petit" role="status">{msg}</p>}
         <Effacer />
+      </Section>
+
+      <Section titre="Version">
+        <RechercheMaj />
       </Section>
       <p className="tres-petit attenue" style={{ textAlign: 'center' }}>Braise {__VERSION__} · pour adultes · code source libre (MIT)</p>
     </EcranPlein>

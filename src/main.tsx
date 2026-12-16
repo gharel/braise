@@ -4,11 +4,11 @@ import './styles/app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { demarrerMaj } from './app/maj';
 import { demarrer, lireMemoire, surChangement } from './app/store';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => undefined);
-}
+// Une nouvelle version attend l’accord de l’utilisateur (spec 023) : jamais de rechargement au milieu d’un jeu.
+if (import.meta.env.PROD) demarrerMaj({ url: `${import.meta.env.BASE_URL}sw.js` });
 
 void demarrer();
 createRoot(document.getElementById('racine')!).render(

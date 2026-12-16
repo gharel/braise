@@ -1,5 +1,9 @@
 # Journal
 
+## 0.8.3 (16 décembre 2026)
+
+- **Rechercher une mise à jour** : un bouton dans Réglages cherche la nouvelle version, dit où il en est, puis l’applique. L’appli cherche aussi d’elle-même au retour au premier plan et ne se recharge plus sans accord.
+
 ## 0.8.2 (15 décembre 2026)
 
 - Numéro dans chaque fiche (position, pièce, lieu, notion, histoire) : une ligne discrète en bas, « Position n° 37 · identifiant », pour signaler un élément en un mot ; en mode discret, le numéro seul. Chaque série est numérotée dans le contenu, les créations du couple prennent le numéro suivant, et la recherche des positions et des notions accepte « 37 » ou « n° 37 ».

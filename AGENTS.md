@@ -38,7 +38,7 @@ docs/                     PLAN.md, BENCHMARK.md, adr/, specs/, identite/
 - **Contenu** : tout texte est écrit pour l’appli, rien de copié (sexinfo101 et les autres ne servent que d’inspiration) ; personnages adultes et consentants uniquement ; jamais de mineur, de non-consentement, d’inceste, de drogue pour obtenir un rapport. Les lieux publics portent le rappel légal (art. 222-32 du Code pénal). Tout contenu nouveau est marqué « à relire » jusqu’à validation de l’utilisateur.
 - **Images** : pictogrammes abstraits générés (deux silhouettes, sans anatomie) ; aucune photo, aucune image explicite, aucune image générée par IA sans demande.
 - **Gamification** : points pour la nouveauté seulement, jamais de série punitive ni de compteur de fréquence.
-- **Discrétion** : aucune notification, aucune requête réseau après le chargement, verrou et sortie rapide testés à chaque version.
+- **Discrétion** : aucune notification, aucune requête réseau après le chargement, sauf la recherche de mise à jour sur le site de l’appli (spec 023), verrou et sortie rapide testés à chaque version.
 - **Design** : `perso/design.md` (socle shadcn, Inter, une marque, sombre et clair, 320 px sans défilement horizontal, pastilles à rayon de 12 ou 16 px, jamais 999px). Couleurs de données : partenaire A dans la marque, B en bleu, toujours avec l’initiale.
 - **Textes** : français, vouvoiement dans l’interface (tutoiement possible dans les histoires), casse de phrase, typographie française, pas d’emoji, pas de tiret cadratin ; règles de copie du skill taste.
 - **Specs** : une fonctionnalité nouvelle = un fichier dans `docs/specs/`, validé avant le code ; statut en tête, mis à jour quand elle est codée.

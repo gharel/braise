@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from 'react';
 import { BandeauAnnulable } from './Annulable';
 import { BoutonTheme } from './BoutonTheme';
 import { LienPerso } from './LienPerso';
+import { BandeauMaj } from './MiseAJour';
 import { aUnCode, leurre, useEtat, verrouiller } from './store';
 
 const ONGLETS = [
@@ -29,6 +30,7 @@ export function Coque({ onglet, children }: { onglet: string; children: ReactNod
       </nav>
       <div className="coque">
         <BarreHaut />
+        <BandeauMaj />
         <main className="contenu" id="contenu">{children}</main>
         <nav className="onglets-bas" aria-label="Navigation">
           {ONGLETS.map(({ id, nom, Icone, href }) => (
