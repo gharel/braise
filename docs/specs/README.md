@@ -27,5 +27,6 @@ Une fonctionnalité = un fichier, validé par l’utilisateur avant le code. Sta
 | 021 | Débrief après coup | 7 | codée (0.7.0) |
 | 022 | Reporter les schémas retouchés dans l’appli (`scripts/appliquer-schemas.mjs`) | 8 | codée (0.8.0) |
 | 023 | Rechercher une mise à jour, sans rechargement imposé | 8 | codée (0.8.3) |
+| 024 | Fiche ouverte en haut, tri par numéro, fiche précédente et suivante (balayage, flèches) | 9 | codée (0.9.0) |
 
 Gabarit : Statut · Objectif · Écrans · Règles · Données · Critères d’acceptation · Hors champ.
