@@ -6,6 +6,7 @@ import { EcranPlein } from '@/app/Coque';
 import { DialogueFait } from '@/app/DialogueFait';
 import { EditeurSchema } from '@/app/EditeurSchema';
 import { Icone } from '@/app/Icone';
+import { useVoisins } from '@/app/NavVoisins';
 import { NumeroElement } from '@/app/NumeroElement';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, useRoute } from '@/app/route';
@@ -52,6 +53,8 @@ export function Fiche() {
     if (etaitOuvert.current && !retouche) boutonRetoucher.current?.focus();
     etaitOuvert.current = retouche;
   }, [retouche]);
+  // Fiche précédente et suivante de la liste d’où l’on vient ; coupées pendant la retouche du schéma.
+  const { barre: barreVoisins } = useVoisins(type, id, !retouche);
   if (!el) return <EcranPlein titre="Introuvable"><p className="vide">Cet élément n’existe plus.</p></EcranPlein>;
 
   const e = etatDe(etat, type, id);
@@ -68,7 +71,7 @@ export function Fiche() {
   };
 
   return (
-    <EcranPlein titre={el.item.nom} actions={<>
+    <EcranPlein titre={el.item.nom} voisins={barreVoisins} actions={<>
       <a className="ui-btn ui-btn--ghost ui-btn--icon" href={`#editer/${type}/${id}`} aria-label="Modifier"><Pencil size={18} aria-hidden /></a>
       {el.type === 'position' && <button type="button" className="ui-btn ui-btn--ghost ui-btn--icon" aria-label="Une autre position au hasard" onClick={auHasard}><Shuffle size={18} aria-hidden /></button>}
     </>}>

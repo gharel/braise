@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 import type { Paquet } from '@/domaine/crypto';
 import { etatVide, type Etat } from '@/domaine/etat';
 import { ecrire, lire, nouvelleCle, ouvrir } from '@/donnees/stockage';
+import { oublierPositions } from './defilement';
+import { oublierListe } from './voisins';
 
 export type Phase = 'chargement' | 'verrou' | 'pret' | 'leurre';
 
@@ -64,6 +66,8 @@ export async function deverrouiller(code: string): Promise<boolean> {
 /** Verrouille : oublie la clé et l'état déchiffré (il reste dans IndexedDB, chiffré). */
 export async function verrouiller(): Promise<void> {
   if (!m.cle) return;
+  oublierListe();
+  oublierPositions();
   await file;
   const l = await lire();
   publier({ phase: 'verrou', etat: etatVide(), paquet: l.verrouille ? l.paquet : undefined });
@@ -87,6 +91,8 @@ export async function poserCode(code: string | null): Promise<void> {
 
 /** Sortie rapide : écran leurre ; on revient par le verrou s'il y a un code. */
 export function leurre(): void {
+  oublierListe();
+  oublierPositions();
   publier({ ...m, phase: 'leurre' });
 }
 export async function quitterLeurre(): Promise<void> {

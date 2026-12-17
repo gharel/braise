@@ -377,3 +377,10 @@ body:has(.editeur) .bandeau-annulable { bottom: calc(80px + env(safe-area-inset-
   gap: 8px;
   margin-left: auto;
 }
+
+/* Fiche précédente et suivante, sous l’en-tête d’une fiche */
+.barre-voisins { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 8px; border-bottom: 1px solid var(--border); background: var(--background); }
+.barre-voisins .ui-btn { min-height: 36px; }
+
+/* Choix du tri d’une liste d’Explorer */
+.choix-tri { align-items: center; }

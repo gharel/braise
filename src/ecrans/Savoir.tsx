@@ -1,12 +1,16 @@
 import { BookOpen, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { EcranPlein } from '@/app/Coque';
+import { useVoisins } from '@/app/NavVoisins';
 import { NumeroElement } from '@/app/NumeroElement';
 import { aller, remplacerParams, useRoute } from '@/app/route';
 import { modifier, useEtat } from '@/app/store';
+import { useListeAffichee } from '@/app/voisins';
 import { NOTIONS, THEMES_NOTIONS, type Notion } from '@/contenu/notions';
 import { aujourdhui } from '@/domaine/etat';
 import { notionDuJour, notionsPermises } from '@/domaine/savoir';
+import { lireTri, trier } from '@/domaine/tri';
+import { ChoixTri } from './ChoixTri';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -25,7 +29,9 @@ export function Savoir() {
     if (!valeur || n.get(cle) === valeur) n.delete(cle); else n.set(cle, valeur);
     remplacerParams('explorer/savoir', n);
   };
-  const liste = notionsPermises(etat).filter((n) => (!theme || n.theme === theme) && (!q || norm(`${n.titre} ${n.texte.join(' ')}`).includes(norm(q)) || q.trim().replace(/^n°\s*/i, '') === String(n.num)));
+  const tri = lireTri(params.get('tri'));
+  const liste = trier(notionsPermises(etat).filter((n) => (!theme || n.theme === theme) && (!q || norm(`${n.titre} ${n.texte.join(' ')}`).includes(norm(q)) || q.trim().replace(/^n°\s*/i, '') === String(n.num))), tri, (n) => n.num, (n) => n.titre);
+  useListeAffichee('notion', liste.map((n) => n.id));
   return (
     <>
       <p className="petit attenue">Des repères courts pour parler, essayer et se sentir bien ensemble. Rien n’est une norme.</p>
@@ -36,6 +42,7 @@ export function Savoir() {
       <div className="puces puces--defile" aria-label="Thème">
         {THEMES_NOTIONS.map((t) => <button key={t.id} type="button" className="puce" aria-pressed={theme === t.id} onClick={() => changer('theme', t.id)}>{t.nom}</button>)}
       </div>
+      <ChoixTri chemin="explorer/savoir" params={params} />
       {liste.length === 0 ? <p className="vide">Aucune notion ne correspond.</p> : (
         <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
           {liste.map((n) => {
@@ -61,6 +68,7 @@ export function FicheNotion() {
   const etat = useEtat();
   const { chemin } = useRoute();
   const n = NOTIONS.find((x) => x.id === chemin[1]);
+  const { barre } = useVoisins('notion', chemin[1] ?? '');
   if (!n || !notionsPermises(etat).includes(n)) {
     return <EcranPlein titre="Notion"><p className="vide">Cette notion n’est pas disponible avec vos réglages.</p></EcranPlein>;
   }
@@ -68,7 +76,7 @@ export function FicheNotion() {
   const aRelire = etat.savoir.aRelire.includes(n.id);
   const maj = (f: (s: { lues: string[]; aRelire: string[] }) => { lues: string[]; aRelire: string[] }) => modifier((e) => ({ ...e, savoir: f(e.savoir) }));
   return (
-    <EcranPlein titre="Notion">
+    <EcranPlein titre="Notion" voisins={barre}>
       <article className="entete" style={{ gap: 12 }}>
         <span className="ui-badge ui-badge--secondary" style={{ alignSelf: 'flex-start' }}>{THEMES_NOTIONS.find((t) => t.id === n.theme)?.nom}</span>
         <h1>{n.titre}</h1>

@@ -1,5 +1,13 @@
 # Journal
 
+## Non publié
+
+- **Fiche ouverte en haut** : ouvrir une fiche (ou passer à une autre) la remet toujours en haut, même après avoir fait défiler la bibliothèque et lancé le doigt (iPhone). Le défilement est repris après le rendu de la nouvelle page, plus avant.
+- **Retour à la position de la liste** : Retour depuis une fiche ramène la liste (Explorer, Histoires…) où elle était, filtres compris ; un simple changement de filtre ou de tri ne la fait pas remonter. Positions gardées le temps de la session, effacées au verrouillage et à l’écran leurre.
+- **Tri** dans Explorer (Positions, Pièces, Lieux, Bonus, Savoir) : « Par défaut », « N° » (numéro croissant) ou « Nom », gardé dans l’adresse avec les filtres.
+- **Fiche précédente et suivante** : une ligne sous l’en-tête (« Précédente · 5 sur 68 · Suivante »), les flèches gauche et droite du clavier et le balayage du doigt, dans la liste filtrée et triée d’où l’on vient. La nouvelle fiche prend la place de l’ancienne dans l’historique : Retour ramène à la liste. Coupé pendant la retouche d’un schéma, qui garde le doigt pour lui.
+- Code commun `src/app/fiches.ts` (copie de `perso/socle/fiches.ts`).
+
 ## 0.8.3 (16 décembre 2026)
 
 - **Rechercher une mise à jour** : un bouton dans Réglages cherche la nouvelle version, dit où il en est, puis l’applique. L’appli cherche aussi d’elle-même au retour au premier plan et ne se recharge plus sans accord.

@@ -520,7 +520,7 @@ export function EditeurSchema({ depart, brouillon, prenoms, inverse, retouche, o
   const origine = () => { fini.current = true; if (plus.current) plus.current.open = false; onOrigine(); };
 
   return (
-    <div className="editeur" ref={racine} onKeyDown={surToucheEditeur}>
+    <div className="editeur" ref={racine} onKeyDown={surToucheEditeur} data-sans-balayage>
       <div className="editeur__barre" role="toolbar" aria-label="Retouche">
         <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm editeur__outil" aria-label="Défaire" aria-keyshortcuts="Control+Z" disabled={!h.passe.length} onClick={defaire}>
           <Undo2 size={16} aria-hidden /><span className="editeur__libelle">Défaire</span>

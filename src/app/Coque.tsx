@@ -83,10 +83,11 @@ export function EnteteRetour({ titre, actions }: { titre: string; actions?: Reac
 }
 
 /** Mise en page d'un écran plein, sans onglets. */
-export function EcranPlein({ titre, actions, children }: { titre: string; actions?: ReactNode; children: ReactNode }) {
+export function EcranPlein({ titre, actions, voisins, children }: { titre: string; actions?: ReactNode; voisins?: ReactNode; children: ReactNode }) {
   return (
     <div className="coque" style={{ minHeight: '100dvh', height: 'auto', overflow: 'visible' }}>
       <EnteteRetour titre={titre} actions={actions} />
+      {voisins}
       <main className="contenu" style={{ overflow: 'visible', maxWidth: 'var(--contenu-max, 720px)', width: '100%', margin: '0 auto', paddingBottom: 'calc(32px + env(safe-area-inset-bottom))' }}>{children}</main>
       <div className="plein"><BandeauAnnulable /></div>
     </div>

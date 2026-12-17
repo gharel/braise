@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useDefilement } from './defilement';
 import { Accueil } from '@/ecrans/Accueil';
 import { Carnet } from '@/ecrans/Carnet';
 import { Debrief } from '@/ecrans/Debrief';
@@ -39,6 +40,8 @@ export function App() {
 
 function Ecrans() {
   const { chemin } = useRoute();
+  // Après le rendu d’une nouvelle page : en haut, ou à la position retrouvée au retour arrière.
+  useDefilement();
   const [racine, sous] = chemin;
   // Une fiche par adresse : passer d’une fiche à l’autre referme l’éditeur de schéma au lieu de le garder ouvert.
   if (racine === 'fiche') return <Fiche key={chemin.join('/')} />;

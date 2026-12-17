@@ -7,11 +7,14 @@ import { Icone } from '@/app/Icone';
 import { Pictogramme } from '@/app/Pictogramme';
 import { aller, remplacerParams, useRoute } from '@/app/route';
 import { useEtat } from '@/app/store';
+import { useListeAffichee } from '@/app/voisins';
 import { catalogue } from '@/contenu';
 import { FAMILLES, FAMILLES_LIEUX, NOMS_CHALEUR, type Chaleur, type Lieu, type Piece, type Position } from '@/contenu/types';
 import { etatDe, momentsDe, type Etat, type TypeElement } from '@/domaine/etat';
 import { positionSansPenetration } from '@/domaine/penetration';
 import { permisParProfil } from '@/domaine/tirage';
+import { lireTri, trier } from '@/domaine/tri';
+import { ChoixTri } from './ChoixTri';
 import { Savoir } from './Savoir';
 
 const ONGLETS: { id: 'positions' | 'pieces' | 'lieux' | 'bonus' | 'savoir'; nom: string }[] = [
@@ -33,7 +36,7 @@ export function Explorer() {
           <button key={o.id} type="button" role="tab" className="ui-tabs__trigger" aria-selected={o.id === onglet} onClick={() => aller(`explorer/${o.id}`)}>{o.nom}</button>
         ))}
       </div>
-      {onglet === 'positions' ? <Positions params={params} /> : onglet === 'pieces' ? <Pieces /> : onglet === 'lieux' ? <Lieux /> : onglet === 'savoir' ? <Savoir /> : <Bonus />}
+      {onglet === 'positions' ? <Positions params={params} /> : onglet === 'pieces' ? <Pieces params={params} /> : onglet === 'lieux' ? <Lieux params={params} /> : onglet === 'savoir' ? <Savoir /> : <Bonus params={params} />}
     </>
   );
 }
@@ -87,6 +90,7 @@ function Positions({ params }: { params: URLSearchParams }) {
   const p = etat.profil!;
   const q = params.get('q') ?? '';
   const famille = params.get('famille') ?? '';
+  const tri = lireTri(params.get('tri'));
   const nomA = p.a.prenom, nomB = p.b.prenom;
 
   const changer = (cle: string, valeur: string) => {
@@ -116,8 +120,9 @@ function Positions({ params }: { params: URLSearchParams }) {
       if (q && !norm(`${x.nom} ${x.autresNoms?.join(' ') ?? ''}`).includes(norm(q)) && q.trim().replace(/^n°\s*/i, '') !== String(x.num)) return false;
       return true;
     });
-    return { liste, masquees, faites, total: visibles.length };
-  }, [etat, params, famille, q]);
+    return { liste: trier(liste, tri, (x) => x.num, (x) => x.nom), masquees, faites, total: visibles.length };
+  }, [etat, params, famille, q, tri]);
+  useListeAffichee('position', liste.map((x) => x.id));
 
   const actifs = (Object.keys(FILTRES) as CleFiltre[]).filter((k) => params.get(k)).length + (famille ? 1 : 0) + (params.get('sans') ? 1 : 0);
 
@@ -134,6 +139,7 @@ function Positions({ params }: { params: URLSearchParams }) {
       <div className="puces puces--defile" aria-label="État">
         {FILTRES.etat.map(([v, n]) => <button key={v} type="button" className="puce" aria-pressed={params.get('etat') === v} onClick={() => changer('etat', v)}>{n}</button>)}
       </div>
+      <ChoixTri chemin="explorer/positions" params={params} />
       {voirFiltres && (
         <div className="carte filtres">
           {(['orientation', 'posture', 'difficulte', 'mene'] as CleFiltre[]).map((k) => (
@@ -148,7 +154,7 @@ function Positions({ params }: { params: URLSearchParams }) {
               {FAMILLES.map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}
             </select>
           </label>
-          {actifs > 0 && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => remplacerParams('explorer/positions', new URLSearchParams())}>Retirer les filtres</button>}
+          {actifs > 0 && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => remplacerParams('explorer/positions', new URLSearchParams(params.get('tri') ? { tri: params.get('tri')! } : {}))}>Retirer les filtres</button>}
         </div>
       )}
       <p className="petit attenue chiffres">{faites} faites sur {total}{masquees ? ` · « Pas pour nous » masquées (${masquees})` : ''}{liste.length !== total ? ` · ${liste.length} affichées` : ''}</p>
@@ -181,9 +187,10 @@ function Tuile({ etat, x }: { etat: Etat; x: Position }) {
 
 /* ---------- Pièces ---------- */
 
-function Pieces() {
+function Pieces({ params }: { params: URLSearchParams }) {
   const etat = useEtat();
-  const pieces = catalogue(etat).pieces.filter((x) => permisParProfil(etat, undefined, x.themes) && etatDe(etat, 'piece', x.id) !== 'non');
+  const pieces = trier(catalogue(etat).pieces.filter((x) => permisParProfil(etat, undefined, x.themes) && etatDe(etat, 'piece', x.id) !== 'non'), lireTri(params.get('tri')), (x) => x.num, (x) => x.nom);
+  useListeAffichee('piece', pieces.map((x) => x.id));
   const faites = pieces.filter((x) => etatDe(etat, 'piece', x.id) === 'fait').length;
   return (
     <>
@@ -193,6 +200,7 @@ function Pieces() {
           {pieces.map((x) => <div key={x.id} className={etatDe(etat, 'piece', x.id) === 'fait' ? 'fait' : ''}>{x.nom}</div>)}
         </div>
       </section>
+      <ChoixTri chemin="explorer/pieces" params={params} />
       <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
         {pieces.map((x) => <LigneElement key={x.id} etat={etat} type="piece" item={x} />)}
       </ul>
@@ -218,23 +226,24 @@ function LigneElement({ etat, type, item }: { etat: Etat; type: 'piece' | 'lieu'
 
 /* ---------- Lieux ---------- */
 
-function Lieux() {
+function Lieux({ params }: { params: URLSearchParams }) {
   const etat = useEtat();
+  const tri = lireTri(params.get('tri'));
   const lieux = catalogue(etat).lieux.filter((x) => permisParProfil(etat, x.chaleur, x.themes) && etatDe(etat, 'lieu', x.id) !== 'non');
+  // Par famille, comme à l’écran : le tri joue à l’intérieur de chaque famille, et la liste des fiches suit cet ordre.
+  const groupes = FAMILLES_LIEUX.map((f) => ({ f, l: trier(lieux.filter((x) => x.famille === f.id), tri, (x) => x.num, (x) => x.nom) })).filter((g) => g.l.length > 0);
+  useListeAffichee('lieu', groupes.flatMap((g) => g.l.map((x) => x.id)));
   return (
     <>
-      {FAMILLES_LIEUX.map((f) => {
-        const l = lieux.filter((x) => x.famille === f.id);
-        if (l.length === 0) return null;
-        return (
-          <section key={f.id} aria-labelledby={`fam-${f.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h2 id={`fam-${f.id}`}>{f.nom}</h2>
-            <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
-              {l.map((x) => <LigneElement key={x.id} etat={etat} type="lieu" item={x} />)}
-            </ul>
-          </section>
-        );
-      })}
+      <ChoixTri chemin="explorer/lieux" params={params} />
+      {groupes.map(({ f, l }) => (
+        <section key={f.id} aria-labelledby={`fam-${f.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 id={`fam-${f.id}`}>{f.nom}</h2>
+          <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
+            {l.map((x) => <LigneElement key={x.id} etat={etat} type="lieu" item={x} />)}
+          </ul>
+        </section>
+      ))}
       {lieux.length === 0 && <p className="vide">Aucun lieu avec vos réglages actuels.</p>}
       <a className="ui-btn ui-btn--outline" href="#editer/lieu/nouveau"><Plus size={16} aria-hidden />Ajouter un lieu</a>
     </>
@@ -243,12 +252,13 @@ function Lieux() {
 
 /* ---------- Bonus de la roue ---------- */
 
-function Bonus() {
+function Bonus({ params }: { params: URLSearchParams }) {
   const etat = useEtat();
-  const bonus = catalogue(etat).bonus;
+  const bonus = trier(catalogue(etat).bonus, lireTri(params.get('tri')), (b) => b.num, (b) => b.texte);
   return (
     <>
       <p className="petit attenue">Le troisième rouleau de la roue. Touchez un bonus pour le modifier ou le supprimer. Ceux au-delà de votre chaleur maximale ne sortent pas.</p>
+      <ChoixTri chemin="explorer/bonus" params={params} />
       <ul className="liste carte" style={{ gap: 0, padding: '4px 16px' }}>
         {bonus.map((b) => (
           <li key={b.id}>
