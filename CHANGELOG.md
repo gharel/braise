@@ -1,6 +1,6 @@
 # Journal
 
-## Non publié
+## 0.9.0 (18 décembre 2026)
 
 - **Fiche ouverte en haut** : ouvrir une fiche (ou passer à une autre) la remet toujours en haut, même après avoir fait défiler la bibliothèque et lancé le doigt (iPhone). Le défilement est repris après le rendu de la nouvelle page, plus avant.
 - **Retour à la position de la liste** : Retour depuis une fiche ramène la liste (Explorer, Histoires…) où elle était, filtres compris ; un simple changement de filtre ou de tri ne la fait pas remonter. Positions gardées le temps de la session, effacées au verrouillage et à l’écran leurre.
